@@ -594,7 +594,8 @@ export class ThreeBattleScene {
       weapon.add(bow);
       const string = this.addCylinder(weapon, 0.6, 0.6, 20, this.materials.gold, 0, -12, -4, 5);
       string.rotation.z = Math.PI / 2;
-      rightArm.add(weapon);
+      // The left hand braces the bow; the right hand draws and releases the string.
+      leftArm.add(weapon);
     } else if (giant) {
       const fist = sphere(rightArm, 7, skin, 0, -18, -2);
       fist.scale.set(1.15, 1, 1.1);
@@ -675,8 +676,13 @@ export class ThreeBattleScene {
           rig.weapon.rotation.z = -attackSwing * 1.25;
         }
         if (unit.type === "archer" && rig.weapon) {
-          rig.weapon.rotation.x = attackSwing * 0.3;
-          rig.weapon.rotation.z = -attackSwing * 0.22;
+          // Keep the bow planted in the support hand while the drawing arm
+          // snaps through the release pose that coincides with projectile spawn.
+          rig.weapon.rotation.x = -attackSwing * 0.08;
+          rig.weapon.rotation.z = attackSwing * 0.06;
+          rig.rightArm.rotation.x = stride * 0.72 - attackSwing * 0.48;
+          rig.rightArm.rotation.z = -attackSwing * 0.72;
+          rig.leftArm.rotation.x = -stride * 0.72 + attackSwing * 0.08;
         }
       }
 
