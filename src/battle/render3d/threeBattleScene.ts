@@ -638,9 +638,13 @@ export class ThreeBattleScene {
       const phase = state.time * (moving ? 11 : 2.2) + unit.presentation.animationOffset;
       const stride = moving ? Math.sin(phase) * 0.62 : Math.sin(phase) * 0.025;
       const attackProgress = unit.presentation.attackAnim > 0
-        ? Math.sin((1 - unit.presentation.attackAnim / 0.32) * Math.PI)
+        ? 1 - unit.presentation.attackAnim / 0.32
         : 0;
-      const attackSwing = attackProgress * 1.1;
+      // Simulation damage is applied on this tick, so the weapon begins at its contact pose
+      // and follows through during the remaining animation instead of swinging after damage.
+      const attackSwing = unit.presentation.attackAnim > 0
+        ? Math.pow(Math.max(0, 1 - attackProgress), 0.72) * 1.1
+        : 0;
 
       root.position.set(
         unit.transform.x - HALF_WIDTH,
@@ -660,14 +664,19 @@ export class ThreeBattleScene {
       if (!rig.isBuilding && unit.type !== "baby-dragon") {
         rig.leftLeg.rotation.x = stride;
         rig.rightLeg.rotation.x = -stride;
-        rig.leftArm.rotation.x = -stride * 0.72 - attackSwing * 0.25;
-        rig.rightArm.rotation.x = stride * 0.72 - attackSwing;
-        rig.rightArm.rotation.z = -attackSwing * (unit.type === "valkyrie" ? 1.15 : 0.6);
+        rig.leftArm.rotation.x = -stride * 0.72 + attackSwing * (unit.type === "giant" ? 0.34 : 0.12);
+        rig.rightArm.rotation.x = stride * 0.72 - attackSwing * (unit.type === "giant" ? 0.35 : 0.82);
+        rig.rightArm.rotation.z = -attackSwing * (unit.type === "valkyrie" ? 1.15 : unit.type === "giant" ? 0.16 : 0.58);
+        if (rig.weapon && (unit.type === "knight" || unit.type === "mini-pekka" || unit.type === "skeleton")) {
+          rig.weapon.rotation.z = -attackSwing * (unit.type === "mini-pekka" ? 0.9 : 0.68);
+          rig.weapon.rotation.x = attackSwing * 0.62;
+        }
         if (unit.type === "valkyrie" && rig.weapon) {
           rig.weapon.rotation.z = -attackSwing * 1.25;
         }
         if (unit.type === "archer" && rig.weapon) {
           rig.weapon.rotation.x = attackSwing * 0.3;
+          rig.weapon.rotation.z = -attackSwing * 0.22;
         }
       }
 

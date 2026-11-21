@@ -114,7 +114,10 @@ export class SkeletalRig {
     const moving = unit.kind === "troop" && unit.movement.isMoving === true;
     const stride = moving ? Math.sin(phase) * 0.42 : 0;
     const attackProgress = unit.presentation.attackAnim > 0 ? 1 - unit.presentation.attackAnim / 0.32 : 0;
-    const attackSwing = unit.presentation.attackAnim > 0 ? Math.sin(attackProgress * Math.PI) : 0;
+    // Damage resolves at attack start; begin at the contact pose and animate the follow-through.
+    const attackSwing = unit.presentation.attackAnim > 0
+      ? Math.pow(Math.max(0, 1 - attackProgress), 0.72)
+      : 0;
 
     const idleBob = moving ? Math.abs(Math.sin(phase * 2)) * -0.65 : Math.sin(time * 2 + unit.presentation.animationOffset) * -0.2;
     this.container.position.set(0, idleBob);
@@ -134,13 +137,16 @@ export class SkeletalRig {
     this.leftLeg.elbow.rotation = 0.18 - Math.max(0, stride) * 0.6;
     this.rightLeg.elbow.rotation = -0.18 + Math.max(0, -stride) * 0.6;
 
-    this.leftArm.root.rotation = -2.05 - stride * 0.55;
-    this.rightArm.root.rotation = 0.9 + stride * 0.55 - attackSwing * (this.style === "mini-pekka" ? 2.0 : this.style === "knight" ? 1.65 : this.style === "valkyrie" ? 2.0 : 1.5);
+    this.leftArm.root.rotation = -2.05 - stride * 0.55
+      + attackSwing * (this.style === "giant" ? 0.32 : 0.1);
+    this.rightArm.root.rotation = 0.9 + stride * 0.55
+      - attackSwing * (this.style === "mini-pekka" ? 2.0 : this.style === "knight" ? 1.65 : this.style === "valkyrie" ? 2.0 : this.style === "giant" ? 0.42 : 1.5);
     this.leftArm.elbow.rotation = 0.45;
-    this.rightArm.elbow.rotation = -0.72 - attackSwing * 0.7;
+    this.rightArm.elbow.rotation = -0.72 - attackSwing * (this.style === "giant" ? 0.3 : 0.7);
 
     if (this.style === "archer" && unit.presentation.attackAnim > 0) {
       this.rightArm.elbow.rotation = -1.5 - attackSwing * 0.35;
+      this.leftArm.root.rotation = -2.05 + attackSwing * 0.28;
     }
 
     this.equipment.rotation = this.style === "archer" ? -0.15 : 0;
