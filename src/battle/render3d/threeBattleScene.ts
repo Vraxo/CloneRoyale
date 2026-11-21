@@ -639,11 +639,11 @@ export class ThreeBattleScene {
         airborne ? 39 + Math.sin(state.time * 5 + unit.presentation.animationOffset) * 4 : 5,
         unit.transform.y - HALF_HEIGHT
       );
-      const attackProgress = unit.presentation.attackAnim > 0
+      const spinProgress = unit.presentation.attackAnim > 0
         ? 1 - unit.presentation.attackAnim / 0.32
         : 0;
       const spin = unit.type === "valkyrie" && unit.presentation.attackAnim > 0
-        ? (0.25 + attackProgress * 0.75) * Math.PI * 2
+        ? (0.25 + spinProgress * 0.75) * Math.PI * 2
         : 0;
       root.rotation.y = -unit.transform.facing + spin;
       root.rotation.z = moving ? Math.sin(phase * 0.5) * 0.035 : 0;
