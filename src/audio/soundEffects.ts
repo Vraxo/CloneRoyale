@@ -26,6 +26,19 @@ const SOUND_SOURCES: Record<AudioEvent, readonly string[]> = {
     "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_footstep_03.ogg",
     "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_footstep_04.ogg"
   ],
+  "valkyrie-deploy": ["/audio/sfx/valkyrie/valkyrie-deploy.ogg"],
+  "valkyrie-attack": [
+    "/audio/sfx/valkyrie/valkyrie-attack-01.ogg",
+    "/audio/sfx/valkyrie/valkyrie-attack-02.ogg",
+    "/audio/sfx/valkyrie/valkyrie-attack-03.ogg",
+    "/audio/sfx/valkyrie/valkyrie-attack-04.ogg",
+    "/audio/sfx/valkyrie/valkyrie-attack-05.ogg",
+    "/audio/sfx/valkyrie/valkyrie-attack-06.ogg",
+    "/audio/sfx/valkyrie/valkyrie-attack-07.ogg"
+  ],
+  "valkyrie-hit": ["/audio/sfx/valkyrie/valkyrie-hit.ogg"],
+  "valkyrie-death": ["/audio/sfx/valkyrie/valkyrie-death.ogg"],
+  "valkyrie-step": ["/audio/sfx/valkyrie/valkyrie-step.ogg"],
   "mini-pekka-deploy": ["/audio/sfx/mini-pekka/mini-pekka-deployment.ogg"],
   "mini-pekka-attack": ["/audio/sfx/mini-pekka/mini-pekka-attack-swing.ogg"],
   "mini-pekka-hit": ["/audio/sfx/mini-pekka/mini-pekka-hit-impact.ogg"],
@@ -112,6 +125,11 @@ const SOUND_VOLUMES: Record<AudioEvent, number> = {
   "knight-hit": 0.62,
   "knight-death": 0.72,
   "knight-step": 0.28,
+  "valkyrie-deploy": 0.72,
+  "valkyrie-attack": 0.68,
+  "valkyrie-hit": 0.62,
+  "valkyrie-death": 0.72,
+  "valkyrie-step": 0.24,
   "mini-pekka-deploy": 0.8,
   "mini-pekka-attack": 0.8,
   "mini-pekka-hit": 0.65,
@@ -248,6 +266,8 @@ export function createSoundEffects(): SoundEffects {
         event === "skeleton-attack"
         || event === "knight-hit"
         || event === "knight-step"
+        || event === "valkyrie-hit"
+        || event === "valkyrie-step"
         || event === "skeleton-hit"
         || event === "skeleton-step"
         || event === "skeleton-death"
@@ -259,7 +279,7 @@ export function createSoundEffects(): SoundEffects {
         || event === "tower-hit"
       ) {
         const previous = lastUnitSoundAt.get(event) ?? Number.NEGATIVE_INFINITY;
-        const minimumInterval = event === "knight-step" ? 125 : event === "skeleton-step"
+        const minimumInterval = event === "knight-step" || event === "valkyrie-step" ? 125 : event === "skeleton-step"
           || event === "archer-step"
           || event === "baby-dragon-wing" ? 115
           : event === "tower-hit" ? 150 : 90;
@@ -281,6 +301,8 @@ export function createSoundEffects(): SoundEffects {
         || event === "skeleton-hit"
         || event === "knight-step"
         || event === "knight-hit"
+        || event === "valkyrie-hit"
+        || event === "valkyrie-step"
         || event === "skeleton-attack"
         || event === "skeleton-death"
         || event === "skeleton-step"
