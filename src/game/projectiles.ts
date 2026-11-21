@@ -80,6 +80,16 @@ export function updateProjectiles(state: GameState, dt: number): void {
           : projectile.style === "arrows" ? "arrows" : "explosion"
       });
     } else if (projectile.targetId !== null) {
+      state.effects.push({
+        id: state.nextId++,
+        x: projectile.targetX,
+        y: projectile.targetY,
+        age: 0,
+        lifetime: projectile.style === "cannon" ? 0.34 : 0.26,
+        radius: projectile.style === "cannon" ? 20 : 13,
+        side: projectile.side,
+        style: projectile.style === "cannon" ? "cannon-impact" : "arrow-impact"
+      });
       const unitTarget = state.units.find((unit) => unit.id === projectile.targetId);
       const towerTarget = state.towers.find((tower) => tower.id === projectile.targetId);
 
