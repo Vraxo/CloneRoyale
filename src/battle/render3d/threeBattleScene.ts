@@ -536,11 +536,33 @@ export class ThreeBattleScene {
       weapon = new THREE.Group();
       const haft = this.addCylinder(weapon, 1.8, 1.8, 36, this.materials.wood, 0, -13, 0, 8);
       haft.rotation.z = 0.06;
-      const blade = new THREE.Mesh(new THREE.ConeGeometry(12, 21, 6), this.materials.metal);
-      blade.rotation.z = Math.PI / 2;
-      blade.position.set(8, -25, 0);
+      const bladeShape = new THREE.Shape();
+      bladeShape.moveTo(0, -12);
+      bladeShape.quadraticCurveTo(13, -19, 20, -8);
+      bladeShape.quadraticCurveTo(24, 1, 13, 9);
+      bladeShape.quadraticCurveTo(6, 13, 0, 5);
+      bladeShape.lineTo(0, -12);
+      const blade = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(bladeShape, {
+          depth: 3,
+          bevelEnabled: true,
+          bevelSegments: 2,
+          steps: 1,
+          bevelSize: 0.8,
+          bevelThickness: 0.8
+        }),
+        this.materials.metal
+      );
+      blade.position.set(3, -25, 0);
       blade.castShadow = true;
       weapon.add(blade);
+      const bladeEdge = new THREE.Mesh(
+        new THREE.TorusGeometry(8, 0.65, 5, 14, Math.PI * 0.72),
+        this.materials.gold
+      );
+      bladeEdge.position.set(17, -24, 3.5);
+      bladeEdge.rotation.z = -0.6;
+      weapon.add(bladeEdge);
       const collar = this.addCylinder(weapon, 2.8, 2.8, 4, this.materials.gold, 0, -8, 0, 8);
       collar.rotation.z = Math.PI / 2;
       weapon.position.set(0, -18, -3);
@@ -617,8 +639,11 @@ export class ThreeBattleScene {
         airborne ? 39 + Math.sin(state.time * 5 + unit.presentation.animationOffset) * 4 : 5,
         unit.transform.y - HALF_HEIGHT
       );
+      const attackProgress = unit.presentation.attackAnim > 0
+        ? 1 - unit.presentation.attackAnim / 0.32
+        : 0;
       const spin = unit.type === "valkyrie" && unit.presentation.attackAnim > 0
-        ? (1 - unit.presentation.attackAnim / 0.32) * Math.PI * 2
+        ? (0.25 + attackProgress * 0.75) * Math.PI * 2
         : 0;
       root.rotation.y = -unit.transform.facing + spin;
       root.rotation.z = moving ? Math.sin(phase * 0.5) * 0.035 : 0;
@@ -629,7 +654,10 @@ export class ThreeBattleScene {
         rig.rightLeg.rotation.x = -stride;
         rig.leftArm.rotation.x = -stride * 0.72 - attackSwing * 0.25;
         rig.rightArm.rotation.x = stride * 0.72 - attackSwing;
-        rig.rightArm.rotation.z = -attackSwing * 0.6;
+        rig.rightArm.rotation.z = -attackSwing * (unit.type === "valkyrie" ? 1.15 : 0.6);
+        if (unit.type === "valkyrie" && rig.weapon) {
+          rig.weapon.rotation.z = -attackSwing * 1.25;
+        }
         if (unit.type === "archer" && rig.weapon) {
           rig.weapon.rotation.x = attackSwing * 0.3;
         }

@@ -77,6 +77,21 @@ test("Knight deployments include the configured sound profile", () => {
   });
 });
 
+test("Valkyrie deployments include attack, impact, death and movement sounds", () => {
+  const game = createGame();
+  game.sides.blue.hand = ["valkyrie"];
+  game.sides.blue.elixir = 4;
+
+  assert.equal(playCard(game, "blue", "valkyrie", "left"), true);
+  assert.deepEqual(game.units[0].audio, {
+    attack: "valkyrie-attack",
+    hit: "valkyrie-hit",
+    deploy: "valkyrie-deploy",
+    death: "valkyrie-death",
+    movement: { event: "valkyrie-step", interval: 0.58 }
+  });
+});
+
 test("Valkyrie is a four-elixir ground troop with a melee splash attack", () => {
   const game = createGame();
   game.sides.blue.hand = ["valkyrie"];

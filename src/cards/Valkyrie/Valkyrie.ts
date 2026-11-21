@@ -12,5 +12,12 @@ export const VALKYRIE: MovableUnitDefinition = {
     attack: { type: "melee" },
     splashRadius: 42
   },
-  targeting: { canTargetAir: false, targetsBuildingsOnly: false }
+  targeting: { canTargetAir: false, targetsBuildingsOnly: false },
+  audio: {
+    attack: "valkyrie-attack",
+    hit: "valkyrie-hit",
+    deploy: "valkyrie-deploy",
+    death: "valkyrie-death",
+    movement: { event: "valkyrie-step", interval: 0.58 }
+  }
 };
