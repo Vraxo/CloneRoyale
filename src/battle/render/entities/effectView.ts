@@ -89,7 +89,7 @@ export class EffectView {
 
     this.graphic.circle(0, 0, radius).stroke({
       color,
-      width: effect.style === "hit" ? 2 : 4,
+      width: 4,
       alpha: 1 - progress
     });
   }
