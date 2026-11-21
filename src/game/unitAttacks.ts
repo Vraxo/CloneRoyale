@@ -2,7 +2,7 @@ import type { GameState, Side, Tower, Unit } from "./types";
 import { addProjectile } from "./projectiles";
 
 type AttackTarget = Pick<Unit, "id" | "transform"> | Pick<Tower, "id" | "x" | "y">;
-type AttackingUnit = Pick<Unit, "side" | "transform" | "combat" | "presentation" | "audio">;
+type AttackingUnit = Pick<Unit, "side" | "type" | "transform" | "combat" | "presentation" | "audio">;
 
 function positionOf(target: AttackTarget): { x: number; y: number } {
   return "transform" in target ? target.transform : target;
@@ -15,6 +15,7 @@ export type PendingMeleeAttack = {
   x: number;
   y: number;
   splashRadius: number;
+  effectStyle: "slash" | "blunt" | "spin";
 };
 
 export function attackUnit(
@@ -35,7 +36,8 @@ export function attackUnit(
       side: unit.side,
       x: targetPosition.x,
       y: targetPosition.y,
-      splashRadius: unit.combat.splashRadius
+      splashRadius: unit.combat.splashRadius,
+      effectStyle: unit.type === "valkyrie" ? "spin" : unit.type === "giant" ? "blunt" : "slash"
     });
     if (unit.audio?.hit) state.audioEvents.push(unit.audio?.hit);
     return;

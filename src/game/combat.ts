@@ -63,6 +63,10 @@ export function updateUnits(state: GameState, dt: number): void {
   }
 
   for (const attack of pendingMeleeAttacks) {
+    state.effects.push({
+      id: state.nextId++, x: attack.x, y: attack.y, age: 0, lifetime: 0.28,
+      radius: 25, style: attack.effectStyle, side: attack.side
+    });
     if (attack.splashRadius <= 0) {
       damageTarget(state, attack.targetId, attack.damage);
       continue;

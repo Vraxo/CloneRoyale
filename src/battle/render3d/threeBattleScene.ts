@@ -60,7 +60,7 @@ interface EffectModel extends THREE.Group {
   arrows?: ArrowRainRig;
   zap?: ZapEffectRig;
   impact?: ImpactEffectRig;
-  impactStyle?: "hit" | "death";
+  impactStyle?: "hit" | "death" | "slash" | "blunt" | "spin";
 }
 
 export class ThreeBattleScene {
@@ -818,9 +818,9 @@ export class ThreeBattleScene {
         } else if (effect.style === "zap") {
           model.zap = this.createZapEffect(effect.radius);
           model.add(model.zap.ring, model.zap.flash, ...model.zap.bolts.flatMap(bolt => bolt.segments), ...model.zap.sparks);
-        } else if (effect.style === "hit" || effect.style === "death") {
+        } else if (effect.style === "hit" || effect.style === "death" || effect.style === "slash" || effect.style === "blunt" || effect.style === "spin") {
           model.impactStyle = effect.style;
-          model.impact = this.createImpactEffect(effect.radius, effect.style === "death");
+          model.impact = this.createImpactEffect(effect.radius, effect.style === "death", effect.style);
           model.add(model.impact.ring, model.impact.flash, ...model.impact.particles);
         } else {
           const ring = new THREE.Mesh(
@@ -856,11 +856,11 @@ export class ThreeBattleScene {
     this.removeMissing(this.effectModels, active);
   }
 
-  private createImpactEffect(radius: number, death: boolean): ImpactEffectRig {
+  private createImpactEffect(radius: number, death: boolean, style: "hit" | "death" | "slash" | "blunt" | "spin" = death ? "death" : "hit"): ImpactEffectRig {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(radius * 0.68, death ? 2.5 : 1.55, 7, 40),
       new THREE.MeshBasicMaterial({
-        color: death ? "#f4c77d" : "#fff0b8",
+        color: style === "slash" ? "#d9f1ff" : style === "spin" ? "#ffbd55" : style === "blunt" ? "#d8bd8c" : death ? "#f4c77d" : "#fff0b8",
         transparent: true,
         opacity: 0.9,
         depthWrite: false
@@ -871,7 +871,7 @@ export class ThreeBattleScene {
     const flash = new THREE.Mesh(
       new THREE.SphereGeometry(radius * (death ? 0.34 : 0.24), 12, 10),
       new THREE.MeshBasicMaterial({
-        color: death ? "#ffe0a0" : "#ffffff",
+        color: style === "slash" ? "#ffffff" : style === "spin" ? "#ffd27a" : style === "blunt" ? "#e7d1a7" : death ? "#ffe0a0" : "#ffffff",
         transparent: true,
         opacity: 0.85,
         depthWrite: false
@@ -890,7 +890,7 @@ export class ThreeBattleScene {
         new THREE.MeshBasicMaterial({
           color: death
             ? (index % 3 === 0 ? "#ffe1a1" : "#d8d7cb")
-            : (index % 3 === 0 ? "#ffffff" : "#f2c96f"),
+            : (style === "slash" ? (index % 2 === 0 ? "#ffffff" : "#b8e8ff") : style === "spin" ? "#ffcf70" : style === "blunt" ? "#d9c49b" : (index % 3 === 0 ? "#ffffff" : "#f2c96f")),
           transparent: true,
           opacity: 0.95,
           depthWrite: false
