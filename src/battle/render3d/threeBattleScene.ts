@@ -60,7 +60,7 @@ interface EffectModel extends THREE.Group {
   arrows?: ArrowRainRig;
   zap?: ZapEffectRig;
   impact?: ImpactEffectRig;
-  impactStyle?: "hit" | "death" | "slash" | "blunt" | "spin";
+  impactStyle?: "hit" | "death" | "slash" | "blunt" | "spin" | "arrow-impact" | "cannon-impact";
 }
 
 export class ThreeBattleScene {
@@ -716,11 +716,40 @@ export class ThreeBattleScene {
         model = new THREE.Group() as ProjectileModel;
         if (projectile.style === "fireball") {
           model.fireball = this.createFireballProjectile();
+        } else if (projectile.style === "arrow") {
+          const shaft = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.25, 1.25, 27, 7),
+            this.materials.wood
+          );
+          shaft.rotation.z = -Math.PI / 2;
+          shaft.position.x = 1;
+          shaft.castShadow = true;
+          const head = new THREE.Mesh(
+            new THREE.ConeGeometry(3.2, 8, 5),
+            this.materials.metal
+          );
+          head.rotation.z = -Math.PI / 2;
+          head.position.x = 18;
+          const feathers = new THREE.Mesh(
+            new THREE.ConeGeometry(3.2, 8, 4),
+            projectile.side === "blue" ? this.materials.blue : this.materials.red
+          );
+          feathers.rotation.z = Math.PI / 2;
+          feathers.position.x = -14;
+          model.add(shaft, head, feathers);
         } else {
-          const radius = projectile.style === "cannon" ? 7 : 4;
-          const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), this.materials.projectile);
-          mesh.castShadow = true;
-          model.add(mesh);
+          const radius = 7;
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), this.materials.dark);
+          ball.castShadow = true;
+          model.add(ball);
+          for (let index = 0; index < 4; index += 1) {
+            const trail = new THREE.Mesh(
+              new THREE.SphereGeometry(2.2 - index * 0.25, 7, 6),
+              new THREE.MeshBasicMaterial({ color: index % 2 ? "#c8b994" : "#f0dfb8", transparent: true, opacity: 0.42 - index * 0.07, depthWrite: false })
+            );
+            trail.position.x = -11 - index * 7;
+            model.add(trail);
+          }
         }
         if (model.fireball) {
           const rig = model.fireball;
@@ -729,7 +758,7 @@ export class ThreeBattleScene {
         this.scene.add(model);
         this.projectileModels.set(projectile.id, model);
       }
-      model.position.set(projectile.x - HALF_WIDTH, projectile.style === "fireball" ? 43 : 27,
+      model.position.set(projectile.x - HALF_WIDTH, projectile.style === "fireball" ? 43 : projectile.style === "cannon" ? 29 : 24,
         projectile.y - HALF_HEIGHT);
       if (projectile.style === "fireball" && model.fireball) {
         const rig = model.fireball;
@@ -818,7 +847,7 @@ export class ThreeBattleScene {
         } else if (effect.style === "zap") {
           model.zap = this.createZapEffect(effect.radius);
           model.add(model.zap.ring, model.zap.flash, ...model.zap.bolts.flatMap(bolt => bolt.segments), ...model.zap.sparks);
-        } else if (effect.style === "hit" || effect.style === "death" || effect.style === "slash" || effect.style === "blunt" || effect.style === "spin") {
+        } else if (effect.style === "hit" || effect.style === "death" || effect.style === "slash" || effect.style === "blunt" || effect.style === "spin" || effect.style === "arrow-impact" || effect.style === "cannon-impact") {
           model.impactStyle = effect.style;
           model.impact = this.createImpactEffect(effect.radius, effect.style === "death", effect.style);
           model.add(model.impact.ring, model.impact.flash, ...model.impact.particles);
@@ -856,11 +885,11 @@ export class ThreeBattleScene {
     this.removeMissing(this.effectModels, active);
   }
 
-  private createImpactEffect(radius: number, death: boolean, style: "hit" | "death" | "slash" | "blunt" | "spin" = death ? "death" : "hit"): ImpactEffectRig {
+  private createImpactEffect(radius: number, death: boolean, style: "hit" | "death" | "slash" | "blunt" | "spin" | "arrow-impact" | "cannon-impact" = death ? "death" : "hit"): ImpactEffectRig {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(radius * 0.68, death ? 2.5 : 1.55, 7, 40),
       new THREE.MeshBasicMaterial({
-        color: style === "slash" ? "#d9f1ff" : style === "spin" ? "#ffbd55" : style === "blunt" ? "#d8bd8c" : death ? "#f4c77d" : "#fff0b8",
+        color: style === "slash" ? "#d9f1ff" : style === "spin" ? "#ffbd55" : style === "blunt" || style === "cannon-impact" ? "#d8bd8c" : death ? "#f4c77d" : "#fff0b8",
         transparent: true,
         opacity: 0.9,
         depthWrite: false
@@ -871,7 +900,7 @@ export class ThreeBattleScene {
     const flash = new THREE.Mesh(
       new THREE.SphereGeometry(radius * (death ? 0.34 : 0.24), 12, 10),
       new THREE.MeshBasicMaterial({
-        color: style === "slash" ? "#ffffff" : style === "spin" ? "#ffd27a" : style === "blunt" ? "#e7d1a7" : death ? "#ffe0a0" : "#ffffff",
+        color: style === "slash" ? "#ffffff" : style === "spin" ? "#ffd27a" : style === "blunt" || style === "cannon-impact" || style === "arrow-impact" ? "#e7d1a7" : death ? "#ffe0a0" : "#ffffff",
         transparent: true,
         opacity: 0.85,
         depthWrite: false
@@ -890,7 +919,7 @@ export class ThreeBattleScene {
         new THREE.MeshBasicMaterial({
           color: death
             ? (index % 3 === 0 ? "#ffe1a1" : "#d8d7cb")
-            : (style === "slash" ? (index % 2 === 0 ? "#ffffff" : "#b8e8ff") : style === "spin" ? "#ffcf70" : style === "blunt" ? "#d9c49b" : (index % 3 === 0 ? "#ffffff" : "#f2c96f")),
+            : (style === "slash" ? (index % 2 === 0 ? "#ffffff" : "#b8e8ff") : style === "spin" ? "#ffcf70" : style === "blunt" || style === "cannon-impact" || style === "arrow-impact" ? "#d9c49b" : (index % 3 === 0 ? "#ffffff" : "#f2c96f")),
           transparent: true,
           opacity: 0.95,
           depthWrite: false

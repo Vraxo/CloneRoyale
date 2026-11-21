@@ -74,6 +74,11 @@ export class EffectView {
       return;
     }
 
+    if (effect.style === "arrow-impact" || effect.style === "cannon-impact") {
+      this.drawRangedImpact(effect, progress);
+      return;
+    }
+
     if (effect.style === "slash" || effect.style === "blunt" || effect.style === "spin") {
       this.drawAttackContact(effect, progress);
       return;
@@ -135,6 +140,29 @@ export class EffectView {
       this.graphic.arc(0, 0, radius * 0.62, -0.6 + progress * 1.5, 1.6 + progress * 1.5)
         .stroke({ color: 0xfff0bd, width: 2.2 * fade, alpha: 0.88 * fade, cap: "round" });
     }
+  }
+
+  private drawRangedImpact(effect: DeepReadonly<Effect>, progress: number): void {
+    const fade = 1 - progress;
+    const radius = effect.radius * (0.25 + progress * 0.9);
+    const cannon = effect.style === "cannon-impact";
+    const color = cannon ? 0xd6c7a0 : 0xe8d9a8;
+    this.graphic.circle(0, 0, radius * (cannon ? 0.72 : 0.48))
+      .stroke({ color, width: (cannon ? 5 : 2.8) * fade + 0.5, alpha: 0.9 * fade });
+    if (cannon) {
+      this.graphic.ellipse(0, 3, radius * 1.05, radius * 0.42)
+        .fill({ color: 0x9b8b6d, alpha: 0.22 * fade });
+    }
+    for (let index = 0; index < (cannon ? 10 : 6); index += 1) {
+      const angle = index / (cannon ? 10 : 6) * Math.PI * 2 + 0.2;
+      const inner = radius * 0.28;
+      const outer = radius * (0.78 + (index % 3) * 0.12);
+      this.graphic.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner)
+        .lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer)
+        .stroke({ color: cannon ? 0xb5a17c : 0xf4e3b5, width: (cannon ? 2.8 : 1.8) * fade, alpha: 0.92 * fade, cap: "round" });
+    }
+    const flash = Math.max(0, 1 - progress * 5);
+    if (flash > 0) this.graphic.circle(0, 0, radius * 0.32).fill({ color: 0xffffff, alpha: flash * (cannon ? 0.75 : 0.55) });
   }
 
   private drawHit(effect: DeepReadonly<Effect>, progress: number): void {
