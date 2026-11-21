@@ -74,6 +74,11 @@ export class EffectView {
       return;
     }
 
+    if (effect.style === "slash" || effect.style === "blunt" || effect.style === "spin") {
+      this.drawAttackContact(effect, progress);
+      return;
+    }
+
     if (effect.style === "hit") {
       this.drawHit(effect, progress);
       return;
@@ -96,6 +101,40 @@ export class EffectView {
 
   public destroy(): void {
     this.container.destroy({ children: true });
+  }
+
+  private drawAttackContact(effect: DeepReadonly<Effect>, progress: number): void {
+    const fade = 1 - progress;
+    const radius = effect.radius * (0.3 + progress * 0.85);
+    const color = effect.style === "slash" ? 0xeaf7ff : effect.style === "spin" ? 0xffc45e : 0xd9c49b;
+
+    if (effect.style === "slash") {
+      const angle = -0.72 + progress * 1.15;
+      const inner = radius * 0.12;
+      const outer = radius * 1.35;
+      this.graphic.moveTo(Math.cos(angle - 0.48) * inner, Math.sin(angle - 0.48) * inner)
+        .quadraticCurveTo(Math.cos(angle) * outer * 0.72, Math.sin(angle) * outer * 0.72 - 5,
+          Math.cos(angle + 0.48) * outer, Math.sin(angle + 0.48) * outer)
+        .stroke({ color, width: 5 * fade + 0.8, alpha: 0.95 * fade, cap: "round" });
+      this.graphic.moveTo(Math.cos(angle - 0.3) * inner, Math.sin(angle - 0.3) * inner)
+        .quadraticCurveTo(Math.cos(angle + 0.12) * outer * 0.7, Math.sin(angle + 0.12) * outer * 0.7,
+          Math.cos(angle + 0.58) * outer * 0.9, Math.sin(angle + 0.58) * outer * 0.9)
+        .stroke({ color: 0xffffff, width: 1.8 * fade, alpha: 0.85 * fade, cap: "round" });
+    } else if (effect.style === "blunt") {
+      this.graphic.ellipse(0, 3, radius * 0.95, radius * 0.48)
+        .stroke({ color, width: 4 * fade + 0.5, alpha: 0.82 * fade });
+      for (let index = 0; index < 6; index += 1) {
+        const angle = index / 6 * Math.PI * 2;
+        const distance = radius * (0.35 + progress * 0.55);
+        this.graphic.circle(Math.cos(angle) * distance, Math.sin(angle) * distance, 2.2 * fade + 0.5)
+          .fill({ color: 0xf3dfb8, alpha: 0.9 * fade });
+      }
+    } else {
+      this.graphic.arc(0, 0, radius * 0.9, -0.8 + progress * 1.5, 1.8 + progress * 1.5)
+        .stroke({ color, width: 6 * fade + 0.8, alpha: 0.92 * fade, cap: "round" });
+      this.graphic.arc(0, 0, radius * 0.62, -0.6 + progress * 1.5, 1.6 + progress * 1.5)
+        .stroke({ color: 0xfff0bd, width: 2.2 * fade, alpha: 0.88 * fade, cap: "round" });
+    }
   }
 
   private drawHit(effect: DeepReadonly<Effect>, progress: number): void {
