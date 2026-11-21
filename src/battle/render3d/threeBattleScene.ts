@@ -449,7 +449,27 @@ export class ThreeBattleScene {
       tail.rotation.x = Math.PI / 2;
       tail.position.set(0, 22, 19);
       root.add(tail);
-      return { root, leftLeg, rightLeg, leftArm, rightArm, wings, weapon: null, isBuilding: false };
+
+      // A short mouth plume makes the firing moment readable before the
+      // travelling flame projectile separates from the dragon.
+      const breath = new THREE.Group();
+      breath.position.set(0, 32, -29);
+      breath.visible = false;
+      const outerFlame = new THREE.Mesh(
+        new THREE.ConeGeometry(8, 36, 9),
+        new THREE.MeshBasicMaterial({ color: "#ed5b20", transparent: true, opacity: 0.82, depthWrite: false })
+      );
+      outerFlame.rotation.x = -1.9;
+      outerFlame.position.z = -16;
+      const innerFlame = new THREE.Mesh(
+        new THREE.ConeGeometry(4.5, 27, 8),
+        new THREE.MeshBasicMaterial({ color: "#ffd16a", transparent: true, opacity: 0.94, depthWrite: false })
+      );
+      innerFlame.rotation.x = -1.9;
+      innerFlame.position.z = -12;
+      breath.add(outerFlame, innerFlame);
+      root.add(breath);
+      return { root, leftLeg, rightLeg, leftArm, rightArm, wings, weapon: breath, isBuilding: false };
     }
 
     const giant = unit.type === "giant";
@@ -692,6 +712,15 @@ export class ThreeBattleScene {
           wing.rotation.z = (index === 0 ? -1 : 1) * (0.18 + flap);
           wing.rotation.x = Math.sin(state.time * 5 + index) * 0.12;
         });
+        if (rig.weapon) {
+          const firing = unit.presentation.attackAnim > 0;
+          rig.weapon.visible = firing;
+          if (firing) {
+            const pulse = 0.78 + attackSwing * 0.32 + Math.sin(state.time * 48) * 0.06;
+            rig.weapon.scale.set(0.82 + attackSwing * 0.22, pulse, pulse);
+            rig.weapon.rotation.x = -0.035 + Math.sin(state.time * 31) * 0.025;
+          }
+        }
       }
 
       if (unit.type === "cannon" && rig.weapon) {
@@ -722,6 +751,31 @@ export class ThreeBattleScene {
         model = new THREE.Group() as ProjectileModel;
         if (projectile.style === "fireball") {
           model.fireball = this.createFireballProjectile();
+        } else if (projectile.style === "fire") {
+          const aura = new THREE.Mesh(
+            new THREE.SphereGeometry(10, 12, 10),
+            new THREE.MeshBasicMaterial({ color: "#f15b20", transparent: true, opacity: 0.32, depthWrite: false })
+          );
+          const core = new THREE.Mesh(
+            new THREE.SphereGeometry(5.5, 12, 10),
+            new THREE.MeshStandardMaterial({ color: "#ffd16a", emissive: "#ff5a18", emissiveIntensity: 2.2, roughness: 0.35 })
+          );
+          core.castShadow = true;
+          model.add(aura, core);
+          for (let index = 0; index < 3; index += 1) {
+            const flame = new THREE.Mesh(
+              new THREE.ConeGeometry(3.8 - index * 0.55, 15 - index * 2.5, 7),
+              new THREE.MeshBasicMaterial({
+                color: index === 0 ? "#fff0a3" : index === 1 ? "#ff9b35" : "#e94c1b",
+                transparent: true,
+                opacity: 0.88 - index * 0.12,
+                depthWrite: false
+              })
+            );
+            flame.rotation.x = -Math.PI / 2;
+            flame.position.set(0, 0, 5 + index * 5);
+            model.add(flame);
+          }
         } else if (projectile.style === "arrow") {
           const shaft = new THREE.Mesh(
             new THREE.CylinderGeometry(1.25, 1.25, 27, 7),
@@ -764,8 +818,18 @@ export class ThreeBattleScene {
         this.scene.add(model);
         this.projectileModels.set(projectile.id, model);
       }
-      model.position.set(projectile.x - HALF_WIDTH, projectile.style === "fireball" ? 43 : projectile.style === "cannon" ? 29 : 24,
+      model.position.set(projectile.x - HALF_WIDTH,
+        projectile.style === "fireball" ? 43 : projectile.style === "fire" ? 47 : projectile.style === "cannon" ? 29 : 24,
         projectile.y - HALF_HEIGHT);
+      if (projectile.style === "fire") {
+        const pulse = 0.92 + Math.sin(projectile.age * 42) * 0.12;
+        model.scale.set(pulse, 0.9 + Math.sin(projectile.age * 31) * 0.12, 0.9 + Math.cos(projectile.age * 37) * 0.1);
+        model.rotation.y = Math.atan2(projectile.targetX - projectile.startX, projectile.targetY - projectile.startY);
+        model.children.slice(2).forEach((flame, index) => {
+          flame.rotation.z = Math.sin(projectile.age * 34 + index * 2.1) * 0.16;
+          flame.scale.setScalar(0.86 + Math.sin(projectile.age * 39 + index) * 0.16);
+        });
+      }
       if (projectile.style === "fireball" && model.fireball) {
         const rig = model.fireball;
         const angle = Math.atan2(projectile.targetX - projectile.startX, projectile.targetY - projectile.startY);
