@@ -77,6 +77,16 @@ export function chooseBotAction(state: GameState, side: Side): BotDecision | nul
     return { cardId: "fireball", lane: laneForX(fireballCluster.x), targetX: fireballCluster.x, targetY: fireballCluster.y };
   }
 
+  const valkyrieCluster = bestEnemyCluster(threats, 82);
+  if (affordable.has("valkyrie") && valkyrieCluster && valkyrieCluster.count >= 3) {
+    return {
+      cardId: "valkyrie",
+      lane: laneForX(valkyrieCluster.x),
+      targetX: valkyrieCluster.x,
+      targetY: valkyrieCluster.y
+    };
+  }
+
   const enemyGiant = threats.find((unit) => unit.cardId === "giant");
   if (enemyGiant && affordable.has("mini-pekka")) {
     return { cardId: "mini-pekka", lane: enemyGiant.lane };
@@ -118,6 +128,7 @@ export function chooseBotAction(state: GameState, side: Side): BotDecision | nul
 
   const priority: CardId[] = [
     "mini-pekka",
+    "valkyrie",
     "knight",
     "baby-dragon",
     "skeleton-army",

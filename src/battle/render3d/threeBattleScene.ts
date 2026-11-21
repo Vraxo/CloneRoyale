@@ -448,8 +448,9 @@ export class ThreeBattleScene {
     const pekka = unit.type === "mini-pekka";
     const skeleton = unit.type === "skeleton";
     const knight = unit.type === "knight";
+    const valkyrie = unit.type === "valkyrie";
     const archer = unit.type === "archer";
-    const height = giant ? 66 : pekka ? 57 : skeleton ? 43 : 54;
+    const height = giant ? 66 : pekka ? 57 : skeleton ? 43 : valkyrie ? 56 : 54;
     const torsoMaterial = giant ? darkTeam : pekka ? this.materials.metal : skeleton ? this.materials.stone : team;
     const torso = new THREE.Mesh(
       new THREE.CapsuleGeometry(giant ? 17 : pekka ? 14 : skeleton ? 7 : 11, giant ? 21 : 17, 5, 12),
@@ -494,6 +495,18 @@ export class ThreeBattleScene {
         plume.position.set(0, height + 13, 2);
         root.add(plume);
       }
+      if (valkyrie) {
+        const hair = new THREE.MeshStandardMaterial({ color: "#b95d32", roughness: 0.88 });
+        const hairCap = new THREE.Mesh(new THREE.SphereGeometry(9, 12, 10), hair);
+        hairCap.scale.set(1, 0.82, 1.05);
+        hairCap.position.set(0, height + 2, 1);
+        root.add(hairCap);
+        const braid = new THREE.Mesh(new THREE.CapsuleGeometry(2.4, 17, 4, 8), hair);
+        braid.position.set(7, height - 8, 3);
+        braid.rotation.z = -0.32;
+        root.add(braid);
+        this.addBox(root, 21, 5, 18, this.materials.gold, 0, 42, 0);
+      }
       if (archer) {
         const hood = new THREE.Mesh(new THREE.ConeGeometry(11, 17, 7), this.materials.red);
         hood.position.set(0, height + 6, 1);
@@ -519,7 +532,20 @@ export class ThreeBattleScene {
     sphere(rightArm, skeleton ? 3 : 5, skeleton ? this.materials.stone : skin, 0, -18, -1);
     root.add(leftArm, rightArm);
 
-    if (knight || pekka || skeleton) {
+    if (valkyrie) {
+      weapon = new THREE.Group();
+      const haft = this.addCylinder(weapon, 1.8, 1.8, 36, this.materials.wood, 0, -13, 0, 8);
+      haft.rotation.z = 0.06;
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(12, 21, 6), this.materials.metal);
+      blade.rotation.z = Math.PI / 2;
+      blade.position.set(8, -25, 0);
+      blade.castShadow = true;
+      weapon.add(blade);
+      const collar = this.addCylinder(weapon, 2.8, 2.8, 4, this.materials.gold, 0, -8, 0, 8);
+      collar.rotation.z = Math.PI / 2;
+      weapon.position.set(0, -18, -3);
+      rightArm.add(weapon);
+    } else if (knight || pekka || skeleton) {
       weapon = makeSword(rightArm, pekka ? 1.3 : skeleton ? 0.65 : 0.95);
       weapon.position.set(0, -18, -3);
       if (knight) {
@@ -591,7 +617,10 @@ export class ThreeBattleScene {
         airborne ? 39 + Math.sin(state.time * 5 + unit.presentation.animationOffset) * 4 : 5,
         unit.transform.y - HALF_HEIGHT
       );
-      root.rotation.y = -unit.transform.facing;
+      const spin = unit.type === "valkyrie" && unit.presentation.attackAnim > 0
+        ? (1 - unit.presentation.attackAnim / 0.32) * Math.PI * 2
+        : 0;
+      root.rotation.y = -unit.transform.facing + spin;
       root.rotation.z = moving ? Math.sin(phase * 0.5) * 0.035 : 0;
       root.scale.setScalar(unit.type === "giant" ? 1.08 : unit.type === "skeleton" ? 0.9 : 1);
 

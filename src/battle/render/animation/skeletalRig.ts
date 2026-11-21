@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import type { DeepReadonly, Unit } from "../../../game/types";
 
-export type HumanoidStyle = "skeleton" | "giant" | "archer" | "mini-pekka" | "knight";
+export type HumanoidStyle = "skeleton" | "giant" | "archer" | "mini-pekka" | "knight" | "valkyrie";
 
 interface LimbRig {
   root: Container;
@@ -69,8 +69,8 @@ export class SkeletalRig {
           ? 0x59658f
           : style === "knight"
             ? 0x8296a8
-            : 0x416d75;
-    const limbScale = style === "giant" ? 1.35 : style === "mini-pekka" ? 1.05 : style === "skeleton" ? 0.76 : style === "knight" ? 1.02 : 0.92;
+            : style === "valkyrie" ? 0x8c5949 : 0x416d75;
+    const limbScale = style === "giant" ? 1.35 : style === "mini-pekka" ? 1.05 : style === "skeleton" ? 0.76 : style === "knight" ? 1.02 : style === "valkyrie" ? 1.04 : 0.92;
     const upperWidth = (style === "skeleton" ? 2.8 : style === "giant" ? 7.5 : style === "knight" ? 5.2 : 4.5) * limbScale;
     const lowerWidth = (style === "skeleton" ? 2.3 : style === "giant" ? 6.5 : style === "knight" ? 4.4 : 3.8) * limbScale;
 
@@ -104,6 +104,7 @@ export class SkeletalRig {
       this.addShield();
     }
     if (style === "archer") this.addBow();
+    if (style === "valkyrie") this.addAxe();
   }
 
   public update(unit: DeepReadonly<Unit>, time: number): void {
@@ -115,7 +116,8 @@ export class SkeletalRig {
 
     const idleBob = moving ? Math.abs(Math.sin(phase * 2)) * -0.65 : Math.sin(time * 2 + unit.presentation.animationOffset) * -0.2;
     this.container.position.set(0, idleBob);
-    this.container.rotation = unit.transform.facing + Math.PI / 2;
+    const spin = this.style === "valkyrie" ? attackProgress * Math.PI * 2 : 0;
+    this.container.rotation = unit.transform.facing + Math.PI / 2 + spin;
 
     this.leftLeg.root.rotation = -0.92 + stride;
     this.rightLeg.root.rotation = 0.92 - stride;
@@ -149,7 +151,7 @@ export class SkeletalRig {
         ? 0x555f91
         : this.style === "knight"
           ? 0x74899b
-          : 0x537c82;
+          : this.style === "valkyrie" ? 0x8a4b46 : 0x537c82;
     const width = this.style === "giant" ? 20 : this.style === "mini-pekka" ? 14 : this.style === "knight" ? 15 : 13;
     const height = this.style === "giant" ? 22 : this.style === "knight" ? 19 : 17;
     this.torso.roundRect(-width / 2, -height / 2, width, height, this.style === "mini-pekka" ? 4 : 6).fill(fill);
@@ -159,6 +161,11 @@ export class SkeletalRig {
       this.torso.roundRect(-5.5, -7, 11, 12, 3).fill(0x9eafbb).stroke({ color: 0xe0e8ed, width: 1 });
       this.torso.moveTo(0, -6).lineTo(0, 4).stroke({ color: 0x536b7e, width: 1.4 });
       this.torso.roundRect(-7, 4, 14, 4, 1.5).fill(0x3f5368);
+    }
+    if (this.style === "valkyrie") {
+      this.torso.roundRect(-7, -8, 14, 17, 5).fill(0x7e4244).stroke({ color: 0xc58a68, width: 1 });
+      this.torso.roundRect(-8, 4, 16, 4, 1.5).fill(0x493b32);
+      this.torso.circle(0, -1, 2).fill(0xd9b46c);
     }
     if (this.style === "mini-pekka") {
       this.torso.roundRect(-width / 2 + 2, 2, width - 4, 5, 2).fill(0x3e486f);
@@ -194,6 +201,16 @@ export class SkeletalRig {
       return;
     }
 
+    if (this.style === "valkyrie") {
+      this.head.circle(0, -13, 6).fill(0xe6bd98);
+      this.head.ellipse(0, -17, 7.5, 5.5).fill(0xb95d32);
+      this.head.moveTo(-6, -15).quadraticCurveTo(-11, -6, -5, -3).lineTo(-3, -10).fill(0xb95d32);
+      this.head.moveTo(6, -15).quadraticCurveTo(11, -6, 5, -3).lineTo(3, -10).fill(0xb95d32);
+      this.head.circle(-2.1, -12.5, 0.8).fill(0x3c3029);
+      this.head.circle(2.1, -12.5, 0.8).fill(0x3c3029);
+      return;
+    }
+
     if (this.style === "mini-pekka") {
       this.head.roundRect(-7, -20, 14, 13, 5).fill(0x6775a4);
       this.head.roundRect(-5, -17, 10, 5, 2).fill(0x303c67);
@@ -217,6 +234,16 @@ export class SkeletalRig {
     shield.moveTo(0, -8).lineTo(0, 0).stroke({ color: 0xd4b66f, width: 1.2 });
     shield.moveTo(-3, -5).lineTo(3, -5).stroke({ color: 0xd4b66f, width: 1.2 });
     this.leftArm.hand.addChild(shield);
+  }
+
+  private addAxe(): void {
+    const axe = new Graphics();
+    axe.roundRect(-1.5, -25, 3, 28, 1).fill(0x79583c);
+    axe.moveTo(0, -22).quadraticCurveTo(12, -29, 14, -18)
+      .quadraticCurveTo(13, -7, 4, -9).lineTo(0, -12).closePath()
+      .fill(0xb9c5c8).stroke({ color: 0x687b83, width: 1.2 });
+    axe.moveTo(2, -20).lineTo(10, -18).lineTo(4, -12).stroke({ color: 0xe4e9e8, width: 1 });
+    this.rightArm.hand.addChild(axe);
   }
 
   private addBow(): void {

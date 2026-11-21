@@ -77,6 +77,49 @@ test("Knight deployments include the configured sound profile", () => {
   });
 });
 
+test("Valkyrie is a four-elixir ground troop with a melee splash attack", () => {
+  const game = createGame();
+  game.sides.blue.hand = ["valkyrie"];
+  game.sides.blue.elixir = 4;
+
+  assert.equal(playCard(game, "blue", "valkyrie", "left"), true);
+  assert.equal(game.sides.blue.elixir, 0);
+  assert.equal(game.units.length, 1);
+  assert.equal(game.units[0].type, "valkyrie");
+  assert.equal(game.units[0].combat.splashRadius, 42);
+  assert.equal(game.units[0].targeting.canTargetAir, false);
+});
+
+test("Valkyrie's spin attack damages nearby ground enemies but not air or distant units", () => {
+  const game = createGame();
+  game.sides.blue.hand = ["valkyrie"];
+  game.sides.blue.elixir = 4;
+  assert.equal(playCard(game, "blue", "valkyrie", "left"), true);
+
+  const valkyrie = game.units[0];
+  valkyrie.transform.x = 135;
+  valkyrie.transform.y = 180;
+  valkyrie.deployment.appearanceDelay = 0;
+  valkyrie.deployment.remaining = 0;
+  valkyrie.combat.attackCooldown = 0;
+
+  const target = makeUnit(100, "red", 150, 180);
+  const adjacent = makeUnit(101, "red", 180, 180);
+  const distant = makeUnit(102, "red", 220, 180);
+  const airborne = makeUnit(103, "red", 150, 185);
+  airborne.movement.isAir = true;
+  const ally = makeUnit(104, "blue", 150, 180);
+  game.units.push(target, adjacent, distant, airborne, ally);
+
+  stepGame(game, 1 / 30, null, true);
+
+  assert.equal(target.health.hp, 380);
+  assert.equal(adjacent.health.hp, 380);
+  assert.equal(distant.health.hp, 500);
+  assert.equal(airborne.health.hp, 500);
+  assert.equal(ally.health.hp, 500);
+});
+
 test("allows deployment when elixir exactly matches the card cost", () => {
   const game = createGame();
   game.sides.blue.elixir = 5;

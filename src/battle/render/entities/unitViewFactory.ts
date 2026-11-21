@@ -6,6 +6,7 @@ import { GiantView } from "../../../cards/Giant/GiantView";
 import { KnightView } from "../../../cards/Knight/KnightView";
 import { MiniPekkaView } from "../../../cards/MiniPekka/MiniPekkaView";
 import { SkeletonView } from "../../../cards/Skeleton/SkeletonView";
+import { ValkyrieView } from "../../../cards/Valkyrie/ValkyrieView";
 import type { UnitView } from "./unitView";
 
 type UnitViewConstructor = new (unit: DeepReadonly<Unit>) => UnitView;
@@ -17,7 +18,8 @@ const UNIT_VIEWS: Record<Unit["type"], UnitViewConstructor> = {
   "baby-dragon": BabyDragonView,
   skeleton: SkeletonView,
   cannon: CannonView,
-  knight: KnightView
+  knight: KnightView,
+  valkyrie: ValkyrieView
 };
 
 export function createUnitView(unit: DeepReadonly<Unit>): UnitView {

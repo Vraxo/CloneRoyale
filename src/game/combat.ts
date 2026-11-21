@@ -61,7 +61,28 @@ export function updateUnits(state: GameState, dt: number): void {
   }
 
   for (const attack of pendingMeleeAttacks) {
-    damageTarget(state, attack.targetId, attack.damage);
+    if (attack.splashRadius <= 0) {
+      damageTarget(state, attack.targetId, attack.damage);
+      continue;
+    }
+
+    for (const target of state.units) {
+      if (target.side === attack.side || target.health.hp <= 0) continue;
+      if (target.deployment.appearanceDelay > 0) continue;
+      if (target.kind === "troop" && target.movement.isAir) continue;
+      const distance = Math.hypot(target.transform.x - attack.x, target.transform.y - attack.y);
+      if (distance <= attack.splashRadius + target.collision.radius) {
+        damageTarget(state, target.id, attack.damage);
+      }
+    }
+
+    for (const tower of state.towers) {
+      if (tower.side === attack.side || tower.hp <= 0) continue;
+      const distance = Math.hypot(tower.x - attack.x, tower.y - attack.y);
+      if (distance <= attack.splashRadius + tower.radius) {
+        damageTarget(state, tower.id, attack.damage);
+      }
+    }
   }
 
   for (const unit of state.units) {

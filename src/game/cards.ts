@@ -9,6 +9,7 @@ import { KNIGHT_CARD } from "../cards/Knight/KnightCard";
 import { MINI_PEKKA_CARD } from "../cards/MiniPekka/MiniPekkaCard";
 import { SKELETON_ARMY_CARD } from "../cards/Skeleton/SkeletonArmyCard";
 import { ZAP_CARD } from "../cards/Zap/ZapCard";
+import { VALKYRIE_CARD } from "../cards/Valkyrie/ValkyrieCard";
 
 export const STARTER_DECK: CardId[] = [
   "giant",
@@ -31,7 +32,8 @@ export const CARDS: Record<CardId, CardDefinition> = {
   fireball: FIREBALL_CARD,
   arrows: ARROWS_CARD,
   knight: KNIGHT_CARD,
-  zap: ZAP_CARD
+  zap: ZAP_CARD,
+  valkyrie: VALKYRIE_CARD
 };
 
 export function cardById(id: CardId): CardDefinition {
