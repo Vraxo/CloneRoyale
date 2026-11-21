@@ -14,7 +14,8 @@ const CARD_ART: Record<CardId, string> = {
   fireball: "/cards/fireball.png",
   arrows: "/cards/arrows.png",
   knight: "/cards/knight.png",
-  zap: "/cards/zap.png"
+  zap: "/cards/zap.png",
+  valkyrie: "/cards/valkyrie.png"
 };
 
 function formatClock(seconds: number): string {
@@ -74,6 +75,7 @@ function cardGlyph(cardId: CardId | undefined): string {
     case "arrows": return "↗";
     case "knight": return "K";
     case "zap": return "ϟ";
+    case "valkyrie": return "V";
     default: return "";
   }
 }

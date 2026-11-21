@@ -1,4 +1,4 @@
-import type { GameState, Tower, Unit } from "./types";
+import type { GameState, Side, Tower, Unit } from "./types";
 import { addProjectile } from "./projectiles";
 
 type AttackTarget = Pick<Unit, "id" | "transform"> | Pick<Tower, "id" | "x" | "y">;
@@ -8,7 +8,14 @@ function positionOf(target: AttackTarget): { x: number; y: number } {
   return "transform" in target ? target.transform : target;
 }
 
-export type PendingMeleeAttack = { targetId: number; damage: number };
+export type PendingMeleeAttack = {
+  targetId: number;
+  damage: number;
+  side: Side;
+  x: number;
+  y: number;
+  splashRadius: number;
+};
 
 export function attackUnit(
   state: GameState,
@@ -21,7 +28,15 @@ export function attackUnit(
   if (unit.audio?.attack) state.audioEvents.push(unit.audio?.attack);
 
   if (unit.combat.attack.type === "melee") {
-    pendingMeleeAttacks.push({ targetId: target.id, damage: unit.combat.damage });
+    const targetPosition = positionOf(target);
+    pendingMeleeAttacks.push({
+      targetId: target.id,
+      damage: unit.combat.damage,
+      side: unit.side,
+      x: targetPosition.x,
+      y: targetPosition.y,
+      splashRadius: unit.combat.splashRadius
+    });
     if (unit.audio?.hit) state.audioEvents.push(unit.audio?.hit);
     return;
   }

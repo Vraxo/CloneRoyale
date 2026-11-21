@@ -11,7 +11,8 @@ export type UnitType =
   | "baby-dragon"
   | "skeleton"
   | "cannon"
-  | "knight";
+  | "knight"
+  | "valkyrie";
 
 export interface UnitIdentity {
   id: number;

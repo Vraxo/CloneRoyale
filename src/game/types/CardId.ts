@@ -8,4 +8,5 @@ export type CardId =
   | "fireball"
   | "arrows"
   | "knight"
-  | "zap";
+  | "zap"
+  | "valkyrie";
