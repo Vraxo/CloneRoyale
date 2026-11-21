@@ -74,10 +74,8 @@ export class EffectView {
       return;
     }
 
-    const radius = effect.style === "hit"
-      ? effect.radius * (0.6 + progress * 0.8)
-      : effect.radius * (0.45 + progress * 0.65);
-    const color = effect.style === "hit" ? 0xf1e1a9 : 0xffad55;
+    const radius = effect.radius * (0.45 + progress * 0.65);
+    const color = 0xffad55;
 
     this.graphic.circle(0, 0, radius).stroke({
       color,

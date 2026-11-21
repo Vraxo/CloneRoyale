@@ -82,6 +82,7 @@ export interface UnitAudio {
 export interface UnitPresentation {
   animationOffset: number;
   attackAnim: number;
+  hitAnim?: number;
 }
 
 interface UnitBase extends UnitIdentity {
