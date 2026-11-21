@@ -49,10 +49,18 @@ interface ZapEffectRig {
   bolts: ZapBoltRig[];
   sparks: THREE.Mesh[];
 }
+interface ImpactEffectRig {
+  ring: THREE.Mesh;
+  flash: THREE.Mesh;
+  particles: THREE.Mesh[];
+  radius: number;
+}
 interface EffectModel extends THREE.Group {
   fireball?: FireballEffectRig;
   arrows?: ArrowRainRig;
   zap?: ZapEffectRig;
+  impact?: ImpactEffectRig;
+  impactStyle?: "hit" | "death";
 }
 
 export class ThreeBattleScene {
@@ -801,6 +809,10 @@ export class ThreeBattleScene {
         } else if (effect.style === "zap") {
           model.zap = this.createZapEffect(effect.radius);
           model.add(model.zap.ring, model.zap.flash, ...model.zap.bolts.flatMap(bolt => bolt.segments), ...model.zap.sparks);
+        } else if (effect.style === "hit" || effect.style === "death") {
+          model.impactStyle = effect.style;
+          model.impact = this.createImpactEffect(effect.radius, effect.style === "death");
+          model.add(model.impact.ring, model.impact.flash, ...model.impact.particles);
         } else {
           const ring = new THREE.Mesh(
             new THREE.TorusGeometry(Math.max(3, effect.radius * 0.72), 1.8, 6, 32),
@@ -824,6 +836,8 @@ export class ThreeBattleScene {
         this.updateArrowRain(model.arrows, effect.age, effect.lifetime);
       } else if (effect.style === "zap" && model.zap) {
         this.updateZapEffect(model.zap, effect.age, effect.lifetime);
+      } else if (model.impact && model.impactStyle) {
+        this.updateImpactEffect(model.impact, effect.age, effect.lifetime, model.impactStyle === "death");
       } else {
         const ring = model.children[0] as THREE.Mesh;
         ring.scale.setScalar(0.55 + progress * 0.9);
@@ -831,6 +845,83 @@ export class ThreeBattleScene {
       }
     }
     this.removeMissing(this.effectModels, active);
+  }
+
+  private createImpactEffect(radius: number, death: boolean): ImpactEffectRig {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(radius * 0.68, death ? 2.5 : 1.55, 7, 40),
+      new THREE.MeshBasicMaterial({
+        color: death ? "#f4c77d" : "#fff0b8",
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false
+      })
+    );
+    ring.rotation.x = -Math.PI / 2;
+
+    const flash = new THREE.Mesh(
+      new THREE.SphereGeometry(radius * (death ? 0.34 : 0.24), 12, 10),
+      new THREE.MeshBasicMaterial({
+        color: death ? "#ffe0a0" : "#ffffff",
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false
+      })
+    );
+    flash.position.y = death ? 12 : 18;
+
+    const particles: THREE.Mesh[] = [];
+    const count = death ? 12 : 9;
+    for (let index = 0; index < count; index += 1) {
+      const geometry = death
+        ? new THREE.TetrahedronGeometry(3.2 + (index % 3) * 1.1, 0)
+        : new THREE.OctahedronGeometry(2.1 + (index % 3) * 0.7, 0);
+      const particle = new THREE.Mesh(
+        geometry,
+        new THREE.MeshBasicMaterial({
+          color: death
+            ? (index % 3 === 0 ? "#ffe1a1" : "#d8d7cb")
+            : (index % 3 === 0 ? "#ffffff" : "#f2c96f"),
+          transparent: true,
+          opacity: 0.95,
+          depthWrite: false
+        })
+      );
+      const angle = index / count * Math.PI * 2;
+      particle.position.set(Math.cos(angle) * radius * 0.12, 10, Math.sin(angle) * radius * 0.12);
+      particles.push(particle);
+    }
+
+    return { ring, flash, particles, radius };
+  }
+
+  private updateImpactEffect(
+    rig: ImpactEffectRig,
+    age: number,
+    lifetime: number,
+    death: boolean
+  ): void {
+    const progress = Math.min(1, age / lifetime);
+    const fade = Math.max(0, 1 - progress);
+    rig.ring.scale.setScalar(0.58 + progress * (death ? 1.25 : 0.95));
+    (rig.ring.material as THREE.MeshBasicMaterial).opacity = (death ? 0.86 : 0.92) * fade;
+    const flashFade = death ? Math.max(0, 1 - progress * 2.8) : Math.max(0, 1 - progress * 6);
+    rig.flash.scale.setScalar((death ? 0.45 : 0.35) + progress * (death ? 1.2 : 0.85));
+    (rig.flash.material as THREE.MeshBasicMaterial).opacity = (death ? 0.82 : 0.9) * flashFade;
+
+    rig.particles.forEach((particle, index) => {
+      const angle = index / rig.particles.length * Math.PI * 2 + 0.2;
+      const distance = (death ? 0.18 + progress * 0.78 : 0.12 + progress * 0.48)
+        * (death ? 1 : 0.82 + (index % 3) * 0.12);
+      particle.position.set(
+        Math.cos(angle) * rig.radius * distance,
+        (death ? 9 : 15) + progress * (death ? 30 : 17) - progress * progress * (death ? 16 : 9),
+        Math.sin(angle) * rig.radius * distance
+      );
+      particle.rotation.set(progress * (index + 2), progress * (index + 1.5), progress * (index + 3));
+      particle.scale.setScalar(fade * (death ? 1 : 0.82));
+      (particle.material as THREE.MeshBasicMaterial).opacity = fade * 0.95;
+    });
   }
 
   private createZapEffect(radius: number): ZapEffectRig {

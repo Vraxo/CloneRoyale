@@ -48,6 +48,10 @@ export abstract class UnitView {
     const flashRemaining = Math.max(0, this.damageFlashUntil - time);
     this.damageFlash.alpha = flashRemaining / 0.12 * 0.9;
 
+    const hitProgress = 1 - (unit.presentation.hitAnim ?? 0) / 0.16;
+    this.body.rotation = Math.sin(hitProgress * Math.PI)
+      * (unit.side === "blue" ? 1 : -1) * 0.14;
+
     this.container.position.set(unit.transform.x, unit.transform.y);
 
     const appearanceDelay = unit.deployment.appearanceDelay ?? 0;

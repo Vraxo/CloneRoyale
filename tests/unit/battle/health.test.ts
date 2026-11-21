@@ -40,9 +40,10 @@ test("lethal unit damage triggers death audio and a hit effect", () => {
 
   assert.equal(unit.health.hp, 0);
   assert.ok(game.audioEvents.includes("giant-death"));
-  assert.equal(game.effects.length, 1);
+  assert.equal(game.effects.length, 2);
   assert.equal(game.effects[0].style, "hit");
-  assert.equal(unit.presentation.attackAnim, 0.09);
+  assert.equal(game.effects[1].style, "death");
+  assert.equal(unit.presentation.hitAnim, 0.16);
 });
 
 test("nonlethal unit damage does not trigger death audio", () => {
@@ -55,7 +56,8 @@ test("nonlethal unit damage does not trigger death audio", () => {
   assert.equal(unit.health.hp, 375);
   assert.equal(game.audioEvents.includes("giant-death"), false);
   assert.equal(game.effects.length, 1);
-  assert.equal(unit.presentation.attackAnim, 0.09);
+  assert.equal(game.effects[0].style, "hit");
+  assert.equal(unit.presentation.hitAnim, 0.16);
 });
 
 
@@ -90,7 +92,8 @@ test("lethal damage to a unit without death audio emits no sound", () => {
 
   assert.equal(unit.health.hp, 0);
   assert.deepEqual(game.audioEvents, []);
-  assert.equal(game.effects.length, 1);
+  assert.equal(game.effects.length, 2);
+  assert.equal(game.effects[1].style, "death");
 });
 
 test("ignores missing targets and towers that are already destroyed", () => {

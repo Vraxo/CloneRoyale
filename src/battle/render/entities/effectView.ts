@@ -74,20 +74,84 @@ export class EffectView {
       return;
     }
 
-    const radius = effect.style === "hit"
-      ? effect.radius * (0.6 + progress * 0.8)
-      : effect.radius * (0.45 + progress * 0.65);
-    const color = effect.style === "hit" ? 0xf1e1a9 : 0xffad55;
+    if (effect.style === "hit") {
+      this.drawHit(effect, progress);
+      return;
+    }
+
+    if (effect.style === "death") {
+      this.drawDeath(effect, progress);
+      return;
+    }
+
+    const radius = effect.radius * (0.45 + progress * 0.65);
+    const color = 0xffad55;
 
     this.graphic.circle(0, 0, radius).stroke({
       color,
-      width: effect.style === "hit" ? 2 : 4,
+      width: 4,
       alpha: 1 - progress
     });
   }
 
   public destroy(): void {
     this.container.destroy({ children: true });
+  }
+
+  private drawHit(effect: DeepReadonly<Effect>, progress: number): void {
+    const radius = effect.radius * (0.35 + progress * 1.15);
+    const fade = 1 - progress;
+    this.graphic.circle(0, 0, radius).stroke({
+      color: 0xfff0bd,
+      width: 3.2 * fade + 0.6,
+      alpha: 0.95 * fade
+    });
+
+    for (let index = 0; index < 9; index += 1) {
+      const angle = index / 9 * Math.PI * 2 + 0.18;
+      const inner = radius * (0.28 + (index % 3) * 0.08);
+      const outer = radius * (0.78 + (index % 4) * 0.09);
+      this.graphic.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner)
+        .lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer)
+        .stroke({
+          color: index % 3 === 0 ? 0xffffff : 0xf2c96f,
+          width: 1.4 + (index % 3) * 0.55,
+          alpha: fade * 0.9,
+          cap: "round"
+        });
+    }
+
+    const flash = Math.max(0, 1 - progress * 5);
+    if (flash > 0) {
+      this.graphic.circle(0, 0, effect.radius * (0.2 + progress * 0.25))
+        .fill({ color: 0xffffff, alpha: flash * 0.72 });
+    }
+  }
+
+  private drawDeath(effect: DeepReadonly<Effect>, progress: number): void {
+    const fade = Math.pow(1 - progress, 1.25);
+    const radius = effect.radius * (0.2 + progress * 1.05);
+    this.graphic.circle(0, 0, radius).stroke({
+      color: effect.side === "red" ? 0xf3a17e : 0x9dd4f0,
+      width: 4 * (1 - progress) + 0.8,
+      alpha: 0.82 * fade
+    });
+
+    for (let index = 0; index < 12; index += 1) {
+      const angle = index / 12 * Math.PI * 2 + 0.14;
+      const distance = effect.radius * (0.18 + progress * (0.58 + (index % 3) * 0.12));
+      const x = Math.cos(angle) * distance;
+      const y = Math.sin(angle) * distance + progress * progress * 9;
+      const size = (3.5 + (index % 3) * 1.4) * (1 - progress * 0.45);
+      this.graphic.moveTo(x + Math.cos(angle) * size, y + Math.sin(angle) * size)
+        .lineTo(x - Math.sin(angle) * size * 0.7, y + Math.cos(angle) * size * 0.7)
+        .lineTo(x - Math.cos(angle) * size, y - Math.sin(angle) * size)
+        .closePath()
+        .fill({ color: index % 3 === 0 ? 0xffe2a0 : 0xd7d6c8, alpha: fade * 0.9 });
+    }
+
+    this.graphic.circle(0, 0, effect.radius * (0.12 + progress * 0.22))
+      .fill({ color: 0xffe5b0, alpha: 0.42 * Math.max(0, 1 - progress * 3) });
   }
 
   private drawFireballExplosion(effect: DeepReadonly<Effect>, progress: number): void {
