@@ -16,6 +16,7 @@ interface UnitRig {
   rightArm: THREE.Group;
   wings: THREE.Group[];
   weapon: THREE.Group | null;
+  muzzleFlash?: THREE.Group;
   isBuilding: boolean;
 }
 interface FireballProjectileRig {
@@ -354,6 +355,7 @@ export class ThreeBattleScene {
     const rightArm = new THREE.Group();
     const wings: THREE.Group[] = [];
     let weapon: THREE.Group | null = null;
+    let muzzleFlash: THREE.Group | null = null;
     const isBuilding = unit.kind === "building";
 
     const capsule = (parent: THREE.Object3D, radius: number, length: number,
@@ -413,7 +415,35 @@ export class ThreeBattleScene {
       const barrel = this.addCylinder(barrelPivot, 5, 7, 38, this.materials.metal, 0, 0, -16, 12);
       barrel.rotation.x = Math.PI / 2;
       this.addCylinder(barrelPivot, 8, 8, 3, this.materials.dark, 0, 0, -34, 12);
-      return { root, leftLeg, rightLeg, leftArm, rightArm, wings, weapon: barrelPivot, isBuilding: true };
+
+      muzzleFlash = new THREE.Group();
+      muzzleFlash.visible = false;
+      const flashGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(8, 10, 8),
+        new THREE.MeshBasicMaterial({ color: "#ffb347", transparent: true, opacity: 0.82, depthWrite: false })
+      );
+      flashGlow.position.z = -38;
+      const flashCore = new THREE.Mesh(
+        new THREE.SphereGeometry(4.5, 10, 8),
+        new THREE.MeshBasicMaterial({ color: "#fff4c2", transparent: true, opacity: 0.96, depthWrite: false })
+      );
+      flashCore.position.z = -40;
+      const flashFlame = new THREE.Mesh(
+        new THREE.ConeGeometry(7, 25, 9),
+        new THREE.MeshBasicMaterial({ color: "#ff6a22", transparent: true, opacity: 0.88, depthWrite: false })
+      );
+      flashFlame.rotation.x = -Math.PI / 2;
+      flashFlame.position.z = -50;
+      const flashTip = new THREE.Mesh(
+        new THREE.ConeGeometry(3.8, 17, 8),
+        new THREE.MeshBasicMaterial({ color: "#ffe69a", transparent: true, opacity: 0.94, depthWrite: false })
+      );
+      flashTip.rotation.x = -Math.PI / 2;
+      flashTip.position.z = -51;
+      muzzleFlash.add(flashGlow, flashCore, flashFlame, flashTip);
+      barrelPivot.add(muzzleFlash);
+
+      return { root, leftLeg, rightLeg, leftArm, rightArm, wings, weapon: barrelPivot, muzzleFlash, isBuilding: true };
     }
 
     if (unit.type === "baby-dragon") {
@@ -724,7 +754,20 @@ export class ThreeBattleScene {
       }
 
       if (unit.type === "cannon" && rig.weapon) {
+        const firing = unit.presentation.attackAnim > 0;
+        const recoil = firing
+          ? (1 - attackProgress) * Math.exp(-attackProgress * 7.5)
+          : 0;
+        rig.weapon.position.z = -5 + recoil * 7;
+        rig.weapon.rotation.x = -recoil * 0.075;
         rig.weapon.rotation.y = Math.sin(state.time * 1.5 + unit.presentation.animationOffset) * 0.04;
+
+        if (rig.muzzleFlash) {
+          const flashProgress = Math.min(1, attackProgress / 0.24);
+          rig.muzzleFlash.visible = firing && attackProgress < 0.24;
+          const flashPulse = Math.sin(flashProgress * Math.PI);
+          rig.muzzleFlash.scale.setScalar(0.62 + flashPulse * 0.62);
+        }
       }
     }
     for (const [id, rig] of this.unitModels) {
