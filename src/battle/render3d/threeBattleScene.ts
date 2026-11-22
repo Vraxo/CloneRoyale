@@ -52,8 +52,10 @@ interface ZapEffectRig {
 }
 interface ImpactEffectRig {
   ring: THREE.Mesh;
+  outerRing?: THREE.Mesh;
   flash: THREE.Mesh;
   particles: THREE.Mesh[];
+  dust: THREE.Mesh[];
   radius: number;
 }
 interface EffectModel extends THREE.Group {
@@ -963,7 +965,8 @@ export class ThreeBattleScene {
         } else if (effect.style === "hit" || effect.style === "death" || effect.style === "slash" || effect.style === "blunt" || effect.style === "spin" || effect.style === "arrow-impact" || effect.style === "cannon-impact") {
           model.impactStyle = effect.style;
           model.impact = this.createImpactEffect(effect.radius, effect.style === "death", effect.style);
-          model.add(model.impact.ring, model.impact.flash, ...model.impact.particles);
+          model.add(model.impact.ring, ...(model.impact.outerRing ? [model.impact.outerRing] : []),
+            model.impact.flash, ...model.impact.particles, ...model.impact.dust);
         } else {
           const ring = new THREE.Mesh(
             new THREE.TorusGeometry(Math.max(3, effect.radius * 0.72), 1.8, 6, 32),
@@ -988,7 +991,7 @@ export class ThreeBattleScene {
       } else if (effect.style === "zap" && model.zap) {
         this.updateZapEffect(model.zap, effect.age, effect.lifetime);
       } else if (model.impact && model.impactStyle) {
-        this.updateImpactEffect(model.impact, effect.age, effect.lifetime, model.impactStyle === "death");
+        this.updateImpactEffect(model.impact, effect.age, effect.lifetime, model.impactStyle);
       } else {
         const ring = model.children[0] as THREE.Mesh;
         ring.scale.setScalar(0.55 + progress * 0.9);
@@ -1010,6 +1013,14 @@ export class ThreeBattleScene {
     );
     ring.rotation.x = -Math.PI / 2;
 
+    const outerRing = style === "cannon-impact"
+      ? new THREE.Mesh(
+        new THREE.TorusGeometry(radius * 0.9, 1.05, 6, 40),
+        new THREE.MeshBasicMaterial({ color: "#eee0c4", transparent: true, opacity: 0.72, depthWrite: false })
+      )
+      : undefined;
+    if (outerRing) outerRing.rotation.x = -Math.PI / 2;
+
     const flash = new THREE.Mesh(
       new THREE.SphereGeometry(radius * (death ? 0.34 : 0.24), 12, 10),
       new THREE.MeshBasicMaterial({
@@ -1022,7 +1033,19 @@ export class ThreeBattleScene {
     flash.position.y = death ? 12 : 18;
 
     const particles: THREE.Mesh[] = [];
-    const count = death ? 12 : 9;
+    const count = death ? 12 : style === "cannon-impact" ? 12 : 9;
+    const dust: THREE.Mesh[] = [];
+    if (style === "cannon-impact") {
+      for (let index = 0; index < 7; index += 1) {
+        const puff = new THREE.Mesh(
+          new THREE.SphereGeometry(1, 9, 7),
+          new THREE.MeshBasicMaterial({ color: index % 2 ? "#a99b82" : "#d1c1a2", transparent: true, opacity: 0.36, depthWrite: false })
+        );
+        const angle = index / 7 * Math.PI * 2;
+        puff.position.set(Math.cos(angle) * radius * 0.16, 5 + (index % 3) * 2, Math.sin(angle) * radius * 0.16);
+        dust.push(puff);
+      }
+    }
     for (let index = 0; index < count; index += 1) {
       const geometry = death
         ? new THREE.TetrahedronGeometry(3.2 + (index % 3) * 1.1, 0)
@@ -1032,7 +1055,9 @@ export class ThreeBattleScene {
         new THREE.MeshBasicMaterial({
           color: death
             ? (index % 3 === 0 ? "#ffe1a1" : "#d8d7cb")
-            : (style === "slash" ? (index % 2 === 0 ? "#ffffff" : "#b8e8ff") : style === "spin" ? "#ffcf70" : style === "blunt" || style === "cannon-impact" || style === "arrow-impact" ? "#d9c49b" : (index % 3 === 0 ? "#ffffff" : "#f2c96f")),
+            : style === "cannon-impact"
+              ? (index % 3 === 0 ? "#f3dfb7" : "#8c806c")
+              : (style === "slash" ? (index % 2 === 0 ? "#ffffff" : "#b8e8ff") : style === "spin" ? "#ffcf70" : style === "blunt" || style === "arrow-impact" ? "#d9c49b" : (index % 3 === 0 ? "#ffffff" : "#f2c96f")),
           transparent: true,
           opacity: 0.95,
           depthWrite: false
@@ -1043,17 +1068,54 @@ export class ThreeBattleScene {
       particles.push(particle);
     }
 
-    return { ring, flash, particles, radius };
+    return { ring, outerRing, flash, particles, dust, radius };
   }
 
   private updateImpactEffect(
     rig: ImpactEffectRig,
     age: number,
     lifetime: number,
-    death: boolean
+    style: NonNullable<EffectModel["impactStyle"]>
   ): void {
+    const death = style === "death";
     const progress = Math.min(1, age / lifetime);
     const fade = Math.max(0, 1 - progress);
+    if (style === "cannon-impact") {
+      const impactPulse = Math.max(0, 1 - progress * 4.2);
+      rig.ring.scale.setScalar(0.38 + progress * 1.55);
+      (rig.ring.material as THREE.MeshBasicMaterial).opacity = 0.96 * fade;
+      if (rig.outerRing) {
+        rig.outerRing.scale.setScalar(0.24 + progress * 1.9);
+        (rig.outerRing.material as THREE.MeshBasicMaterial).opacity = 0.7 * Math.max(0, 1 - progress * 1.45);
+      }
+      rig.flash.scale.setScalar(0.2 + impactPulse * 1.05 + progress * 0.22);
+      (rig.flash.material as THREE.MeshBasicMaterial).opacity = 0.96 * impactPulse;
+      rig.particles.forEach((particle, index) => {
+        const angle = index / rig.particles.length * Math.PI * 2 + 0.15;
+        const distance = 0.12 + progress * (0.7 + (index % 3) * 0.12);
+        particle.position.set(
+          Math.cos(angle) * rig.radius * distance,
+          12 + progress * (22 + (index % 4) * 5) - progress * progress * 12,
+          Math.sin(angle) * rig.radius * distance
+        );
+        particle.rotation.set(progress * (index + 4), progress * (index + 2), progress * (index + 5));
+        particle.scale.setScalar((1 - progress) * (0.9 + (index % 3) * 0.14));
+        (particle.material as THREE.MeshBasicMaterial).opacity = 0.95 * fade;
+      });
+      rig.dust.forEach((puff, index) => {
+        const angle = index / rig.dust.length * Math.PI * 2;
+        const spread = 0.2 + progress * 0.9;
+        puff.position.set(
+          Math.cos(angle) * rig.radius * spread,
+          4 + progress * (12 + (index % 3) * 3),
+          Math.sin(angle) * rig.radius * spread
+        );
+        puff.scale.set(7 + progress * 13, 4 + progress * 7, 7 + progress * 13);
+        (puff.material as THREE.MeshBasicMaterial).opacity = 0.34 * fade;
+      });
+      return;
+    }
+
     rig.ring.scale.setScalar(0.58 + progress * (death ? 1.25 : 0.95));
     (rig.ring.material as THREE.MeshBasicMaterial).opacity = (death ? 0.86 : 0.92) * fade;
     const flashFade = death ? Math.max(0, 1 - progress * 2.8) : Math.max(0, 1 - progress * 6);
