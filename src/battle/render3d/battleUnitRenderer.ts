@@ -52,7 +52,8 @@ export class BattleUnitRenderer {
       const spin = unit.type === "valkyrie" && unit.presentation.attackAnim > 0
         ? (0.25 + spinProgress * 0.75) * Math.PI * 2
         : 0;
-      root.rotation.y = -unit.transform.facing + spin;
+      // Models are authored facing local -Z; simulation angles are measured from +X.
+      root.rotation.y = unit.transform.facing + Math.PI / 2 + spin;
       root.rotation.z = moving ? Math.sin(phase * 0.5) * 0.035 : 0;
       root.scale.setScalar(unit.type === "giant" ? 1.08 : unit.type === "skeleton" ? 0.9 : 1);
 

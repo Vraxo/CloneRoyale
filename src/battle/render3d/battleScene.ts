@@ -11,7 +11,7 @@ import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
 const CAMERA_DISTANCE = 1680;
-const CAMERA_TILT = THREE.MathUtils.degToRad(55);
+const CAMERA_TILT = THREE.MathUtils.degToRad(44);
 export class BattleScene {
   public readonly canvas = document.createElement("canvas");
   private readonly scene = new THREE.Scene();
@@ -62,7 +62,7 @@ export class BattleScene {
       pointerEvents: "none"
     });
     this.host.style.position = "relative";
-    // A fixed, elevated oblique view: strategic top-down readability without a flat bird's-eye angle.
+    // A shallower oblique view keeps the battlefield readable without looking down too steeply.
     this.camera.position.set(0,
       Math.sin(CAMERA_TILT) * CAMERA_DISTANCE,
       Math.cos(CAMERA_TILT) * CAMERA_DISTANCE
