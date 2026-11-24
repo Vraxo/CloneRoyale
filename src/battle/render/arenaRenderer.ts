@@ -32,7 +32,7 @@ const HUD_CSS = `
 .cr3d-mode{position:absolute;top:47px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.08em;color:#f4d8ff;text-shadow:0 1px 3px #000}
 .cr3d-hint{position:absolute;bottom:124px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);font-size:10px;text-align:center;color:#e2edf7;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr3d-hand{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:clamp(4px,1vw,9px);width:min(570px,calc(100% - 18px));justify-content:center}
-.cr3d-next{position:absolute;left:max(9px,calc(50% - 295px));bottom:12px;width:clamp(43px,8vw,62px);height:82px;opacity:.78}
+.cr3d-next{position:relative;flex:none;width:clamp(43px,8vw,62px);height:82px;opacity:.78;margin-right:3px}
 .cr3d-card{position:relative;flex:1;min-width:0;max-width:116px;height:90px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;transition:transform .12s,filter .12s;filter:drop-shadow(0 3px 4px #0009)}
 .cr3d-card img,.cr3d-next img{width:100%;height:100%;object-fit:contain;display:block}.cr3d-card[data-selected="true"]{transform:translateY(-9px);filter:drop-shadow(0 0 5px #ffe28a) drop-shadow(0 3px 4px #000b)}
 .cr3d-card[data-affordable="false"] img{filter:brightness(.48) saturate(.7)}
@@ -42,7 +42,7 @@ const HUD_CSS = `
 .cr3d-elixir-label{position:absolute;left:calc(50% + min(130px,27vw));bottom:99px;font-size:11px;color:#f1d8ff;text-shadow:0 1px 3px #000}
 .cr3d-notice{position:absolute;top:27%;left:50%;transform:translate(-50%,-8px) scale(.96);opacity:0;min-width:min(280px,calc(100% - 36px));padding:13px 20px;border:2px solid #ffd16a;border-radius:12px;background:#102d50f2;text-align:center;box-shadow:0 5px 20px #0008;transition:opacity .18s,transform .22s}
 .cr3d-notice[data-visible="true"]{opacity:1;transform:translate(-50%,0) scale(1)}.cr3d-notice strong{display:block;font-size:19px;color:#ffe6a0}.cr3d-notice span{display:block;margin-top:4px;font-size:9px;color:#f4d8ff}
-@media(max-width:520px){.cr3d-hand{bottom:5px;gap:3px}.cr3d-card{height:clamp(64px,18vw,84px)}.cr3d-next{height:70px;bottom:8px}.cr3d-hint{bottom:111px;font-size:9px}.cr3d-elixir{bottom:88px}.cr3d-elixir-label{bottom:84px}.cr3d-clock{top:8px;font-size:16px}}
+@media(max-width:520px){.cr3d-hand{bottom:5px;gap:3px}.cr3d-card{height:clamp(64px,18vw,84px)}.cr3d-next{height:70px}.cr3d-hint{bottom:111px;font-size:9px}.cr3d-elixir{bottom:88px}.cr3d-elixir-label{bottom:84px}.cr3d-clock{top:8px;font-size:16px}}
 `;
 
 export class ArenaRenderer {
@@ -81,7 +81,7 @@ export class ArenaRenderer {
     const title = node("strong", "", this.notice);
     const subtitle = node("span", "", this.notice);
     void title; void subtitle;
-    this.hud.append(this.clock, this.mode, this.hint, this.nextCard, this.hand, this.elixirLabel, this.notice);
+    this.hud.append(this.clock, this.mode, this.hint, this.hand, this.elixirLabel, this.notice);
     host.replaceChildren(this.scene.canvas, this.hud);
     this.initialized = true;
   }
@@ -115,10 +115,11 @@ export class ArenaRenderer {
     if (nextId) {
       const image = node("img", "", this.nextCard);
       image.src = CARD_ART[nextId]; image.alt = ""; image.draggable = false;
+      image.addEventListener("error", () => { image.style.visibility = "hidden"; }, { once: true });
       const cost = node("span", "cr3d-cost", this.nextCard);
       cost.textContent = String(cardById(nextId).cost);
     }
-    this.hand.replaceChildren();
+    this.hand.replaceChildren(this.nextCard);
     for (let index = 0; index < 4; index += 1) {
       const cardId = player.hand[index];
       const card = cardId ? cardById(cardId) : null;
@@ -131,6 +132,7 @@ export class ArenaRenderer {
       if (cardId) {
         const image = node("img", "", button);
         image.src = CARD_ART[cardId]; image.alt = card?.name ?? ""; image.draggable = false;
+        image.addEventListener("error", () => { image.style.visibility = "hidden"; }, { once: true });
       }
       const cost = node("span", "cr3d-cost", button);
       cost.textContent = card ? String(card.cost) : "";
