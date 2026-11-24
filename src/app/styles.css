@@ -3,6 +3,10 @@
 @import "../multiplayer/lobby.css";
 @import "../battle/emotes.css";
 @import "./home.css";
+@import "./home-theme.css";
+@import "./home-mobile.css";
+@import "./home-lobby.css";
+@import "./home-ambience.css";
 @import "./overlays.css";
 @import "../pwa/pwa.css";
 @import "../battle/battle-overlays.css";
