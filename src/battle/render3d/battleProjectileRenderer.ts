@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import type { Projectile } from "../../game/types/Projectile";
 import type { BattleMaterials } from "./battleUnitFactory";
+import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
+
+const HALF_WIDTH = FIELD_WIDTH / 2;
+const HALF_HEIGHT = FIELD_HEIGHT / 2;
 
 interface FireballProjectileRig {
   aura: THREE.Mesh;
