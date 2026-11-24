@@ -77,7 +77,7 @@ export function updateImpactEffect(
     rig: ImpactEffectRig,
     age: number,
     lifetime: number,
-    style: NonNullable<EffectModel["impactStyle"]>
+    style: ImpactStyle
   ): void {
     const death = style === "death";
     const progress = Math.min(1, age / lifetime);
