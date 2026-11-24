@@ -1,423 +1,181 @@
-import { Application, Container, Graphics } from "pixi.js";
-import type { CardId, Lane, ReadonlyGameState, Side, Unit, UnitCardDefinition } from "../../game/types";
+import type { CardId, ReadonlyGameState, Side } from "../../game/types";
 import { cardById } from "../../game/cards";
-import { getGroundDeploymentZones } from "../../game/placement";
-import { EffectView } from "./entities/effectView";
-import { ProjectileView } from "./entities/projectileView";
-import { TowerView } from "./entities/towerView";
-import { createUnitView } from "./entities/unitViewFactory";
-import type { UnitView } from "./entities/unitView";
-import { synchronizeViews } from "./entities/synchronizeViews";
-import { createArenaView } from "./arena/arenaView";
-import { WorldViewport, HUD_HEIGHT } from "./arena/worldViewport";
-import { BattleHud } from "./hud/battleHud";
-import { WORLD_HEIGHT, WORLD_WIDTH } from "./arena/arenaView";
+import { MATCH_RULES } from "../../game/matchRules";
 import { ThreeBattleScene } from "../render3d/threeBattleScene";
 
-export class ArenaRenderer {
-  public readonly app = new Application();
+const CARD_ART: Record<CardId, string> = {
+  giant: "/cards/giant.png", archers: "/cards/archers.png", "mini-pekka": "/cards/mini-pekka.png",
+  "baby-dragon": "/cards/baby-dragon.png", "skeleton-army": "/cards/skeleton-army.png",
+  cannon: "/cards/cannon.png", fireball: "/cards/fireball.png", arrows: "/cards/arrows.png",
+  knight: "/cards/knight.png", zap: "/cards/zap.png", valkyrie: "/cards/valkyrie.png"
+};
 
-  private readonly world = new Container();
-  private readonly arena = createArenaView();
-  private readonly entities = new Container();
-  private readonly unitPreviewLayer = new Container();
-  private readonly spellPreview = new Graphics();
-  private readonly unitPreviewViews: UnitView[] = [];
-  private unitPreviewCardId: CardId | null = null;
-  private readonly placementOverlay = new Graphics();
-  private readonly invalidDeploymentOverlay = new Graphics();
-  private readonly hud = new BattleHud();
-  private readonly unitViews = new Map<number, UnitView>();
-  private readonly towerViews = new Map<number, TowerView>();
-  private readonly projectileViews = new Map<number, ProjectileView>();
-  private readonly effectViews = new Map<number, EffectView>();
-  private viewport: WorldViewport | null = null;
+function clockText(state: ReadonlyGameState): string {
+  const remaining = state.phase === "regulation" ? MATCH_RULES.regulationSeconds - state.time
+    : state.phase === "overtime" ? MATCH_RULES.regulationSeconds + MATCH_RULES.overtimeSeconds - state.time : 0;
+  const value = Math.max(0, Math.ceil(remaining));
+  return state.phase === "tiebreaker" ? "TIE" :
+    String(Math.floor(value / 60)).padStart(2, "0") + ":" + String(value % 60).padStart(2, "0");
+}
+
+function node<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, parent: HTMLElement): HTMLElementTagNameMap[K] {
+  const result = document.createElement(tag);
+  result.className = className;
+  parent.append(result);
+  return result;
+}
+
+const HUD_CSS = `
+.cr3d-hud{position:absolute;inset:0;z-index:3;pointer-events:none;font-family:"Supercell Magic","SC CCBackBeat",sans-serif;color:#fff}
+.cr3d-clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);min-width:100px;padding:7px 13px;border:1px solid #d7b66e;border-radius:10px;background:#102d50ed;text-align:center;font-size:19px;text-shadow:0 2px 2px #0008;box-shadow:0 3px 12px #0005}
+.cr3d-clock[data-mode="urgent"],.cr3d-clock[data-mode="overtime"]{border-color:#f07855;background:#482522ed;color:#ffc0a6}.cr3d-clock[data-mode="double"]{border-color:#c78aff;color:#e5c5ff}
+.cr3d-mode{position:absolute;top:47px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.08em;color:#f4d8ff;text-shadow:0 1px 3px #000}
+.cr3d-hint{position:absolute;bottom:124px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);font-size:10px;text-align:center;color:#e2edf7;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr3d-hand{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:clamp(4px,1vw,9px);width:min(570px,calc(100% - 18px));justify-content:center}
+.cr3d-next{position:relative;flex:none;width:clamp(43px,8vw,62px);height:82px;opacity:.78;margin-right:3px}
+.cr3d-card{position:relative;flex:1;min-width:0;max-width:116px;height:90px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;transition:transform .12s,filter .12s;filter:drop-shadow(0 3px 4px #0009)}
+.cr3d-card img,.cr3d-next img{width:100%;height:100%;object-fit:contain;display:block}.cr3d-card[data-selected="true"]{transform:translateY(-9px);filter:drop-shadow(0 0 5px #ffe28a) drop-shadow(0 3px 4px #000b)}
+.cr3d-card[data-affordable="false"] img{filter:brightness(.48) saturate(.7)}
+.cr3d-cost{position:absolute;right:2px;bottom:2px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:10px;background:#76569a;border:1px solid #c2a4df;font-size:11px;text-shadow:0 1px 2px #000}
+.cr3d-elixir{position:absolute;left:50%;bottom:103px;transform:translateX(-50%);width:min(250px,52vw);height:12px;border:1px solid #b89ad7;border-radius:8px;background:#21172f;overflow:hidden;box-shadow:0 2px 5px #0008}
+.cr3d-elixir-fill{height:100%;background:linear-gradient(90deg,#8652b9,#d5a3ff);transition:width .12s}
+.cr3d-elixir-label{position:absolute;left:calc(50% + min(130px,27vw));bottom:99px;font-size:11px;color:#f1d8ff;text-shadow:0 1px 3px #000}
+.cr3d-notice{position:absolute;top:27%;left:50%;transform:translate(-50%,-8px) scale(.96);opacity:0;min-width:min(280px,calc(100% - 36px));padding:13px 20px;border:2px solid #ffd16a;border-radius:12px;background:#102d50f2;text-align:center;box-shadow:0 5px 20px #0008;transition:opacity .18s,transform .22s}
+.cr3d-notice[data-visible="true"]{opacity:1;transform:translate(-50%,0) scale(1)}.cr3d-notice strong{display:block;font-size:19px;color:#ffe6a0}.cr3d-notice span{display:block;margin-top:4px;font-size:9px;color:#f4d8ff}
+@media(max-width:520px){.cr3d-hand{bottom:5px;gap:3px}.cr3d-card{height:clamp(64px,18vw,84px)}.cr3d-next{height:70px}.cr3d-hint{bottom:111px;font-size:9px}.cr3d-elixir{bottom:88px}.cr3d-elixir-label{bottom:84px}.cr3d-clock{top:8px;font-size:16px}}
+`;
+
+export class ArenaRenderer {
+  private scene!: ThreeBattleScene;
+  private readonly style = document.createElement("style");
+  private readonly hud = document.createElement("div");
+  private readonly clock = document.createElement("div");
+  private readonly mode = document.createElement("div");
+  private readonly hint = document.createElement("div");
+  private readonly hand = document.createElement("div");
+  private readonly nextCard = document.createElement("div");
+  private readonly elixirFill = document.createElement("div");
+  private readonly elixirLabel = document.createElement("div");
+  private readonly notice = document.createElement("div");
   private initialized = false;
-  private threeScene: ThreeBattleScene | null = null;
+  private previousPhase: ReadonlyGameState["phase"] | null = null;
+  private noticeTimeout = 0;
+
+  public get canvas(): HTMLCanvasElement { return this.scene.canvas; }
 
   public async initialize(host: HTMLElement): Promise<void> {
-    await this.hud.loadCardArt();
-    if (new URLSearchParams(window.location.search).get("renderer") !== "2d") {
-      this.threeScene = new ThreeBattleScene(host);
-      this.arena.visible = false;
-    }
-
-    await this.app.init({
-      resizeTo: host,
-      background: "#0b1e38",
-      backgroundAlpha: this.threeScene ? 0 : 1,
-      antialias: true,
-      autoDensity: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2)
-    });
-
-    this.app.canvas.style.position = "absolute";
-    this.app.canvas.style.inset = "0";
-    this.app.canvas.style.zIndex = "1";
-    this.app.canvas.style.background = "transparent";
-    host.replaceChildren(...(this.threeScene ? [this.threeScene.canvas, this.app.canvas] : [this.app.canvas]));
-    this.entities.sortableChildren = true;
-    this.entities.visible = !this.threeScene;
-    if (this.threeScene) {
-      this.invalidDeploymentOverlay.visible = false;
-      this.spellPreview.visible = false;
-      this.unitPreviewLayer.visible = false;
-      this.placementOverlay.visible = false;
-    }
-    this.world.addChild(
-      this.arena,
-      this.invalidDeploymentOverlay,
-      this.entities,
-      this.unitPreviewLayer,
-      this.spellPreview,
-      this.placementOverlay
-    );
-    this.app.stage.addChild(this.world, this.hud.container);
-    this.viewport = new WorldViewport(this.app.renderer, this.app.canvas, this.world);
+    this.scene = new ThreeBattleScene(host);
+    this.style.textContent = HUD_CSS;
+    document.head.append(this.style);
+    this.hud.className = "cr3d-hud";
+    this.clock.className = "cr3d-clock";
+    this.mode.className = "cr3d-mode";
+    this.hint.className = "cr3d-hint";
+    this.hand.className = "cr3d-hand";
+    this.nextCard.className = "cr3d-next";
+    this.elixirFill.className = "cr3d-elixir-fill";
+    this.elixirLabel.className = "cr3d-elixir-label";
+    this.notice.className = "cr3d-notice";
+    const elixir = node("div", "cr3d-elixir", this.hud);
+    elixir.append(this.elixirFill);
+    const title = node("strong", "", this.notice);
+    const subtitle = node("span", "", this.notice);
+    void title; void subtitle;
+    this.hud.append(this.clock, this.mode, this.hint, this.hand, this.elixirLabel, this.notice);
+    host.replaceChildren(this.scene.canvas, this.hud);
     this.initialized = true;
-    this.viewport.fit();
   }
 
-  public screenToWorld(
-    clientX: number,
-    clientY: number
-  ): { x: number; y: number } | null {
-    if (!this.initialized || !this.viewport) return null;
-    return this.threeScene
-      ? this.threeScene.screenToWorld(clientX, clientY)
-      : this.viewport.screenToWorld(clientX, clientY);
+  public screenToWorld(clientX: number, clientY: number): { x: number; y: number } | null {
+    return this.initialized ? this.scene.screenToWorld(clientX, clientY) : null;
   }
 
-  public setPlacementPreview(
-    _point: { x: number; y: number } | null,
-    _valid = false,
-    _radius = 22
-  ): void {
-    this.placementOverlay.clear();
-  }
+  public setPlacementPreview(_point: { x: number; y: number } | null, _valid = false, _radius = 22): void {}
+  public setDeploymentArea(_state: ReadonlyGameState, _side: Side, _cardId: CardId | null): void {}
 
-  public setDeploymentArea(
-    state: ReadonlyGameState,
-    side: Side,
-    cardId: CardId | null
-  ): void {
-    const overlay = this.invalidDeploymentOverlay;
-    overlay.clear();
-    if (!cardId) return;
-
-    const card = cardById(cardId);
-    const color = 0xd94f4f;
-    const alpha = 0.3;
-
-    if (card.category === "spell") {
-      const margin = 12;
-      overlay.rect(0, 0, WORLD_WIDTH, margin).fill({ color, alpha });
-      overlay.rect(0, WORLD_HEIGHT - margin, WORLD_WIDTH, margin).fill({ color, alpha });
-      overlay.rect(0, margin, margin, WORLD_HEIGHT - margin * 2).fill({ color, alpha });
-      overlay.rect(WORLD_WIDTH - margin, margin, margin, WORLD_HEIGHT - margin * 2)
-        .fill({ color, alpha });
-      return;
-    }
-
-    const zones = getGroundDeploymentZones(state, side, card.unit.collision.radius);
-    const boundaries = [...new Set([
-      0,
-      WORLD_HEIGHT,
-      ...zones.flatMap((zone) => [zone.minY, zone.maxY])
-    ])].sort((first, second) => first - second);
-
-    for (let index = 0; index < boundaries.length - 1; index += 1) {
-      const top = boundaries[index];
-      const bottom = boundaries[index + 1];
-      if (bottom <= top) continue;
-
-      const middleY = (top + bottom) / 2;
-      const validIntervals = zones
-        .filter((zone) => middleY >= zone.minY && middleY <= zone.maxY)
-        .sort((first, second) => first.minX - second.minX);
-
-      let blockedStart = 0;
-      for (const zone of validIntervals) {
-        if (zone.minX > blockedStart) {
-          overlay.rect(
-            blockedStart,
-            top,
-            zone.minX - blockedStart,
-            bottom - top
-          ).fill({ color, alpha });
-        }
-        blockedStart = Math.max(blockedStart, zone.maxX);
-      }
-
-      if (blockedStart < WORLD_WIDTH) {
-        overlay.rect(
-          blockedStart,
-          top,
-          WORLD_WIDTH - blockedStart,
-          bottom - top
-        ).fill({ color, alpha });
-      }
-    }
-  }
-
-  public updateBattleHud(
-    state: ReadonlyGameState,
-    selectedCard: CardId | null,
-    message: string,
-    side: Side = "blue"
-  ): void {
+  public updateBattleHud(state: ReadonlyGameState, selectedCard: CardId | null, message: string, side: Side = "blue"): void {
     if (!this.initialized) return;
+    const player = state.sides[side];
+    this.clock.textContent = clockText(state);
+    const remaining = state.phase === "regulation" ? MATCH_RULES.regulationSeconds - state.time
+      : state.phase === "overtime" ? MATCH_RULES.regulationSeconds + MATCH_RULES.overtimeSeconds - state.time : null;
+    const urgent = remaining !== null && remaining <= 10;
+    const triple = state.phase === "overtime" && state.time >= MATCH_RULES.regulationSeconds + MATCH_RULES.overtimeTripleElixirStartsAt;
+    const double = state.phase === "regulation" ? state.time >= MATCH_RULES.doubleElixirStartsAt
+      : state.phase === "overtime" && !triple;
+    this.clock.dataset.mode = urgent || triple || state.phase === "tiebreaker" ? "urgent"
+      : state.phase === "overtime" ? "overtime" : double ? "double" : "normal";
+    this.mode.textContent = state.phase === "tiebreaker" ? "TIEBREAKER" : triple ? "TRIPLE ELIXIR"
+      : state.phase === "overtime" ? "OVERTIME · 2× ELIXIR" : double ? "DOUBLE ELIXIR" : "";
+    this.hint.textContent = message;
+    this.elixirFill.style.width = Math.max(0, Math.min(100, player.elixir * 10)) + "%";
+    this.elixirLabel.textContent = player.elixir.toFixed(1);
+    this.nextCard.replaceChildren();
+    const nextId = player.drawPile[0];
+    if (nextId) {
+      const image = node("img", "", this.nextCard);
+      image.src = CARD_ART[nextId]; image.alt = ""; image.draggable = false;
+      image.addEventListener("error", () => { image.style.visibility = "hidden"; }, { once: true });
+      const cost = node("span", "cr3d-cost", this.nextCard);
+      cost.textContent = String(cardById(nextId).cost);
+    }
+    this.hand.replaceChildren(this.nextCard);
+    for (let index = 0; index < 4; index += 1) {
+      const cardId = player.hand[index];
+      const card = cardId ? cardById(cardId) : null;
+      const button = node("button", "cr3d-card", this.hand);
+      button.type = "button";
+      button.dataset.handIndex = String(index);
+      button.dataset.selected = String(cardId !== undefined && cardId === selectedCard);
+      button.dataset.affordable = String(card !== null && player.elixir >= card.cost);
+      button.setAttribute("aria-label", card ? card.name + ", " + card.cost + " elixir" : "Empty card slot");
+      if (cardId) {
+        const image = node("img", "", button);
+        image.src = CARD_ART[cardId]; image.alt = card?.name ?? ""; image.draggable = false;
+        image.addEventListener("error", () => { image.style.visibility = "hidden"; }, { once: true });
+      }
+      const cost = node("span", "cr3d-cost", button);
+      cost.textContent = card ? String(card.cost) : "";
+    }
+    if (this.previousPhase !== null && this.previousPhase !== state.phase) {
+      const title = state.phase === "overtime" ? "OVERTIME!" : state.phase === "tiebreaker" ? "TIEBREAKER!"
+        : state.phase === "finished" ? (state.winner === "draw" ? "DRAW!" : state.winner === side ? "VICTORY!" : "DEFEAT!") : "";
+      if (title) this.showNotice(title, state.phase === "overtime" ? "SUDDEN DEATH" : "MATCH UPDATE");
+    }
+    this.previousPhase = state.phase;
+  }
 
-    this.hud.update(
-      state,
-      selectedCard,
-      message,
-      this.app.screen.width,
-      this.app.screen.height,
-      side
-    );
+  private showNotice(title: string, subtitle: string): void {
+    const heading = this.notice.querySelector("strong");
+    const detail = this.notice.querySelector("span");
+    if (heading) heading.textContent = title;
+    if (detail) detail.textContent = subtitle;
+    this.notice.dataset.visible = "true";
+    window.clearTimeout(this.noticeTimeout);
+    this.noticeTimeout = window.setTimeout(() => { this.notice.dataset.visible = "false"; }, 2800);
   }
 
   public setUnitPreview(cardId: CardId | null, point: { x: number; y: number } | null, side: Side = "blue"): void {
-    if (this.threeScene) {
-      if (!point || !cardId) this.threeScene.clearPreview();
-      else this.threeScene.setPreview(cardId, point, side);
-      return;
-    }
-    if (!this.initialized || !point || !cardId) {
-      this.clearUnitPreview();
-      return;
-    }
-
-    const card = cardById(cardId);
-    if (card.category === "spell") {
-      this.clearUnitPreview();
-      this.spellPreview.clear();
-      const radius = card.effect.radius;
-      if (card.preview?.style === "arrows") {
-        const accent = side === "red" ? 0xd17a70 : 0x78a8d2;
-        this.spellPreview
-          .circle(point.x, point.y, radius)
-          .fill({ color: 0xe5c47f, alpha: 0.045 })
-          .stroke({ color: 0xe5c47f, alpha: 0.84, width: 2 });
-
-        this.spellPreview
-          .circle(point.x, point.y, radius * 0.91)
-          .stroke({ color: 0x55452e, alpha: 0.34, width: 1 });
-
-        for (let index = 0; index < 16; index += 1) {
-          const angle = (Math.PI * 2 * index) / 16;
-          this.spellPreview
-            .moveTo(
-              point.x + Math.cos(angle) * radius * 0.91,
-              point.y + Math.sin(angle) * radius * 0.91
-            )
-            .lineTo(
-              point.x + Math.cos(angle) * radius * 1.025,
-              point.y + Math.sin(angle) * radius * 1.025
-            )
-            .stroke({ color: accent, alpha: 0.78, width: 2.2, cap: "round" });
-        }
-
-        this.spellPreview
-          .circle(point.x, point.y, 3.5)
-          .fill({ color: 0xffe6ac, alpha: 0.94 });
-        return;
-      }
-
-      const color = 0xff8b3d;
-      this.spellPreview
-        .circle(point.x, point.y, radius)
-        .fill({ color, alpha: 0.2 })
-        .stroke({ color, alpha: 0.85, width: 2 });
-      return;
-    }
-
-    this.spellPreview.clear();
-
-    const spacing = Math.max(18, card.unit.collision.radius * 2 + 8);
-    const columns = Math.min(card.count, 5);
-    const rows = Math.ceil(card.count / columns);
-    const getOffset = (index: number): { x: number; y: number } => ({
-      x: (index % columns - (columns - 1) / 2) * spacing,
-      y: (Math.floor(index / columns) - (rows - 1) / 2) * spacing
-    });
-
-    if (this.unitPreviewCardId !== cardId) {
-      this.clearUnitPreview();
-      this.unitPreviewCardId = cardId;
-
-      for (let index = 0; index < card.count; index += 1) {
-        const offset = getOffset(index);
-        const unit = this.createPreviewUnit(
-          card,
-          index,
-          point.x + offset.x,
-          point.y + offset.y,
-          side
-        );
-        const view = createUnitView(unit);
-        view.container.alpha = 0.58;
-        this.unitPreviewLayer.addChild(view.container);
-        this.unitPreviewViews.push(view);
-      }
-    }
-
-    const time = performance.now() / 1000;
-    for (let index = 0; index < this.unitPreviewViews.length; index += 1) {
-      const offset = getOffset(index);
-      const unit = this.createPreviewUnit(
-        card,
-        index,
-        point.x + offset.x,
-        point.y + offset.y,
-        side
-      );
-      const view = this.unitPreviewViews[index];
-      view.update(unit, time);
-      view.container.alpha = 0.58;
-    }
+    if (!this.initialized || !cardId || !point) this.scene.clearPreview();
+    else this.scene.setPreview(cardId, point, side);
   }
 
-  public clearUnitPreview(): void {
-    this.threeScene?.clearPreview();
-    this.spellPreview.clear();
-    for (const view of this.unitPreviewViews) {
-      this.unitPreviewLayer.removeChild(view.container);
-      view.destroy();
-    }
-    this.unitPreviewViews.length = 0;
-    this.unitPreviewCardId = null;
-  }
+  public clearUnitPreview(): void { if (this.initialized) this.scene.clearPreview(); }
 
-  private createPreviewUnit(
-    card: UnitCardDefinition,
-    index: number,
-    x: number,
-    y: number,
-    side: Side
-  ): Unit {
-    const definition = card.unit;
-    const unit = {
-      id: -1000 - index,
-      side,
-      cardId: card.id,
-      type: definition.identity.type,
-      lane: (x < WORLD_WIDTH / 2 ? "left" : "right") as Lane,
-      transform: { x, y, facing: side === "blue" ? -Math.PI / 2 : Math.PI / 2 },
-      health: { hp: definition.health.hp, maxHp: definition.health.hp },
-      collision: { radius: definition.collision.radius, mass: definition.collision.mass ?? 1 },
-      combat: {
-        damage: definition.combat.damage,
-        range: definition.combat.range,
-        attackInterval: definition.combat.attackInterval,
-        attackCooldown: 0,
-        attack: definition.combat.attack,
-        splashRadius: definition.combat.splashRadius
-      },
-      targeting: {
-        canTargetAir: definition.targeting.canTargetAir,
-        targetsBuildingsOnly: definition.targeting.targetsBuildingsOnly
-      },
-      ...(definition.lifetime ? { lifetime: { duration: definition.lifetime.duration, elapsed: 0 } } : {}),
-      ...(definition.audio ? { audio: definition.audio } : {}),
-      deployment: { appearanceDelay: 0, duration: 0, remaining: 0 },
-      presentation: {
-        animationOffset: index * 0.37,
-        attackAnim: 0
-      }
-    };
-
-    if (card.category === "building") return { ...unit, kind: "building" };
-    return {
-      ...unit,
-      kind: "troop",
-      movement: {
-        speed: card.unit.movement.speed,
-        isAir: card.unit.movement.isAir,
-        formationSlot: card.unit.movement.formation?.pattern === "paired" && index < 2
-          ? (index === 0 ? -1 : 1)
-          : undefined
-      }
-    };
-  }
-
-  public handCardAt(
-    clientX: number,
-    clientY: number,
-    selectedCard: CardId | null
-  ): number | null {
+  public handCardAt(clientX: number, clientY: number, _selectedCard: CardId | null): number | null {
     if (!this.initialized) return null;
-
-    return this.hud.handCardAt(
-      clientX,
-      clientY,
-      this.app.canvas,
-      this.app.screen.width,
-      this.app.screen.height,
-      selectedCard
-    );
+    const target = document.elementFromPoint(clientX, clientY);
+    const card = target instanceof Element ? target.closest<HTMLButtonElement>(".cr3d-card[data-hand-index]") : null;
+    if (!card || !this.hand.contains(card)) return null;
+    const index = Number(card.dataset.handIndex);
+    return Number.isInteger(index) && index >= 0 && index < 4 ? index : null;
   }
 
-  public render(state: ReadonlyGameState): void {
-    if (!this.initialized) return;
-    this.viewport?.fit();
-
-    if (this.threeScene) {
-      this.threeScene.render(state);
-      return;
-    } else {
-      synchronizeViews(
-      state.towers,
-      this.towerViews,
-      this.entities,
-      (tower) => new TowerView(tower),
-      (view, tower) => view.update(tower),
-      (tower) => tower.y
-    );
-    }
-
-    synchronizeViews(
-      state.units,
-      this.unitViews,
-      this.entities,
-      createUnitView,
-      (view, unit) => view.update(unit, state.time),
-      (unit) => unit.transform.y + unit.collision.radius
-    );
-
-    synchronizeViews(
-      state.projectiles,
-      this.projectileViews,
-      this.entities,
-      (projectile) => new ProjectileView(projectile),
-      (view, projectile) => view.update(projectile),
-      (projectile) => projectile.y + 1000
-    );
-
-    synchronizeViews(
-      state.effects,
-      this.effectViews,
-      this.entities,
-      (effect) => new EffectView(effect),
-      (view, effect) => view.update(effect),
-      (effect) => effect.style === "deployment" ? effect.y - 1 : effect.y + 2000
-    );
-  }
+  public render(state: ReadonlyGameState): void { if (this.initialized) this.scene.render(state); }
 
   public destroy(): void {
-    this.clearUnitPreview();
-    for (const view of this.unitViews.values()) view.destroy();
-    for (const view of this.towerViews.values()) view.destroy();
-    for (const view of this.projectileViews.values()) view.destroy();
-    for (const view of this.effectViews.values()) view.destroy();
-
-    this.unitViews.clear();
-    this.towerViews.clear();
-    this.projectileViews.clear();
-    this.effectViews.clear();
-    this.threeScene?.destroy();
-    this.threeScene = null;
-    this.app.destroy(true);
+    if (this.initialized) this.scene.destroy();
+    this.hud.remove(); this.style.remove(); window.clearTimeout(this.noticeTimeout);
+    this.initialized = false;
   }
 }

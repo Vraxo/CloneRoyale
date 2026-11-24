@@ -33,10 +33,10 @@ export function bindBattleInput(controller: BattleController): void {
     controller.togglePaused();
   });
 
-  const canvas = renderer.app.canvas;
-  canvas.addEventListener("pointermove", (event) => controller.updatePlacementPreview(event));
-  canvas.addEventListener("pointerleave", () => controller.clearPointerPreview());
-  canvas.addEventListener("pointerdown", (event: PointerEvent) => {
+  const inputSurface = renderer.canvas.parentElement;
+  inputSurface?.addEventListener("pointermove", event => controller.updatePlacementPreview(event as PointerEvent));
+  inputSurface?.addEventListener("pointerleave", () => controller.clearPointerPreview());
+  inputSurface?.addEventListener("pointerdown", (event: PointerEvent) => {
     if (event.button !== 0) return;
     const handIndex = renderer.handCardAt(event.clientX, event.clientY, controller.currentSelectedCard);
     if (handIndex !== null) {
@@ -48,18 +48,8 @@ export function bindBattleInput(controller: BattleController): void {
     controller.playSelectedCardAt(event.clientX, event.clientY);
   });
 
-  bindHoldControl(
-    element<HTMLButtonElement>("step"),
-    () => controller.stepForward(),
-    () => !controller.isGameOver,
-    controller.soundEffects
-  );
-  bindHoldControl(
-    element<HTMLButtonElement>("step-back"),
-    () => controller.stepBackward(),
-    () => controller.canStepBack,
-    controller.soundEffects
-  );
+  bindHoldControl(element<HTMLButtonElement>("step"), () => controller.stepForward(), () => !controller.isGameOver, controller.soundEffects);
+  bindHoldControl(element<HTMLButtonElement>("step-back"), () => controller.stepBackward(), () => controller.canStepBack, controller.soundEffects);
 
   speedButton.addEventListener("click", () => {
     controller.soundEffects.play("ui-click");

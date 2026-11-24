@@ -51,7 +51,7 @@ menuAudio.startMusic();
 initializeAudioSettings(battle, menuAudio);
 
 bindBattleInput(battle);
-startBattleLoop(renderer.app, battle);
+startBattleLoop(battle);
 battle.initialize();
 battle.setPaused(true);
 
