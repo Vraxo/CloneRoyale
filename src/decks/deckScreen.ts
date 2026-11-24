@@ -62,7 +62,7 @@ export function initializeDeckScreen(setPlayerDeck: (deck: CardId[]) => void, se
       });
       deckSlots.append(card);
     });
-    ALL_CARD_IDS.forEach(cardId => {
+    ALL_CARD_IDS.filter(cardId => !playerDeck.includes(cardId)).forEach(cardId => {
       const card = makeDeckCard(cardId, STARTER_DECK.indexOf(cardId), false);
       card.classList.add("collection-card");
       card.addEventListener("click", () => {
