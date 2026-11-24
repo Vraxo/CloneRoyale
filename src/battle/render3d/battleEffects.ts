@@ -13,7 +13,7 @@ interface ZapEffectRig { ring: THREE.Mesh; flash: THREE.Mesh; bolts: ZapBoltRig[
 interface ImpactEffectRig { ring: THREE.Mesh; outerRing?: THREE.Mesh; flash: THREE.Mesh; particles: THREE.Mesh[]; dust: THREE.Mesh[]; radius: number; }
 interface EffectModel extends THREE.Group { fireball?: FireballEffectRig; arrows?: ArrowRainRig; zap?: ZapEffectRig; impact?: ImpactEffectRig; impactStyle?: ImpactStyle; }
 
-export class ThreeBattleEffects {
+export class BattleEffects {
   private readonly effectModels = new Map<number, EffectModel>();
 
   public constructor(private readonly scene: THREE.Scene) {}

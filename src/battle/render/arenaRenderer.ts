@@ -1,7 +1,7 @@
 import type { CardId, ReadonlyGameState, Side } from "../../game/types";
 import { cardById } from "../../game/cards";
 import { MATCH_RULES } from "../../game/matchRules";
-import { ThreeBattleScene } from "../render3d/threeBattleScene";
+import { BattleScene } from "../render3d/battleScene";
 
 const CARD_ART: Record<CardId, string> = {
   giant: "/cards/giant.png", archers: "/cards/archers.png", "mini-pekka": "/cards/mini-pekka.png",
@@ -46,7 +46,7 @@ const HUD_CSS = `
 `;
 
 export class ArenaRenderer {
-  private scene!: ThreeBattleScene;
+  private scene!: BattleScene;
   private readonly style = document.createElement("style");
   private readonly hud = document.createElement("div");
   private readonly clock = document.createElement("div");
@@ -64,7 +64,7 @@ export class ArenaRenderer {
   public get canvas(): HTMLCanvasElement { return this.scene.canvas; }
 
   public async initialize(host: HTMLElement): Promise<void> {
-    this.scene = new ThreeBattleScene(host);
+    this.scene = new BattleScene(host);
     this.style.textContent = HUD_CSS;
     document.head.append(this.style);
     this.hud.className = "cr3d-hud";
