@@ -52,8 +52,10 @@ export class BattleUnitRenderer {
       const spin = unit.type === "valkyrie" && unit.presentation.attackAnim > 0
         ? (0.25 + spinProgress * 0.75) * Math.PI * 2
         : 0;
-      // Models are authored facing local -Z; simulation angles are measured from +X.
-      root.rotation.y = unit.transform.facing + Math.PI / 2 + spin;
+      // Simulation facing is an angle in the game XY plane; convert its direction
+      // vector to Three.js yaw for models whose forward axis is local -Z.
+      const facing = unit.transform.facing;
+      root.rotation.y = Math.atan2(-Math.cos(facing), -Math.sin(facing)) + spin;
       root.rotation.z = moving ? Math.sin(phase * 0.5) * 0.035 : 0;
       root.scale.setScalar(unit.type === "giant" ? 1.08 : unit.type === "skeleton" ? 0.9 : 1);
 

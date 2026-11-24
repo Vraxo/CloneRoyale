@@ -1,6 +1,7 @@
 import { cardById } from "./cards";
 import type { CardId, GameState, Lane, Side, UnitCardDefinition } from "./types";
-import { addEvent, directionFor, FIELD_HEIGHT, FIELD_WIDTH, LANE_X, nextRandom } from "./state";
+import { addEvent, directionFor, FIELD_HEIGHT, LANE_X, nextRandom } from "./state";
+import { getFormationOffsets } from "./formation";
 import { addProjectile } from "./projectiles";
 import { resolveZap } from "./spells";
 
@@ -32,14 +33,11 @@ function spawnCard(
   const appearanceDelay = 1;
   const baseDeployTime = card.deployTime ?? 1;
   const staggerInterval = card.count > 1 ? Math.min(0.05, 0.45 / (card.count - 1)) : 0;
+  const formation = getFormationOffsets(card.count, definition.collision.radius, direction);
 
   for (let index = 0; index < card.count; index += 1) {
-    const column = index % 5;
-    const row = Math.floor(index / 5);
-    const offsetX = card.count === 1 ? 0 : (column - 2) * Math.min(11, definition.collision.radius * 0.85);
-    const offsetY = card.count === 1 ? 0 : row * direction * 11;
-    const x = centerX + offsetX;
-    const y = baseY + offsetY;
+    const x = centerX + formation[index].x;
+    const y = baseY + formation[index].y;
     const deploymentDuration = baseDeployTime + index * staggerInterval;
 
     const unit = {
