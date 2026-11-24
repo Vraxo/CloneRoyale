@@ -32,7 +32,6 @@ export class ThreeBattleScene {
   });
   private readonly towerModels = new Map<number, Model>();
   private readonly unitModels = new Map<number, UnitRig>();
-  private readonly unitFactory = new ThreeBattleUnitFactory(this.materials);
   private readonly projectileModels = new Map<number, ProjectileModel>();
   private readonly preview = new THREE.Group();
   private readonly raycaster = new THREE.Raycaster();
@@ -54,6 +53,7 @@ export class ThreeBattleScene {
     dragon: new THREE.MeshStandardMaterial({ color: "#6b9e69", roughness: 0.76 }),
     projectile: new THREE.MeshStandardMaterial({ color: "#f6b34b", emissive: "#b94d18", emissiveIntensity: 0.8 })
   };
+  private readonly unitFactory = new ThreeBattleUnitFactory(this.materials);
   private readonly resizeObserver: ResizeObserver;
   private frame = 0;
   private readonly clock = new THREE.Clock();
