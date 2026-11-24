@@ -1,5 +1,6 @@
 import { CARDS, STARTER_DECK } from "../game/cards";
 import type { CardDefinition, CardId } from "../game/types";
+import { CardModelViewer } from "./cardModelViewer";
 
 const STORAGE_KEY = "cloneroyale.deck";
 const ALL_CARD_IDS = Object.keys(CARDS) as CardId[];
@@ -94,6 +95,8 @@ export function initializeDeckScreen(setPlayerDeck: (deck: CardId[]) => void, se
   let infoCardId: CardId | null = null;
   let infoSource: "deck" | "collection" = "deck";
   let infoSlot = 0;
+  let modelViewer: CardModelViewer | null = null;
+  let modelViewerCardId: CardId | null = null;
 
   const decksPage = document.getElementById("decks-page");
   const deckSlots = document.getElementById("deck-slots");
@@ -135,14 +138,61 @@ export function initializeDeckScreen(setPlayerDeck: (deck: CardId[]) => void, se
 
   const statsHeading = createElement("div", "card-info-stats-heading", "CARD STATS");
   const statsGrid = createElement("div", "card-info-stats");
+  const pageTabs = createElement("div", "card-info-tabs");
+  pageTabs.setAttribute("role", "tablist");
+  pageTabs.setAttribute("aria-label", "Card details pages");
+  const statsTab = createElement("button", "card-info-tab is-active", "STATS");
+  statsTab.type = "button";
+  statsTab.setAttribute("role", "tab");
+  statsTab.setAttribute("aria-selected", "true");
+  const modelTab = createElement("button", "card-info-tab", "3D MODEL");
+  modelTab.type = "button";
+  modelTab.setAttribute("role", "tab");
+  modelTab.setAttribute("aria-selected", "false");
+  const statsPage = createElement("div", "card-info-page");
+  statsPage.setAttribute("role", "tabpanel");
+  const modelPage = createElement("div", "card-info-page card-info-model-page");
+  modelPage.setAttribute("role", "tabpanel");
+  modelPage.hidden = true;
+  const modelHost = createElement("div", "card-model-host");
+  const modelHint = createElement("span", "card-model-hint", "DRAG TO ROTATE · PINCH OR SCROLL TO ZOOM");
+  modelPage.append(modelHost, modelHint);
+  pageTabs.append(statsTab, modelTab);
   const actionButton = createElement("button", "card-info-action");
   actionButton.type = "button";
 
-  infoDialog.append(closeButton, infoHeading, statsHeading, statsGrid, actionButton);
+  statsPage.append(statsHeading, statsGrid);
+  infoDialog.append(closeButton, infoHeading, pageTabs, statsPage, modelPage, actionButton);
   infoOverlay.append(infoDialog);
   document.body.append(infoOverlay);
 
+  function setInfoPage(page: "stats" | "model"): void {
+    const showModel = page === "model" && infoCardId !== null && CARDS[infoCardId].category !== "spell";
+    statsPage.hidden = showModel;
+    modelPage.hidden = !showModel;
+    statsTab.classList.toggle("is-active", !showModel);
+    modelTab.classList.toggle("is-active", showModel);
+    statsTab.setAttribute("aria-selected", String(!showModel));
+    modelTab.setAttribute("aria-selected", String(showModel));
+    modelViewer?.setActive(false);
+    if (showModel && infoCardId) {
+      const cardId = infoCardId;
+      const card = CARDS[cardId];
+      if (card.category !== "spell") {
+        if (modelViewerCardId !== cardId) {
+          modelViewer?.destroy();
+          modelViewer = new CardModelViewer(modelHost, card.unit.identity.type);
+          modelViewerCardId = cardId;
+        }
+        modelViewer.setActive(true);
+      }
+    }
+  }
+
   function closeCardInfo(restoreFocus = true): void {
+    modelViewer?.destroy();
+    modelViewer = null;
+    modelViewerCardId = null;
     infoOverlay.hidden = true;
     infoCardId = null;
     if (restoreFocus && returnFocus?.isConnected) returnFocus.focus();
@@ -154,6 +204,9 @@ export function initializeDeckScreen(setPlayerDeck: (deck: CardId[]) => void, se
     infoCardId = cardId;
     infoSource = source;
     infoSlot = slot;
+    modelViewer?.destroy();
+    modelViewer = null;
+    modelViewerCardId = null;
     returnFocus = trigger;
 
     artwork.src = "/cards/" + cardId + ".png";
@@ -177,6 +230,9 @@ export function initializeDeckScreen(setPlayerDeck: (deck: CardId[]) => void, se
     }
 
     actionButton.textContent = source === "deck" ? "SELECT SLOT " + (slot + 1) : "ADD TO DECK · SLOT " + (selectedDeckSlot + 1);
+    modelTab.hidden = card.category === "spell";
+    pageTabs.hidden = card.category === "spell";
+    setInfoPage("stats");
     infoOverlay.hidden = false;
     closeButton.focus();
   }
@@ -268,6 +324,8 @@ export function initializeDeckScreen(setPlayerDeck: (deck: CardId[]) => void, se
   }
 
   closeButton.addEventListener("click", () => closeCardInfo());
+  statsTab.addEventListener("click", () => setInfoPage("stats"));
+  modelTab.addEventListener("click", () => setInfoPage("model"));
   actionButton.addEventListener("click", applyCardSelection);
   infoOverlay.addEventListener("click", event => {
     if (event.target === infoOverlay) closeCardInfo();

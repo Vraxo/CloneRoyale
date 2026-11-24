@@ -528,3 +528,62 @@ body[data-screen="decks"] .workspace { visibility: hidden; pointer-events: none;
 @media (max-width: 350px) {
   .card-info-stats { grid-template-columns: 1fr; }
 }
+
+
+/* Second-page 3D card inspection */
+.card-info-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid rgba(57,83,102,.22);
+  border-radius: 7px;
+  background: rgba(48,72,91,.12);
+}
+.card-info-tabs[hidden] { display: none; }
+.card-info-tab {
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #607689;
+  font-size: 9px;
+  font-weight: 1000;
+  letter-spacing: .12em;
+  cursor: pointer;
+}
+.card-info-tab.is-active {
+  border-color: #e5c477;
+  background: linear-gradient(180deg, #456b87, #29485f);
+  box-shadow: 0 2px 0 #1c3448, inset 0 1px rgba(255,255,255,.2);
+  color: #fff0c4;
+}
+.card-info-page[hidden] { display: none; }
+.card-info-model-page { display: grid; gap: 8px; }
+.card-model-host {
+  width: 100%;
+  height: clamp(250px, 48vh, 390px);
+  overflow: hidden;
+  border: 2px solid #334e61;
+  border-radius: 8px;
+  background: #172c3b;
+  box-shadow: inset 0 0 24px rgba(0,0,0,.35), 0 3px 0 #6f8492;
+}
+.card-model-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.card-model-canvas:active { cursor: grabbing; }
+.card-model-hint {
+  color: #526b7e;
+  font-size: 8px;
+  font-weight: 950;
+  letter-spacing: .1em;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .card-model-host { height: min(43vh, 310px); min-height: 220px; }
+}
