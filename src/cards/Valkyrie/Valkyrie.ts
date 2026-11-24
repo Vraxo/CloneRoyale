@@ -4,7 +4,7 @@ export const VALKYRIE: MovableUnitDefinition = {
   identity: { type: "valkyrie" },
   health: { hp: 1400 },
   collision: { radius: 16, mass: 46 },
-  movement: { speed: 40, isAir: false },
+  movement: { speed: 30, isAir: false },
   combat: {
     damage: 120,
     range: 27,

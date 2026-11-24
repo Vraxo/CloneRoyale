@@ -4,7 +4,7 @@ export const KNIGHT: MovableUnitDefinition = {
   identity: { type: "knight" },
   health: { hp: 1120 },
   collision: { radius: 14, mass: 38 },
-  movement: { speed: 43, isAir: false },
+  movement: { speed: 30, isAir: false },
   combat: {
     damage: 112,
     range: 25,

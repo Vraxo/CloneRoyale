@@ -4,7 +4,7 @@ export const SKELETON: MovableUnitDefinition = {
   identity: { type: "skeleton" },
   health: { hp: 115 },
   collision: { radius: 7, mass: 0.5 },
-  movement: { speed: 67, isAir: false },
+  movement: { speed: 45, isAir: false },
   combat: {
     damage: 54,
     range: 21,
