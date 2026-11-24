@@ -6,12 +6,13 @@ import { BattleProjectileRenderer } from "./battleProjectileRenderer";
 import { BattleArena } from "./battleArena";
 import type { CardId, ReadonlyGameState, Side } from "../../game/types";
 import { cardById } from "../../game/cards";
-import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
+import { FIELD_HEIGHT, FIELD_WIDTH, directionFor } from "../../game/state";
+import { getFormationOffsets } from "../../game/formation";
 
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
 const CAMERA_DISTANCE = 1680;
-const CAMERA_TILT = THREE.MathUtils.degToRad(44);
+const CAMERA_TILT = THREE.MathUtils.degToRad(80);
 export class BattleScene {
   public readonly canvas = document.createElement("canvas");
   private readonly scene = new THREE.Scene();
@@ -62,7 +63,7 @@ export class BattleScene {
       pointerEvents: "none"
     });
     this.host.style.position = "relative";
-    // A shallower oblique view keeps the battlefield readable without looking down too steeply.
+    // Near-vertical framing keeps lanes and troop formations easy to read.
     this.camera.position.set(0,
       Math.sin(CAMERA_TILT) * CAMERA_DISTANCE,
       Math.cos(CAMERA_TILT) * CAMERA_DISTANCE
@@ -128,12 +129,10 @@ export class BattleScene {
       this.preview.add(ring);
       return;
     }
-    const spacing = Math.max(18, card.unit.collision.radius * 2 + 8);
-    const columns = Math.min(card.count, 5);
-    const rows = Math.ceil(card.count / columns);
-    for (let index = 0; index < card.count; index += 1) {
-      const x = point.x + (index % columns - (columns - 1) / 2) * spacing;
-      const y = point.y + (Math.floor(index / columns) - (rows - 1) / 2) * spacing;
+    const offsets = getFormationOffsets(card.count, card.unit.collision.radius, directionFor(side));
+    for (const offset of offsets) {
+      const x = point.x + offset.x;
+      const y = point.y + offset.y;
       const marker = new THREE.Mesh(
         new THREE.CircleGeometry(card.unit.collision.radius * 0.8, 24),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, side: THREE.DoubleSide })

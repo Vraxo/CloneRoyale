@@ -33,10 +33,12 @@ const HUD_CSS = `
 .cr3d-hint{position:absolute;bottom:124px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);font-size:10px;text-align:center;color:#e2edf7;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr3d-hand{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:clamp(4px,1vw,9px);width:min(570px,calc(100% - 18px));justify-content:center}
 .cr3d-next{position:relative;flex:none;width:clamp(43px,8vw,62px);height:82px;opacity:.78;margin-right:3px}
-.cr3d-card{position:relative;flex:1;min-width:0;max-width:116px;height:90px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;transition:transform .12s,filter .12s;filter:drop-shadow(0 3px 4px #0009)}
-.cr3d-card img,.cr3d-next img{width:100%;height:100%;object-fit:contain;display:block}.cr3d-card[data-selected="true"]{transform:translateY(-9px);filter:drop-shadow(0 0 5px #ffe28a) drop-shadow(0 3px 4px #000b)}
-.cr3d-card[data-affordable="false"] img{filter:brightness(.48) saturate(.7)}
-.cr3d-cost{position:absolute;right:2px;bottom:2px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:10px;background:#76569a;border:1px solid #c2a4df;font-size:11px;text-shadow:0 1px 2px #000}
+.cr3d-card{position:relative;isolation:isolate;flex:1;min-width:0;max-width:116px;height:90px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;transition:transform .12s,filter .12s;filter:drop-shadow(0 3px 4px #0009)}
+.cr3d-card img,.cr3d-next img{width:100%;height:100%;object-fit:contain;display:block}.cr3d-card::before{content:"";position:absolute;inset:0;z-index:1;border-radius:7px;pointer-events:none;background:conic-gradient(from 0deg,transparent 0turn var(--charge-progress,0turn),rgba(8,11,20,.62) var(--charge-progress,0turn) 1turn)}
+.cr3d-card[data-selected="true"]{transform:translateY(-9px);filter:drop-shadow(0 0 5px #ffe28a) drop-shadow(0 3px 4px #000b)}
+.cr3d-card[data-just-ready="true"]{animation:cr3d-card-ready-pop .34s ease-out}
+@keyframes cr3d-card-ready-pop{0%{scale:1;filter:drop-shadow(0 3px 4px #0009)}42%{scale:1.09;filter:drop-shadow(0 0 9px #fff0a8) drop-shadow(0 3px 4px #0009)}100%{scale:1;filter:drop-shadow(0 3px 4px #0009)}}
+.cr3d-cost{position:absolute;right:2px;bottom:2px;z-index:2;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:10px;background:#76569a;border:1px solid #c2a4df;font-size:11px;text-shadow:0 1px 2px #000}
 .cr3d-elixir{position:absolute;left:50%;bottom:103px;transform:translateX(-50%);width:min(250px,52vw);height:12px;border:1px solid #b89ad7;border-radius:8px;background:#21172f;overflow:hidden;box-shadow:0 2px 5px #0008}
 .cr3d-elixir-fill{height:100%;background:linear-gradient(90deg,#8652b9,#d5a3ff);transition:width .12s}
 .cr3d-elixir-label{position:absolute;left:calc(50% + min(130px,27vw));bottom:99px;font-size:11px;color:#f1d8ff;text-shadow:0 1px 3px #000}
@@ -60,6 +62,7 @@ export class ArenaRenderer {
   private initialized = false;
   private previousPhase: ReadonlyGameState["phase"] | null = null;
   private noticeTimeout = 0;
+  private readonly previousCardReadiness = new Map<number, { cardId: CardId; affordable: boolean }>();
 
   public get canvas(): HTMLCanvasElement { return this.scene.canvas; }
 
@@ -127,7 +130,18 @@ export class ArenaRenderer {
       button.type = "button";
       button.dataset.handIndex = String(index);
       button.dataset.selected = String(cardId !== undefined && cardId === selectedCard);
-      button.dataset.affordable = String(card !== null && player.elixir >= card.cost);
+      const affordable = card !== null && player.elixir >= card.cost;
+      const previous = this.previousCardReadiness.get(index);
+      const justReady = affordable && (!previous || previous.cardId !== cardId || !previous.affordable);
+      button.dataset.affordable = String(affordable);
+      button.dataset.justReady = String(justReady);
+      if (card) {
+        const charge = Math.max(0, Math.min(1, player.elixir / card.cost));
+        button.style.setProperty("--charge-progress", charge + "turn");
+        this.previousCardReadiness.set(index, { cardId, affordable });
+      } else {
+        this.previousCardReadiness.delete(index);
+      }
       button.setAttribute("aria-label", card ? card.name + ", " + card.cost + " elixir" : "Empty card slot");
       if (cardId) {
         const image = node("img", "", button);
