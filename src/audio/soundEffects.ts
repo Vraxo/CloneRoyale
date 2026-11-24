@@ -10,21 +10,21 @@ export interface SoundEffects {
 }
 
 const SOUND_SOURCES: Record<AudioEvent, readonly string[]> = {
-  "knight-deploy": ["https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_deploy_31111.ogg"],
+  "knight-deploy": ["/audio/sfx/knight/knight-deployment.ogg"],
   "knight-attack": [
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_attack_start_01.ogg",
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_attack_start_02.ogg",
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_attack_start_03.ogg",
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_attack_start_04.ogg",
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_attack_start_05.ogg"
+    "/audio/sfx/knight/knight-attack-01.ogg",
+    "/audio/sfx/knight/knight-attack-02.ogg",
+    "/audio/sfx/knight/knight-attack-03.ogg",
+    "/audio/sfx/knight/knight-attack-04.ogg",
+    "/audio/sfx/knight/knight-attack-05.ogg"
   ],
-  "knight-hit": ["https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_hit_01.ogg"],
-  "knight-death": ["https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_death_01.ogg"],
+  "knight-hit": ["/audio/sfx/knight/knight-hit.ogg"],
+  "knight-death": ["/audio/sfx/knight/knight-death.ogg"],
   "knight-step": [
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_footstep_01.ogg",
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_footstep_02.ogg",
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_footstep_03.ogg",
-    "https://raw.githubusercontent.com/Henrylq/Clash-Royale-SFX/master/Cards/Knight/knight_footstep_04.ogg"
+    "/audio/sfx/knight/knight-footstep-01.ogg",
+    "/audio/sfx/knight/knight-footstep-02.ogg",
+    "/audio/sfx/knight/knight-footstep-03.ogg",
+    "/audio/sfx/knight/knight-footstep-04.ogg"
   ],
   "valkyrie-deploy": ["/audio/sfx/valkyrie/valkyrie-deploy.ogg"],
   "valkyrie-attack": [
