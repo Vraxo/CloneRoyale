@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { BattleEffects } from "./battleEffects";
-import { BattleUnitFactory, type UnitRig } from "./battleUnitFactory";
+import { BattleUnitFactory } from "./battleUnitFactory";
+import { BattleUnitRenderer } from "./battleUnitRenderer";
 import { BattleProjectileRenderer } from "./battleProjectileRenderer";
 import type { CardId, ReadonlyGameState, Side } from "../../game/types";
 import { cardById } from "../../game/cards";
@@ -23,7 +24,6 @@ export class BattleScene {
     powerPreference: "high-performance"
   });
   private readonly towerModels = new Map<number, Model>();
-  private readonly unitModels = new Map<number, UnitRig>();
   private readonly preview = new THREE.Group();
   private readonly raycaster = new THREE.Raycaster();
   private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -8);
@@ -46,6 +46,7 @@ export class BattleScene {
   };
   private readonly projectileRenderer = new BattleProjectileRenderer(this.scene, this.materials);
   private readonly unitFactory = new BattleUnitFactory(this.materials);
+  private readonly unitRenderer = new BattleUnitRenderer(this.scene, this.unitFactory, this.materials);
   private readonly resizeObserver: ResizeObserver;
   private frame = 0;
 
@@ -156,7 +157,7 @@ export class BattleScene {
 
   public render(state: ReadonlyGameState): void {
     this.syncTowers(state);
-    this.syncUnits(state);
+    this.unitRenderer.sync(state.units, state.time);
     this.projectileRenderer.sync(state.projectiles);
     this.effects.sync(state);
   }
@@ -305,119 +306,6 @@ export class BattleScene {
       model.rotation.y = tower.activated ? Math.sin(state.time * 2) * 0.025 : 0;
     }
     this.removeMissing(this.towerModels, active);
-  }
-
-  private syncUnits(state: ReadonlyGameState): void {
-    const active = new Set<number>();
-    for (const unit of state.units) {
-      active.add(unit.id);
-      let rig = this.unitModels.get(unit.id);
-      if (!rig) {
-        rig = this.unitFactory.create(unit);
-        this.unitModels.set(unit.id, rig);
-        this.scene.add(rig.root);
-      }
-
-      const root = rig.root;
-      const moving = unit.kind === "troop" && unit.movement.isMoving;
-      const airborne = unit.kind === "troop" && unit.movement.isAir;
-      const phase = state.time * (moving ? 11 : 2.2) + unit.presentation.animationOffset;
-      const stride = moving ? Math.sin(phase) * 0.62 : Math.sin(phase) * 0.025;
-      const attackProgress = unit.presentation.attackAnim > 0
-        ? 1 - unit.presentation.attackAnim / 0.32
-        : 0;
-      // Simulation damage is applied on this tick, so the weapon begins at its contact pose
-      // and follows through during the remaining animation instead of swinging after damage.
-      const attackSwing = unit.presentation.attackAnim > 0
-        ? Math.pow(Math.max(0, 1 - attackProgress), 0.72) * 1.1
-        : 0;
-
-      root.position.set(
-        unit.transform.x - HALF_WIDTH,
-        airborne ? 39 + Math.sin(state.time * 5 + unit.presentation.animationOffset) * 4 : 5,
-        unit.transform.y - HALF_HEIGHT
-      );
-      const spinProgress = unit.presentation.attackAnim > 0
-        ? 1 - unit.presentation.attackAnim / 0.32
-        : 0;
-      const spin = unit.type === "valkyrie" && unit.presentation.attackAnim > 0
-        ? (0.25 + spinProgress * 0.75) * Math.PI * 2
-        : 0;
-      root.rotation.y = -unit.transform.facing + spin;
-      root.rotation.z = moving ? Math.sin(phase * 0.5) * 0.035 : 0;
-      root.scale.setScalar(unit.type === "giant" ? 1.08 : unit.type === "skeleton" ? 0.9 : 1);
-
-      if (!rig.isBuilding && unit.type !== "baby-dragon") {
-        rig.leftLeg.rotation.x = stride;
-        rig.rightLeg.rotation.x = -stride;
-        rig.leftArm.rotation.x = -stride * 0.72 + attackSwing * (unit.type === "giant" ? 0.34 : 0.12);
-        rig.rightArm.rotation.x = stride * 0.72 - attackSwing * (unit.type === "giant" ? 0.35 : 0.82);
-        rig.rightArm.rotation.z = -attackSwing * (unit.type === "valkyrie" ? 1.15 : unit.type === "giant" ? 0.16 : 0.58);
-        if (rig.weapon && (unit.type === "knight" || unit.type === "mini-pekka" || unit.type === "skeleton")) {
-          rig.weapon.rotation.z = -attackSwing * (unit.type === "mini-pekka" ? 0.9 : 0.68);
-          rig.weapon.rotation.x = attackSwing * 0.62;
-        }
-        if (unit.type === "valkyrie" && rig.weapon) {
-          rig.weapon.rotation.z = -attackSwing * 1.25;
-        }
-        if (unit.type === "archer" && rig.weapon) {
-          // Keep the bow planted in the support hand while the drawing arm
-          // snaps through the release pose that coincides with projectile spawn.
-          rig.weapon.rotation.x = -attackSwing * 0.08;
-          rig.weapon.rotation.z = attackSwing * 0.06;
-          rig.rightArm.rotation.x = stride * 0.72 - attackSwing * 0.48;
-          rig.rightArm.rotation.z = -attackSwing * 0.72;
-          rig.leftArm.rotation.x = -stride * 0.72 + attackSwing * 0.08;
-        }
-      }
-
-      if (unit.type === "baby-dragon") {
-        const flap = Math.sin(state.time * 10 + unit.presentation.animationOffset) * 0.48;
-        rig.wings.forEach((wing, index) => {
-          wing.rotation.z = (index === 0 ? -1 : 1) * (0.18 + flap);
-          wing.rotation.x = Math.sin(state.time * 5 + index) * 0.12;
-        });
-        if (rig.weapon) {
-          const firing = unit.presentation.attackAnim > 0;
-          rig.weapon.visible = firing;
-          if (firing) {
-            const pulse = 0.78 + attackSwing * 0.32 + Math.sin(state.time * 48) * 0.06;
-            rig.weapon.scale.set(0.82 + attackSwing * 0.22, pulse, pulse);
-            rig.weapon.rotation.x = -0.035 + Math.sin(state.time * 31) * 0.025;
-          }
-        }
-      }
-
-      if (unit.type === "cannon" && rig.weapon) {
-        const firing = unit.presentation.attackAnim > 0;
-        const recoil = firing
-          ? (1 - attackProgress) * Math.exp(-attackProgress * 7.5)
-          : 0;
-        rig.weapon.position.z = -5 + recoil * 7;
-        rig.weapon.rotation.x = -recoil * 0.075;
-        rig.weapon.rotation.y = Math.sin(state.time * 1.5 + unit.presentation.animationOffset) * 0.04;
-
-        if (rig.muzzleFlash) {
-          const flashProgress = Math.min(1, attackProgress / 0.24);
-          rig.muzzleFlash.visible = firing && attackProgress < 0.24;
-          const flashPulse = Math.sin(flashProgress * Math.PI);
-          rig.muzzleFlash.scale.setScalar(0.62 + flashPulse * 0.62);
-        }
-      }
-    }
-    for (const [id, rig] of this.unitModels) {
-      if (active.has(id)) continue;
-      this.scene.remove(rig.root);
-      rig.root.traverse(child => {
-        if (!(child instanceof THREE.Mesh)) return;
-        child.geometry.dispose();
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        for (const material of materials) {
-          if (!Object.values(this.materials).includes(material as never)) material.dispose();
-        }
-      });
-      this.unitModels.delete(id);
-    }
   }
 
   private removeMissing<T extends THREE.Object3D>(models: Map<number, T>, active: Set<number>): void {
