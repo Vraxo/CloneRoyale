@@ -38,7 +38,7 @@ export function initializeDeckScreen(setPlayerDeck: (deck: CardId[]) => void, se
     cost.className = "deck-card-cost";
     cost.textContent = String(card.cost);
     const image = document.createElement("img");
-    image.src = "/cards/" + cardId + (cardId === "knight" ? ".svg" : ".png");
+    image.src = "/cards/" + cardId + ".png";
     image.alt = "";
     image.loading = "lazy";
     const name = document.createElement("span");
