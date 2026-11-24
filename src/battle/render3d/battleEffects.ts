@@ -9,12 +9,6 @@ import { createFireballExplosion, updateFireballExplosion, type FireballEffectRi
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
 
-type ImpactStyle = "hit" | "death" | "slash" | "blunt" | "spin" | "arrow-impact" | "cannon-impact";
-interface FireballEffectRig { shockwave: THREE.Mesh; innerRing: THREE.Mesh; glow: THREE.Mesh; flames: THREE.Mesh[]; embers: THREE.Mesh[]; smoke: THREE.Mesh[]; }
-interface ArrowRainRig { ring: THREE.Mesh; arrows: THREE.Group[]; dust: THREE.Mesh[]; }
-interface ZapBoltRig { segments: THREE.Mesh[]; }
-interface ZapEffectRig { ring: THREE.Mesh; flash: THREE.Mesh; bolts: ZapBoltRig[]; sparks: THREE.Mesh[]; }
-interface ImpactEffectRig { ring: THREE.Mesh; outerRing?: THREE.Mesh; flash: THREE.Mesh; particles: THREE.Mesh[]; dust: THREE.Mesh[]; radius: number; }
 interface EffectModel extends THREE.Group { fireball?: FireballEffectRig; arrows?: ArrowRainRig; zap?: ZapEffectRig; impact?: ImpactEffectRig; impactStyle?: ImpactStyle; }
 
 export class BattleEffects {
@@ -78,21 +72,21 @@ export class BattleEffects {
     this.removeMissing(active);
   }
 
-  
 
-  
 
-  
 
-  
 
-  
 
-  
 
-  
 
-  
+
+
+
+
+
+
+
+
 
   private removeMissing(active: Set<number>): void {
     for (const [id, model] of this.effectModels) {

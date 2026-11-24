@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 export interface FireballEffectRig { shockwave: THREE.Mesh; innerRing: THREE.Mesh; glow: THREE.Mesh; flames: THREE.Mesh[]; embers: THREE.Mesh[]; smoke: THREE.Mesh[]; }
 
-export createFireballExplosion(radius: number): FireballEffectRig {
+  export createFireballExplosion(radius: number): FireballEffectRig {
     const shockwave = new THREE.Mesh(
       new THREE.TorusGeometry(radius * 0.58, Math.max(2, radius * 0.035), 8, 64),
       new THREE.MeshBasicMaterial({ color: "#ffd16a", transparent: true, opacity: 0.9, depthWrite: false })
@@ -59,7 +59,7 @@ export createFireballExplosion(radius: number): FireballEffectRig {
     return { shockwave, innerRing, glow, flames, embers, smoke };
   }
 
-export updateFireballExplosion(rig: FireballEffectRig, progress: number, age: number): void {
+  export updateFireballExplosion(rig: FireballEffectRig, progress: number, age: number): void {
     const expansion = 1 - Math.pow(1 - progress, 3);
     const fade = Math.pow(1 - progress, 1.15);
     rig.shockwave.scale.setScalar(0.35 + expansion * 1.42);

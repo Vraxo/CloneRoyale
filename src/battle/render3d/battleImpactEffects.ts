@@ -3,7 +3,7 @@ import * as THREE from "three";
 export type ImpactStyle = "hit" | "death" | "slash" | "blunt" | "spin" | "arrow-impact" | "cannon-impact";
 export interface ImpactEffectRig { ring: THREE.Mesh; outerRing?: THREE.Mesh; flash: THREE.Mesh; particles: THREE.Mesh[]; dust: THREE.Mesh[]; radius: number; }
 
-export createImpactEffect(radius: number, death: boolean, style: "hit" | "death" | "slash" | "blunt" | "spin" | "arrow-impact" | "cannon-impact" = death ? "death" : "hit"): ImpactEffectRig {
+  export createImpactEffect(radius: number, death: boolean, style: "hit" | "death" | "slash" | "blunt" | "spin" | "arrow-impact" | "cannon-impact" = death ? "death" : "hit"): ImpactEffectRig {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(radius * 0.68, death ? 2.5 : 1.55, 7, 40),
       new THREE.MeshBasicMaterial({
@@ -73,7 +73,7 @@ export createImpactEffect(radius: number, death: boolean, style: "hit" | "death"
     return { ring, outerRing, flash, particles, dust, radius };
   }
 
-export updateImpactEffect(
+  export updateImpactEffect(
     rig: ImpactEffectRig,
     age: number,
     lifetime: number,
