@@ -144,7 +144,7 @@ export class BattleController {
     this.renderer.setPlacementPreview(null);
     this.renderer.setDeploymentArea(this.game, "blue", null);
     this.renderer.clearUnitPreview();
-    this.music.stop();
+    this.music.start(this.game.time, this.game.phase);
     this.renderer.render(this.game);
     this.updateHud();
     return true;
@@ -156,6 +156,7 @@ export class BattleController {
     this.game = replayState;
     this.game.audioEvents = [];
     this.simulation.reset();
+    this.music.seek(this.game.time, this.game.phase);
     this.renderer.render(this.game);
     this.updateHud();
   }
@@ -164,6 +165,7 @@ export class BattleController {
     const liveState = this.replayPlayback.exit();
     if (!liveState) return;
     this.game = liveState;
+    this.music.stop();
     document.body.dataset.replaying = "false";
     this.paused = true;
     this.simulation.reset();
@@ -339,10 +341,14 @@ export class BattleController {
     if (this.game.gameOver) return;
     if (this.replayPlayback.isActive) {
       this.game = this.replayPlayback.step() ?? this.game;
+      this.music.update(this.game.time, this.game.phase);
       for (const event of this.game.audioEvents) this.soundEffects.play(event);
       this.game.audioEvents = [];
       this.renderer.setDeploymentArea(this.game, "blue", null);
-      if (this.replayPlayback.isFinished) this.paused = true;
+      if (this.replayPlayback.isFinished) {
+        this.paused = true;
+        this.music.setPaused(true);
+      }
       return;
     }
     const previousTime = this.game.time;
