@@ -2,6 +2,10 @@ import * as THREE from "three";
 import type { Unit } from "../../game/types/Unit";
 import type { BattleMaterials, UnitRig } from "./battleUnitFactory";
 import { BattleUnitFactory } from "./battleUnitFactory";
+import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
+
+const HALF_WIDTH = FIELD_WIDTH / 2;
+const HALF_HEIGHT = FIELD_HEIGHT / 2;
 
 export class BattleUnitRenderer {
   private readonly unitModels = new Map<number, UnitRig>();
