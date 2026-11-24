@@ -184,7 +184,7 @@ export function initializeDeckScreen(setPlayerDeck: (deck: CardId[]) => void, se
           modelViewer = new CardModelViewer(modelHost, card.unit.identity.type);
           modelViewerCardId = cardId;
         }
-        modelViewer.setActive(true);
+        modelViewer?.setActive(true);
       }
     }
   }

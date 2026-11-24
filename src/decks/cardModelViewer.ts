@@ -92,12 +92,17 @@ export class CardModelViewer {
     this.canvas.addEventListener("pointercancel", this.onPointerUp);
     this.canvas.addEventListener("wheel", this.onWheel, { passive: false });
     this.resize();
-    this.animate();
   }
 
   public setActive(active: boolean): void {
+    if (this.active === active) return;
     this.active = active;
-    if (active) this.resize();
+    if (active) {
+      this.resize();
+      this.frame = requestAnimationFrame(this.animate);
+    } else {
+      cancelAnimationFrame(this.frame);
+    }
   }
 
   public destroy(): void {
@@ -186,9 +191,9 @@ export class CardModelViewer {
   };
 
   private animate = (): void => {
-    this.frame = requestAnimationFrame(this.animate);
     if (!this.active) return;
     if (!this.dragging) this.model.rotation.y += 0.0045;
     this.renderer.render(this.scene, this.camera);
+    this.frame = requestAnimationFrame(this.animate);
   };
 }
