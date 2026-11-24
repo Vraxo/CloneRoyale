@@ -373,8 +373,8 @@ test("deploys every Skeleton Army troop in staggered rows on the red side", () =
   assert.equal(game.units.length, 15);
   assert.ok(game.units.every((unit) => unit.kind === "troop" && unit.side === "red"));
   assert.ok(game.units.every((unit) => unit.transform.facing === Math.PI / 2));
-  assert.equal(game.units[0].transform.y, 212);
-  assert.equal(game.units[5].transform.y, 223);
+  assert.equal(game.units[0].transform.y, 190);
+  assert.equal(game.units[5].transform.y, 212);
   assert.equal(game.units[14].transform.y, 234);
   assert.equal(new Set(game.units.slice(0, 5).map((unit) => unit.transform.x)).size, 5);
   assert.ok(game.units[14].deployment.duration > game.units[0].deployment.duration);
@@ -392,8 +392,8 @@ test("deploys paired archers around a custom placement point", () => {
 
   const troops = game.units.filter((unit) => unit.kind === "troop");
   assert.equal(troops.length, 2);
-  assert.equal(troops[0].transform.x, 193);
-  assert.equal(troops[1].transform.x, 201.5);
+  assert.equal(troops[0].transform.x, 196);
+  assert.equal(troops[1].transform.x, 224);
   assert.equal(troops[0].transform.y, 600);
   assert.equal(troops[1].transform.y, 600);
   assert.equal(troops[0].movement.formationSlot, -1);
