@@ -25,7 +25,7 @@ test("deployed group troops use the exact formation shown by the preview", () =>
   game.sides.blue.hand = ["skeleton-army"];
   game.sides.blue.elixir = 10;
   const center = { x: 270, y: 740 };
-  const expected = getFormationOffsets(15, 10, -1);
+  const expected = getFormationOffsets(15, 7, -1);
 
   assert.equal(playCard(game, "blue", "skeleton-army", "left", undefined, undefined, center), true);
   assert.equal(game.units.length, 15);
