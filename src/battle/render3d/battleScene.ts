@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { ThreeBattleEffects } from "./threeBattleEffects";
-import { ThreeBattleUnitFactory, type UnitRig } from "./threeBattleUnitFactory";
+import { BattleEffects } from "./battleEffects";
+import { BattleUnitFactory, type UnitRig } from "./battleUnitFactory";
 import type { CardId, ReadonlyGameState, Side, Unit } from "../../game/types";
 import { cardById } from "../../game/cards";
 import { FIELD_HEIGHT, FIELD_WIDTH, RIVER_BOTTOM, RIVER_TOP } from "../../game/state";
@@ -19,10 +19,10 @@ interface FireballProjectileRig {
 interface ProjectileModel extends THREE.Group {
   fireball?: FireballProjectileRig;
 }
-export class ThreeBattleScene {
+export class BattleScene {
   public readonly canvas = document.createElement("canvas");
   private readonly scene = new THREE.Scene();
-  private readonly effects = new ThreeBattleEffects(this.scene);
+  private readonly effects = new BattleEffects(this.scene);
   private readonly camera = new THREE.PerspectiveCamera(34, FIELD_WIDTH / FIELD_HEIGHT, 1, 2600);
   private readonly renderer = new THREE.WebGLRenderer({
     canvas: this.canvas,
@@ -53,7 +53,7 @@ export class ThreeBattleScene {
     dragon: new THREE.MeshStandardMaterial({ color: "#6b9e69", roughness: 0.76 }),
     projectile: new THREE.MeshStandardMaterial({ color: "#f6b34b", emissive: "#b94d18", emissiveIntensity: 0.8 })
   };
-  private readonly unitFactory = new ThreeBattleUnitFactory(this.materials);
+  private readonly unitFactory = new BattleUnitFactory(this.materials);
   private readonly resizeObserver: ResizeObserver;
   private frame = 0;
   private readonly clock = new THREE.Clock();

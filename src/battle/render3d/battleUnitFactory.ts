@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Unit } from "../../game/types";
 
-export interface ThreeBattleMaterials {
+export interface BattleMaterials {
   blue: THREE.MeshStandardMaterial;
   red: THREE.MeshStandardMaterial;
   gold: THREE.MeshStandardMaterial;
@@ -25,8 +25,8 @@ export interface UnitRig {
   isBuilding: boolean;
 }
 
-export class ThreeBattleUnitFactory {
-  public constructor(private readonly materials: ThreeBattleMaterials) {}
+export class BattleUnitFactory {
+  public constructor(private readonly materials: BattleMaterials) {}
 
   private addBox(parent: THREE.Object3D, width: number, height: number, depth: number,
     material: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
