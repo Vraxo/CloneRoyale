@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 export interface ArrowRainRig { ring: THREE.Mesh; arrows: THREE.Group[]; dust: THREE.Mesh[]; }
 
-  export createArrowRain(radius: number): ArrowRainRig {
+export function createArrowRain(radius: number): ArrowRainRig {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(radius * 0.72, 1.35, 6, 48),
       new THREE.MeshBasicMaterial({ color: "#e9d8aa", transparent: true, opacity: 0.55, depthWrite: false })
@@ -54,7 +54,7 @@ export interface ArrowRainRig { ring: THREE.Mesh; arrows: THREE.Group[]; dust: T
     return { ring, arrows, dust };
   }
 
-  export updateArrowRain(rig: ArrowRainRig, age: number, lifetime: number): void {
+export function updateArrowRain(rig: ArrowRainRig, age: number, lifetime: number): void {
     const fade = Math.max(0, 1 - age / lifetime);
     rig.ring.scale.setScalar(0.72 + Math.min(1, age / 0.32) * 0.42);
     (rig.ring.material as THREE.MeshBasicMaterial).opacity = 0.52 * fade;

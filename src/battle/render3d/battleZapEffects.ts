@@ -3,7 +3,7 @@ import * as THREE from "three";
 export interface ZapBoltRig { segments: THREE.Mesh[]; }
 export interface ZapEffectRig { ring: THREE.Mesh; flash: THREE.Mesh; bolts: ZapBoltRig[]; sparks: THREE.Mesh[]; }
 
-  export createZapEffect(radius: number): ZapEffectRig {
+export function createZapEffect(radius: number): ZapEffectRig {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(radius * 0.72, Math.max(1.2, radius * 0.018), 7, 48),
       new THREE.MeshBasicMaterial({ color: "#77dfff", transparent: true, opacity: 0.72, depthWrite: false })
@@ -82,7 +82,7 @@ export interface ZapEffectRig { ring: THREE.Mesh; flash: THREE.Mesh; bolts: ZapB
     return { ring, flash, bolts, sparks };
   }
 
-  export updateZapEffect(rig: ZapEffectRig, age: number, lifetime: number): void {
+export function updateZapEffect(rig: ZapEffectRig, age: number, lifetime: number): void {
     const fade = Math.max(0, 1 - age / lifetime);
     const strike = Math.min(1, age / 0.075);
     const flicker = 0.68 + Math.abs(Math.sin(age * 83)) * 0.32;
