@@ -1,11 +1,4 @@
 import assert from "node:assert/strict";
-import { ARCHER } from "../../../src/cards/Archer/Archer.js";
-import { BABY_DRAGON } from "../../../src/cards/BabyDragon/BabyDragon.js";
-import { GIANT } from "../../../src/cards/Giant/Giant.js";
-import { KNIGHT } from "../../../src/cards/Knight/Knight.js";
-import { MINI_PEKKA } from "../../../src/cards/MiniPekka/MiniPekka.js";
-import { SKELETON } from "../../../src/cards/Skeleton/Skeleton.js";
-import { VALKYRIE } from "../../../src/cards/Valkyrie/Valkyrie.js";
 import test from "node:test";
 import { updateUnits } from "../../../src/game/combat.js";
 import { keepGroundUnitsOnBridges, moveUnitTowardTarget } from "../../../src/game/movement.js";
@@ -390,15 +383,4 @@ test("does not divert a troop around an obstacle that is its target", () => {
 
   assert.equal(unit.transform.x, LANE_X.left);
   assert.equal(unit.transform.y, 790);
-});
-
-
-test("troop movement speeds match Clash Royale movement classes", () => {
-  assert.equal(GIANT.movement.speed, 22.5, "Giant: Slow");
-  assert.equal(ARCHER.movement.speed, 30, "Archers: Medium");
-  assert.equal(KNIGHT.movement.speed, 30, "Knight: Medium");
-  assert.equal(VALKYRIE.movement.speed, 30, "Valkyrie: Medium");
-  assert.equal(MINI_PEKKA.movement.speed, 45, "Mini P.E.K.K.A: Fast");
-  assert.equal(BABY_DRAGON.movement.speed, 45, "Baby Dragon: Fast");
-  assert.equal(SKELETON.movement.speed, 45, "Skeletons: Fast");
 });

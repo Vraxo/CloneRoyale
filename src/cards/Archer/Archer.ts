@@ -4,7 +4,7 @@ export const ARCHER: MovableUnitDefinition = {
   identity: { type: "archer" },
   health: { hp: 285 },
   collision: { radius: 10 },
-  movement: { speed: 30, isAir: false, formation: { pattern: "paired" } },
+  movement: { speed: 48, isAir: false, formation: { pattern: "paired" } },
   combat: {
     damage: 48,
     range: 155,

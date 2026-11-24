@@ -4,7 +4,7 @@ export const GIANT: MovableUnitDefinition = {
   identity: { type: "giant" },
   health: { hp: 1850 },
   collision: { radius: 22, mass: 100 },
-  movement: { speed: 22.5, isAir: false },
+  movement: { speed: 31, isAir: false },
   combat: {
     damage: 125,
     range: 27,

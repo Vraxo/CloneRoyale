@@ -4,7 +4,7 @@ export const MINI_PEKKA: MovableUnitDefinition = {
   identity: { type: "mini-pekka" },
   health: { hp: 900 },
   collision: { radius: 14 },
-  movement: { speed: 45, isAir: false },
+  movement: { speed: 55, isAir: false },
   combat: {
     damage: 245,
     range: 27,

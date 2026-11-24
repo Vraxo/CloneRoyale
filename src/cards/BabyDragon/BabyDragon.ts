@@ -4,7 +4,7 @@ export const BABY_DRAGON: MovableUnitDefinition = {
   identity: { type: "baby-dragon" },
   health: { hp: 850 },
   collision: { radius: 17 },
-  movement: { speed: 45, isAir: true },
+  movement: { speed: 43, isAir: true },
   combat: {
     damage: 88,
     range: 125,
