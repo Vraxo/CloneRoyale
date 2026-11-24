@@ -53,6 +53,17 @@ export class BattleArena {
 
   private createArena(): void {
     const m = this.materials;
+    // A continuous landscape beneath the arena prevents exposed edges on wide,
+    // tall, and dynamically resized battle viewports.
+    const surroundings = new THREE.Mesh(
+      new THREE.PlaneGeometry(6000, 6000),
+      new THREE.MeshStandardMaterial({ color: "#526b42", roughness: 1 })
+    );
+    surroundings.rotation.x = -Math.PI / 2;
+    surroundings.position.y = -46;
+    surroundings.receiveShadow = true;
+    this.scene.add(surroundings);
+
     this.addBox(this.scene, FIELD_WIDTH + 70, 34, FIELD_HEIGHT + 70, m.earth, 0, -28, 0);
     this.addBox(this.scene, FIELD_WIDTH + 38, 12, FIELD_HEIGHT + 38, m.stoneDark, 0, -5, 0);
     this.addBox(this.scene, FIELD_WIDTH, 8, FIELD_HEIGHT, m.grass, 0, 4, 0);
@@ -105,9 +116,60 @@ export class BattleArena {
         this.scene.add(shrub);
       }
     }
+    this.createSurroundings();
     for (const x of [-275, 275]) {
       this.addBox(this.scene, 18, 34, 18, m.stoneDark, x, 17, 0);
       this.addBox(this.scene, 25, 8, 25, m.stone, x, 38, 0);
+    }
+  }
+
+  private createSurroundings(): void {
+    const m = this.materials;
+    const tree = (x: number, z: number, scale: number): void => {
+      this.addCylinder(this.scene, 5 * scale, 7 * scale, 34 * scale,
+        m.wood, x, 17 * scale - 2, z, 7);
+      const crown = new THREE.Mesh(
+        new THREE.ConeGeometry(25 * scale, 66 * scale, 7),
+        m.grass
+      );
+      crown.position.set(x, 62 * scale - 2, z);
+      crown.castShadow = true;
+      crown.receiveShadow = true;
+      this.scene.add(crown);
+      const lowerCrown = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(19 * scale, 1),
+        m.grassLight
+      );
+      lowerCrown.position.set(x + 8 * scale, 43 * scale - 2, z + 3 * scale);
+      lowerCrown.scale.set(1, 0.82, 1);
+      lowerCrown.castShadow = true;
+      this.scene.add(lowerCrown);
+    };
+
+    // Frame every side of the field so the arena remains grounded in both
+    // portrait and landscape layouts, even when the camera reveals more world.
+    for (const side of [-1, 1]) {
+      for (let index = 0; index < 9; index += 1) {
+        const offset = -520 + index * 130;
+        tree(side * (390 + (index % 2) * 55), offset, 0.78 + (index % 3) * 0.16);
+      }
+      for (let index = 0; index < 7; index += 1) {
+        const offset = -410 + index * 135;
+        tree(offset, side * (570 + (index % 2) * 65), 0.8 + (index % 3) * 0.18);
+      }
+    }
+
+    for (const side of [-1, 1]) {
+      for (let index = 0; index < 11; index += 1) {
+        const shrub = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(10 + (index % 3) * 3, 1),
+          index % 2 ? m.grass : m.grassLight
+        );
+        shrub.position.set(side * (300 + (index % 2) * 18), 1, -510 + index * 102);
+        shrub.scale.y = 0.7;
+        shrub.castShadow = true;
+        this.scene.add(shrub);
+      }
     }
   }
 
