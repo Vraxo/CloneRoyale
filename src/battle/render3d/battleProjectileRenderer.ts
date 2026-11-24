@@ -104,6 +104,13 @@ export class BattleProjectileRenderer {
       model.position.set(projectile.x - HALF_WIDTH,
         projectile.style === "fireball" ? 43 : projectile.style === "fire" ? 47 : projectile.style === "cannon" ? 29 : 24,
         projectile.y - HALF_HEIGHT);
+      if (projectile.style === "arrow") {
+        // Arrow geometry points along local +X; align it with the flight vector.
+        model.rotation.y = Math.atan2(
+          -(projectile.targetY - projectile.startY),
+          projectile.targetX - projectile.startX
+        );
+      }
       if (projectile.style === "fire") {
         const pulse = 0.92 + Math.sin(projectile.age * 42) * 0.12;
         model.scale.set(pulse, 0.9 + Math.sin(projectile.age * 31) * 0.12, 0.9 + Math.cos(projectile.age * 37) * 0.1);
