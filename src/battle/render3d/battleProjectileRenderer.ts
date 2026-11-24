@@ -132,7 +132,7 @@ export class BattleProjectileRenderer {
         });
       }
     }
-    this.removeMissing(this.projectileModels, active);
+    this.removeMissing(active);
   }
 
   private createFireballProjectile(): FireballProjectileRig {
