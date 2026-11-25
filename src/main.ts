@@ -1,8 +1,10 @@
 import { initializeInstallPrompt } from "./pwa/installPrompt";
 import { initializeNetworkStatus } from "./pwa/networkStatus";
 import { initializeOfflineSetup } from "./pwa/offlineSetup";
+import { initializeUpdateManager } from "./pwa/updateManager";
 
 initializeOfflineSetup();
+initializeUpdateManager();
 initializeInstallPrompt();
 initializeNetworkStatus();
 
