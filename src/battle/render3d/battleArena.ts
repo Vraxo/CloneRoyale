@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import type { ReadonlyGameState } from "../../game/types";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
-import { BattleArenaTerrain, type BattleArenaMaterials } from "./battleArenaTerrain";
+import { BattleArenaTerrain } from "./battleArenaTerrain";
+import type { BattleArenaMaterials } from "./battleArenaMaterials";
 
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
