@@ -1,4 +1,6 @@
 import { ArenaRenderer } from "./battle/render/arenaRenderer";
+import { BattleOverlay } from "./battle/render/battleOverlay";
+import { createBattleHud } from "./battle/battleHud";
 import { BattleController } from "./app/battleController";
 import { bindBattleInput } from "./battle/battleInput";
 import { startBattleLoop } from "./battle/battleLoop";
@@ -35,7 +37,9 @@ await Promise.all([
 const renderer = new ArenaRenderer();
 await renderer.initialize(host);
 
-const battle = new BattleController(renderer, developerMode);
+const battleOverlay = new BattleOverlay(host);
+const battleHud = createBattleHud(battleOverlay);
+const battle = new BattleController(renderer, battleHud, developerMode);
 const menuAudio = createMenuAudio();
 const setGameMenuOpen = initializeGameMenu(menuAudio);
 let lobbyScreen: ReturnType<typeof initializeLobbyScreen> | null = null;

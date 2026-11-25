@@ -38,7 +38,7 @@ export function bindBattleInput(controller: BattleController): void {
   inputSurface?.addEventListener("pointerleave", () => controller.clearPointerPreview());
   inputSurface?.addEventListener("pointerdown", (event: PointerEvent) => {
     if (event.button !== 0) return;
-    const handIndex = renderer.handCardAt(event.clientX, event.clientY, controller.currentSelectedCard);
+    const handIndex = controller.handCardAt(event.clientX, event.clientY);
     if (handIndex !== null) {
       const cardId = controller.state.sides[controller.side].hand[handIndex];
       if (cardId) controller.selectCard(cardId);

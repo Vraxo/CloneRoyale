@@ -10,7 +10,7 @@ import { STARTER_DECK } from "../game/cards";
 import type { CardId, GameState, ReadonlyGameState, Side } from "../game/types";
 import type { ArenaRenderer } from "../battle/render/arenaRenderer";
 import type { OnlineClient } from "../multiplayer/onlineClient";
-import { createBattleHud, type BattleHud } from "../battle/battleHud";
+import type { BattleHud } from "../battle/battleHud";
 import { BattleActions } from "../battle/battleActions";
 import { BattleSimulationClock } from "../battle/battleSimulation";
 import { BattleOnline } from "../battle/battleOnline";
@@ -39,6 +39,7 @@ export class BattleController {
 
   public constructor(
     public readonly renderer: ArenaRenderer,
+    hud: BattleHud,
     enableDebugTools = false
   ) {
     this.battleSeed = Date.now() >>> 0;
@@ -47,7 +48,7 @@ export class BattleController {
     this.history = enableDebugTools ? createGameHistory(this.game) : null;
     this.music = createBattleMusic();
     this.soundEffects = createSoundEffects();
-    this.hud = createBattleHud(renderer);
+    this.hud = hud;
     this.online = new BattleOnline({
       renderer,
       music: this.music,
@@ -92,6 +93,17 @@ export class BattleController {
   }
 
   public get isOnline(): boolean { return this.online.isActive; }
+
+  public handCardAt(clientX: number, clientY: number): number | null {
+    return this.hud.handCardAt(clientX, clientY);
+  }
+
+  public destroy(): void {
+    this.hud.destroy();
+    this.renderer.destroy();
+    this.music.stop();
+    this.soundEffects.stopAll();
+  }
 
   public get side(): Side { return this.online.side; }
 
