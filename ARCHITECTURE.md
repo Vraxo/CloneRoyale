@@ -60,6 +60,7 @@ The browser application, multiplayer server and headless runner are different ho
 ### Presentation — `src/battle/render/`, `src/battle/render3d/`, and `src/audio/`
 
 - Renderers consume game state and own visual resources, transforms, animation playback and cleanup.
+- Derive presentation-only values from simulation facts in the renderer. For example, projectile travel positions are interpolated from start/target coordinates and elapsed simulation time; they are not stored as duplicate game state.
 - Presentation may interpret simulation output, but must not decide damage, targeting, movement outcomes, deployment validity or match results.
 - Keep Three.js types and objects out of the game core.
 - Keep sound playback and asset paths outside the game core.

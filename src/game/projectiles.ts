@@ -17,8 +17,6 @@ export function addProjectile(
   state.projectiles.push({
     id: state.nextId++,
     side,
-    x,
-    y,
     startX: x,
     startY: y,
     targetId,
@@ -57,9 +55,6 @@ export function updateProjectiles(state: GameState, dt: number): void {
     projectile.age += dt;
 
     const progress = Math.min(1, projectile.age / projectile.duration);
-    projectile.x = projectile.startX + (projectile.targetX - projectile.startX) * progress;
-    projectile.y = projectile.startY + (projectile.targetY - projectile.startY) * progress;
-
     if (progress < 1) continue;
 
     if (projectile.splashRadius > 0) {

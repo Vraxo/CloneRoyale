@@ -54,7 +54,9 @@ test("projectiles travel over their duration and deal damage only on impact", ()
   updateProjectiles(game, 0.1);
 
   assert.equal(game.projectiles.length, 1);
-  assert.equal(game.projectiles[0].x, 50);
+  assert.equal(game.projectiles[0].age, 0.1);
+  assert.equal("x" in game.projectiles[0], false);
+  assert.equal("y" in game.projectiles[0], false);
   assert.equal(target.health.hp, 500);
 
   updateProjectiles(game, 0.1);
