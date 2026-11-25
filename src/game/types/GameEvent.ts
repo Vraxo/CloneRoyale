@@ -10,7 +10,7 @@ export type GameEvent =
   | { type: "unit-stepped"; unitId: number; unitType: UnitType; side: Side }
   | { type: "spell-cast"; cardId: CardId; side: Side }
   | { type: "spell-resolved"; spell: "zap"; side: Side }
-  | { type: "projectile-exploded"; projectileStyle: "fireball"; side: Side }
+  | { type: "spell-exploded"; spell: "fireball"; side: Side }
   | { type: "projectile-volley-landed"; spell: "arrows"; volleyIndex: 0 | 1 | 2 }
   | { type: "projectile-hit"; targetKind: "unit" | "tower"; side: Side }
   | { type: "tower-attacked"; towerId: number; towerKind: "king" | "princess"; side: Side }

@@ -87,7 +87,7 @@ function addDirectImpactEffect(state: GameState, projectile: Projectile): void {
 
 function emitImpactEvents(state: GameState, projectile: Projectile): void {
   if (isSpellFrom(projectile.source, "fireball")) {
-    state.simulationEvents.push({ type: "projectile-exploded", projectileStyle: "fireball", side: projectile.side });
+    state.simulationEvents.push({ type: "spell-exploded", spell: "fireball", side: projectile.side });
   }
 
   if (isSpellFrom(projectile.source, "arrows")) {

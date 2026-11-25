@@ -9,11 +9,14 @@ test("unit render identity changes when model type or team changes", () => {
   assert.notEqual(unitRenderIdentity(knight), unitRenderIdentity({ ...knight, side: "red" }));
 });
 
-test("projectile render identity changes when style or team changes", () => {
-  const arrow = { style: "arrow", side: "blue" } as const;
-  assert.equal(projectileRenderIdentity(arrow), "arrow:blue");
-  assert.notEqual(projectileRenderIdentity(arrow), projectileRenderIdentity({ ...arrow, style: "fireball" }));
-  assert.notEqual(projectileRenderIdentity(arrow), projectileRenderIdentity({ ...arrow, side: "red" }));
+test("projectile render identity changes when semantic source or team changes", () => {
+  const archer = { source: { kind: "unit", unitType: "archer" }, side: "blue" } as const;
+  assert.equal(projectileRenderIdentity(archer), "archer:blue");
+  assert.notEqual(projectileRenderIdentity(archer), projectileRenderIdentity({
+    ...archer,
+    source: { kind: "spell", cardId: "fireball" }
+  }));
+  assert.notEqual(projectileRenderIdentity(archer), projectileRenderIdentity({ ...archer, side: "red" }));
 });
 
 test("effect render identity includes style, team, and geometry radius", () => {
