@@ -185,7 +185,7 @@ test("moving troops emit the footstep sound associated with their unit type", ()
 
   assert.equal(unit.movement.isMoving, true);
   assert.ok(game.audioEvents.includes("giant-step"));
-  assert.equal(unit.movement.footstepCooldown, 0.48);
+  assert.equal(unit.movement.footstepCooldown, 0.62);
 });
 
 test("princess towers fire at the nearest enemy troop in range", () => {
