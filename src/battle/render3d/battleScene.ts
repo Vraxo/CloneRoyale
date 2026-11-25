@@ -110,6 +110,11 @@ export class BattleScene {
     this.resize();
   }
 
+  public async prepare(): Promise<void> {
+    this.resize();
+    await this.renderer.compileAsync(this.scene, this.camera);
+  }
+
   public setActive(active: boolean): void {
     if (this.active === active) return;
     this.active = active;
