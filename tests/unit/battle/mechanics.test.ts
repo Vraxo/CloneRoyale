@@ -62,34 +62,15 @@ test("troops without a configured lifetime omit the lifetime component", () => {
   assert.equal("lifetime" in game.units[0], false);
 });
 
-test("Knight deployments include the configured sound profile", () => {
+test("unit deployment keeps presentation audio out of runtime game state", () => {
   const game = createGame();
-  game.sides.blue.hand = ["knight"];
+  game.sides.blue.hand = ["knight", "valkyrie"];
   game.sides.blue.elixir = 10;
 
   assert.equal(playCard(game, "blue", "knight", "left"), true);
-  assert.deepEqual(game.units[0].audio, {
-    attack: "knight-attack",
-    hit: "knight-hit",
-    deploy: "knight-deploy",
-    death: "knight-death",
-    movement: { event: "knight-step", interval: 0.56 }
-  });
-});
-
-test("Valkyrie deployments include attack, impact, death and movement sounds", () => {
-  const game = createGame();
-  game.sides.blue.hand = ["valkyrie"];
-  game.sides.blue.elixir = 4;
-
-  assert.equal(playCard(game, "blue", "valkyrie", "left"), true);
-  assert.deepEqual(game.units[0].audio, {
-    attack: "valkyrie-attack",
-    hit: "valkyrie-hit",
-    deploy: "valkyrie-deploy",
-    death: "valkyrie-death",
-    movement: { event: "valkyrie-step", interval: 0.58 }
-  });
+  assert.equal(playCard(game, "blue", "valkyrie", "right"), true);
+  assert.equal(game.units.length, 2);
+  assert.ok(game.units.every((unit) => !("audio" in unit)));
 });
 
 test("Valkyrie is a four-elixir ground troop with a melee splash attack", () => {
