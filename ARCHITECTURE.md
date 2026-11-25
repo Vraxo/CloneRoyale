@@ -88,5 +88,6 @@ These are acknowledged seams in the current implementation, not reasons for a br
 2. **Battle orchestration.** `BattleController` remains the browser battle coordinator and owns some match lifecycle state. Keep it as an orchestration point; extract only cohesive responsibilities with independent ownership, not forwarding-only manager classes.
 3. **Host scheduling.** Browser, server and headless hosts have separate scheduling loops. They already share the game step and fixed simulation interval. Consolidate only shared policy, not host-specific timing.
 4. **Boundary enforcement.** `npm run test:architecture` checks that the game core and card definitions import only from their allowed domain roots and do not reference browser, rendering, network or host-runtime globals. Keep this check targeted rather than growing it into a general architecture framework.
+5. **Timed simulation events.** Delayed semantic events belong to the deterministic simulation clock and are stored in `GameState`, not inferred from presentation effect age. The small scheduled-event queue is processed by `stepGame`; replay reconstruction therefore reproduces the same event timing.
 
 When in doubt, put gameplay truth in the game core, external effects in the host, and visual/audio interpretation in presentation. Choose the smallest change that makes that ownership clearer.

@@ -3,7 +3,7 @@ import test from "node:test";
 import { updateEffects } from "../../../src/game/effects.js";
 import { createGame } from "../../../src/game/simulation.js";
 
-test("arrow effects emit all three volley impact events when time crosses them", () => {
+test("visual effect aging does not emit gameplay events", () => {
   const game = createGame();
   game.effects.push({
     id: 100,
@@ -18,7 +18,8 @@ test("arrow effects emit all three volley impact events when time crosses them",
 
   updateEffects(game, 0.4);
 
-  assert.equal(game.simulationEvents.filter((event) => event.type === "projectile-volley-landed").length, 3);
+  assert.equal(game.effects[0].age, 0.4);
+  assert.deepEqual(game.simulationEvents, []);
 });
 
 test("effects are removed when their lifetime expires", () => {
