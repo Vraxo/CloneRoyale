@@ -3,6 +3,7 @@ import test from "node:test";
 import { damageTarget } from "../../../src/game/health.js";
 import { createGame } from "../../../src/game/simulation.js";
 import type { TroopUnit } from "../../../src/game/types/index.js";
+import { formatBattleEvent } from "../../../src/battle/battleEventFeed.js";
 
 function makeTroop(id: number, hp: number): TroopUnit {
   return {

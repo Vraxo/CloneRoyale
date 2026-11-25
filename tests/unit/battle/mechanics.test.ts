@@ -6,6 +6,7 @@ import { canPlaceCard, getGroundDeploymentZones, snapToArenaTile } from "../../.
 import { createGame, stepGame } from "../../../src/game/simulation.js";
 import { ARENA_TILE_SIZE, FIELD_HEIGHT, FIELD_WIDTH } from "../../../src/game/state.js";
 import type { GameState, TroopUnit } from "../../../src/game/types/index.js";
+import { formatBattleEvent } from "../../../src/battle/battleEventFeed.js";
 
 function makeUnit(id: number, side: "blue" | "red", x: number, y: number): TroopUnit {
   return {
@@ -229,7 +230,7 @@ test("ends overtime immediately when one side destroys a tower", () => {
 
   assert.equal(game.gameOver, true);
   assert.equal(game.winner, "blue");
-  assert.ok(game.events.some((event) => event.includes("wins in overtime")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("wins in overtime")));
 });
 
 test("overtime continues when both sides take a tower in the same step", () => {
@@ -300,7 +301,7 @@ test("awards the overtime win to red when blue loses a princess tower", () => {
 
   assert.equal(game.gameOver, true);
   assert.equal(game.winner, "red");
-  assert.ok(game.events.some((event) => event.includes("Red wins in overtime")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("Red wins in overtime")));
   assert.ok(hasGameEvent(game, "match-ended", { winner: "red" }));
 });
 
