@@ -112,7 +112,7 @@ Set `CLONEROYALE_REPLAY_DIR` before starting the server to change the archive di
 
 ## Architecture
 
-The game is organized around a strict separation between simulation, rendering, and application flow.
+The game is organized around a strict separation between simulation, rendering, and application flow. The rules governing those boundaries are documented in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ### Client
 

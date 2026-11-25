@@ -1,4 +1,4 @@
-import { isBattleReplay, type BattleReplay } from "./replay";
+import { isBattleReplay, type BattleReplay } from "../game/replay";
 
 const REPLAY_STORAGE_KEY = "cloneroyale.replays";
 const SHARE_TOKEN_STORAGE_KEY = "cloneroyale.replay-share-tokens";

@@ -5,7 +5,7 @@ import { createGameHistory } from "../game/history";
 import { isBattleReplay, type BattleReplay } from "../game/replay";
 import { ReplayRecordingSession } from "../game/replayRecording";
 import { ReplayPlaybackSession } from "../game/replayPlayback";
-import { saveBattleReplay, saveReplayShareToken } from "../game/replayStorage";
+import { saveBattleReplay, saveReplayShareToken } from "../replays/replayStorage";
 import { STARTER_DECK } from "../game/cards";
 import type { CardId, GameState, ReadonlyGameState, Side } from "../game/types";
 import type { ArenaRenderer } from "../battle/render/arenaRenderer";
