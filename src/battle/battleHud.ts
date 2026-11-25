@@ -1,5 +1,5 @@
 import type { CardId, ReadonlyGameState, Side } from "../game/types";
-import type { ArenaRenderer } from "./render/arenaRenderer";
+import type { BattleOverlay } from "./render/battleOverlay";
 
 interface HudElements {
   pauseButton: HTMLButtonElement;
@@ -23,6 +23,8 @@ interface HudElements {
 export interface BattleHud {
   update(game: ReadonlyGameState, selectedCard: CardId | null, paused: boolean, placementMessage: string, canStepBack: boolean, playerSide?: Side, replayTick?: number, replayDuration?: number): void;
   setPaused(paused: boolean, game: ReadonlyGameState): void;
+  handCardAt(clientX: number, clientY: number): number | null;
+  destroy(): void;
 }
 
 function element<T extends HTMLElement>(id: string): T {
@@ -146,7 +148,7 @@ function placementStatus(game: ReadonlyGameState, paused: boolean, placementMess
   return placementMessage;
 }
 
-export function createBattleHud(renderer: ArenaRenderer): BattleHud {
+export function createBattleHud(overlay: BattleOverlay): BattleHud {
   const elements = findElements();
 
   return {
@@ -171,7 +173,15 @@ export function createBattleHud(renderer: ArenaRenderer): BattleHud {
       updateEventFeed(elements, game);
       updateMatchResult(elements, game, paused, playerSide);
 
-      renderer.updateBattleHud(game, selectedCard, placementStatus(game, paused, placementMessage), playerSide);
+      overlay.update(game, selectedCard, placementStatus(game, paused, placementMessage), playerSide);
+    },
+
+    handCardAt(clientX, clientY): number | null {
+      return overlay.handCardAt(clientX, clientY);
+    },
+
+    destroy(): void {
+      overlay.destroy();
     }
   };
 }
