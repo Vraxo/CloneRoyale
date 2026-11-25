@@ -352,7 +352,7 @@ test("emits a regulation countdown event exactly when its threshold is crossed",
   stepGame(game, 0.3, null, true);
 
   assert.ok(hasGameEvent(game, "countdown-started", { seconds: 10 }));
-  assert.equal(game.simulationEvents.includes("countdown-9"), false);
+  assert.equal(hasGameEvent(game, "countdown-started", { seconds: 9 }), false);
 
   stepGame(game, 0.3, null, true);
 
