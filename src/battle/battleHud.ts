@@ -1,4 +1,5 @@
 import type { CardId, ReadonlyGameState, Side } from "../game/types";
+import { formatBattleEvent } from "./battleEventFeed";
 import type { BattleOverlay } from "./render/battleOverlay";
 
 interface HudElements {
@@ -99,9 +100,9 @@ function updateStatistics(elements: HudElements, game: ReadonlyGameState, player
 }
 
 function updateEventFeed(elements: HudElements, game: ReadonlyGameState): void {
-  elements.eventFeed.replaceChildren(...game.events.map((message) => {
+  elements.eventFeed.replaceChildren(...game.events.map((event) => {
     const item = document.createElement("li");
-    item.textContent = message;
+    item.textContent = formatBattleEvent(event);
     return item;
   }));
 }

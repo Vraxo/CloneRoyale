@@ -5,6 +5,7 @@ import type { SideState } from "./SideState";
 import type { Tower } from "./Tower";
 import type { Unit } from "./Unit";
 import type { GameEvent } from "./GameEvent";
+import type { GameLogEvent } from "./GameLogEvent";
 
 export type MatchPhase = "regulation" | "overtime" | "tiebreaker" | "finished";
 
@@ -21,14 +22,14 @@ export interface GameState {
   sides: Record<Side, SideState>;
   nextId: number;
   seed: number;
-  events: string[];
+  events: GameLogEvent[];
   simulationEvents: GameEvent[];
 }
 
 export type DeepReadonly<T> = T extends readonly (infer Item)[]
   ? readonly DeepReadonly<Item>[]
   : T extends object
-    ? { readonly [Key in keyof T]: DeepReadonly<T[Key]> }
+    ? { readonly [Key in keyof T]: DeepReadonly<T[Key]>
     : T;
 
 export type ReadonlyGameState = DeepReadonly<GameState>;

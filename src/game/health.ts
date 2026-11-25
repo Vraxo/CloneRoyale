@@ -67,7 +67,7 @@ export function damageTarget(state: GameState, targetId: number, damage: number)
   }
 
   if (tower.hp === 0) {
-    addEvent(state, `${tower.side === "blue" ? "Blue" : "Red"} ${tower.kind} tower destroyed!`);
+    addEvent(state, { type: "tower-destroyed", side: tower.side, towerKind: tower.kind });
 
     if (tower.kind === "princess") {
       state.simulationEvents.push({ type: "tower-destroyed", towerId: tower.id, towerKind: "princess", side: tower.side });

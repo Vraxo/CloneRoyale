@@ -138,6 +138,6 @@ export function playCard(
     spawnCard(state, side, card, lane, placement);
   }
 
-  addEvent(state, `${side === "blue" ? "Blue" : "Red"} played ${card.name}.`);
+  addEvent(state, { type: "card-played", side, cardId: card.id });
   return true;
 }
