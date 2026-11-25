@@ -72,7 +72,7 @@ export function createGame(seed = 20261115): GameState {
     },
     nextId: 1,
     seed: safeSeed === 0 ? 1 : safeSeed,
-    events: ["Both commanders are ready."],
+    events: [{ type: "battle-started" }],
     simulationEvents: []
   };
 
@@ -92,12 +92,12 @@ function crownCount(state: GameState, side: Side): number {
   ).length;
 }
 
-function finishGame(state: GameState, winner: Side | "draw", message: string): void {
+function finishGame(state: GameState, winner: Side | "draw", reason: "king-tower" | "crowns" | "overtime" | "tiebreaker"): void {
   state.gameOver = true;
   state.phase = "finished";
   state.winner = winner;
   state.simulationEvents.push({ type: "match-ended", winner });
-  addEvent(state, message);
+  addEvent(state, { type: "match-ended", winner, reason });
 }
 
 function beginOvertime(state: GameState): void {
@@ -107,7 +107,7 @@ function beginOvertime(state: GameState): void {
     blue: crownCount(state, "blue"),
     red: crownCount(state, "red")
   };
-  addEvent(state, "Overtime! The first tower destroyed wins.");
+  addEvent(state, { type: "match-phase-changed", phase: "overtime" });
 }
 
 function beginTiebreaker(state: GameState): void {
@@ -116,7 +116,7 @@ function beginTiebreaker(state: GameState): void {
   state.units = [];
   state.projectiles = [];
   state.effects = [];
-  addEvent(state, "Tiebreaker! All remaining towers are taking damage.");
+  addEvent(state, { type: "match-phase-changed", phase: "tiebreaker" });
 }
 
 function checkGameEnd(state: GameState): void {
@@ -124,12 +124,12 @@ function checkGameEnd(state: GameState): void {
   const redKing = state.towers.find((tower) => tower.side === "red" && tower.kind === "king");
 
   if (blueKing && blueKing.hp <= 0) {
-    finishGame(state, "red", "Red wins by destroying the King Tower!");
+    finishGame(state, "red", "king-tower");
     return;
   }
 
   if (redKing && redKing.hp <= 0) {
-    finishGame(state, "blue", "Blue wins by destroying the King Tower!");
+    finishGame(state, "blue", "king-tower");
     return;
   }
 
@@ -139,7 +139,7 @@ function checkGameEnd(state: GameState): void {
 
     if (blueCrowns !== redCrowns) {
       const winner = blueCrowns > redCrowns ? "blue" : "red";
-      finishGame(state, winner, `${winner === "blue" ? "Blue" : "Red"} wins on crowns!`);
+      finishGame(state, winner, "crowns");
       return;
     }
 
@@ -155,7 +155,7 @@ function checkGameEnd(state: GameState): void {
 
       if (blueTookTower !== redTookTower) {
         const winner = blueTookTower ? "blue" : "red";
-        finishGame(state, winner, `${winner === "blue" ? "Blue" : "Red"} wins in overtime!`);
+        finishGame(state, winner, "overtime");
         return;
       }
     }
@@ -185,11 +185,11 @@ function updateTiebreaker(state: GameState, dt: number): void {
   }
 
   if (blueLoses && redLoses) {
-    finishGame(state, "draw", "The tiebreaker ended in a draw.");
+    finishGame(state, "draw", "tiebreaker");
   } else if (blueLoses) {
-    finishGame(state, "red", "Red wins the tiebreaker!");
+    finishGame(state, "red", "tiebreaker");
   } else if (redLoses) {
-    finishGame(state, "blue", "Blue wins the tiebreaker!");
+    finishGame(state, "blue", "tiebreaker");
   }
 }
 

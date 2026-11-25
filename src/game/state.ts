@@ -1,4 +1,4 @@
-import type { GameState, Lane, Side } from "./types";
+import type { GameLogEvent, GameState, Lane, Side } from "./types";
 
 export const FIELD_WIDTH = 540;
 export const FIELD_HEIGHT = 960;
@@ -19,8 +19,8 @@ export function directionFor(side: Side): number {
   return side === "blue" ? -1 : 1;
 }
 
-export function addEvent(state: GameState, message: string): void {
-  state.events.unshift(message);
+export function addEvent(state: GameState, event: GameLogEvent): void {
+  state.events.unshift(event);
   state.events.length = Math.min(state.events.length, 5);
 }
 

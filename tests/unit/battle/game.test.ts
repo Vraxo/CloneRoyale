@@ -6,6 +6,7 @@ import { canPlaceCard, snapToArenaTile } from "../../../src/game/placement.js";
 import { createGame, stepGame } from "../../../src/game/simulation.js";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../../src/game/state.js";
 import { MATCH_RULES } from "../../../src/game/matchRules.js";
+import { formatBattleEvent } from "../../../src/battle/battleEventFeed.js";
 
 function hasGameEvent(game: { simulationEvents: unknown[] }, type: string, details: Record<string, unknown> = {}): boolean {
   return game.simulationEvents.some((value) => {
@@ -97,7 +98,7 @@ test("deploys a troop, spends elixir, and rotates the hand", () => {
     "baby-dragon",
     "skeleton-army"
   ]);
-  assert.match(game.events[0], /Blue played Giant/);
+  assert.equal(formatBattleEvent(game.events[0]), "Blue played Giant.");
 });
 
 test("deploys archers using their configured paired formation", () => {
@@ -375,7 +376,7 @@ test("ends overtime immediately when blue takes the first tower", () => {
   assert.equal(game.gameOver, true);
   assert.equal(game.phase, "finished");
   assert.equal(game.winner, "blue");
-  assert.ok(game.events.some((event) => event.includes("Blue wins in overtime!")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("Blue wins in overtime!")));
 });
 
 test("ends overtime immediately when red takes the first tower", () => {
@@ -394,7 +395,7 @@ test("ends overtime immediately when red takes the first tower", () => {
   assert.equal(game.gameOver, true);
   assert.equal(game.phase, "finished");
   assert.equal(game.winner, "red");
-  assert.ok(game.events.some((event) => event.includes("Red wins in overtime!")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("Red wins in overtime!")));
 });
 
 test("does not end overtime when both sides take a tower in the same step", () => {
@@ -444,7 +445,7 @@ test("awards regulation to blue when blue has more crowns", () => {
   assert.equal(game.gameOver, true);
   assert.equal(game.phase, "finished");
   assert.equal(game.winner, "blue");
-  assert.ok(game.events.some((event) => event.includes("Blue wins on crowns!")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("Blue wins on crowns!")));
   assert.ok(hasGameEvent(game, "match-ended", { winner: "blue" }));
 });
 
@@ -463,7 +464,7 @@ test("awards regulation to red when red has more crowns", () => {
   assert.equal(game.gameOver, true);
   assert.equal(game.phase, "finished");
   assert.equal(game.winner, "red");
-  assert.ok(game.events.some((event) => event.includes("Red wins on crowns!")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("Red wins on crowns!")));
   assert.ok(hasGameEvent(game, "match-ended", { winner: "red" }));
 });
 
@@ -476,7 +477,7 @@ test("transitions to tiebreaker when overtime expires without a tower winner", (
 
   assert.equal(game.gameOver, false);
   assert.equal(game.phase, "tiebreaker");
-  assert.ok(game.events.some((event) => event.includes("Tiebreaker!")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("Tiebreaker!")));
 });
 
 test("tiebreaker awards the match to blue when red loses a tower first", () => {
@@ -494,5 +495,5 @@ test("tiebreaker awards the match to blue when red loses a tower first", () => {
   assert.equal(game.gameOver, true);
   assert.equal(game.phase, "finished");
   assert.equal(game.winner, "blue");
-  assert.ok(game.events.some((event) => event.includes("Blue wins the tiebreaker!")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("Blue wins the tiebreaker!")));
 });

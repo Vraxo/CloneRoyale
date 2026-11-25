@@ -3,6 +3,7 @@ import test from "node:test";
 import { damageTarget } from "../../../src/game/health.js";
 import { createGame } from "../../../src/game/simulation.js";
 import type { TroopUnit } from "../../../src/game/types/index.js";
+import { formatBattleEvent } from "../../../src/battle/battleEventFeed.js";
 
 function makeTroop(id: number, hp: number): TroopUnit {
   return {
@@ -79,7 +80,7 @@ test("destroying a princess tower awards a crown and activates its king tower", 
 
   assert.equal(princess.hp, 0);
   assert.equal(king.activated, true);
-  assert.ok(game.events.some((event) => event.includes("Red princess tower destroyed")));
+  assert.ok(game.events.some((event) => formatBattleEvent(event).includes("Red princess tower destroyed")));
   assert.ok(hasGameEvent(game, "tower-destroyed", { towerKind: "princess" }));
   assert.ok(hasGameEvent(game, "tower-destroyed", { towerKind: "princess" }));
   assert.ok(hasGameEvent(game, "tower-activated"));

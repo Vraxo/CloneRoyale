@@ -1,4 +1,5 @@
 export type { GameEvent } from "./GameEvent";
+export type { GameLogEvent } from "./GameLogEvent";
 export type { Side } from "./Side";
 export type { Lane } from "./Lane";
 export type { CardId } from "./CardId";
