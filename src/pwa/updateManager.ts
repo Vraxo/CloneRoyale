@@ -16,6 +16,12 @@ export function initializeUpdateManager(): void {
     if (registration?.waiting && navigator.serviceWorker.controller) showUpdate();
   }
 
+  function watchInstallingWorker(worker: ServiceWorker | null): void {
+    worker?.addEventListener("statechange", () => {
+      if (worker.state === "installed") checkWaitingWorker();
+    });
+  }
+
   updateButton.addEventListener("click", () => {
     if (applyingUpdate || !registration?.waiting) return;
     applyingUpdate = true;
@@ -34,11 +40,9 @@ export function initializeUpdateManager(): void {
       checkWaitingWorker();
 
       registration.addEventListener("updatefound", () => {
-        const installing = registration?.installing;
-        installing?.addEventListener("statechange", () => {
-          if (installing.state === "installed") checkWaitingWorker();
-        });
+        watchInstallingWorker(registration?.installing ?? null);
       });
+      watchInstallingWorker(registration.installing);
 
       if (document.visibilityState === "visible") {
         void registration.update().catch(() => {
