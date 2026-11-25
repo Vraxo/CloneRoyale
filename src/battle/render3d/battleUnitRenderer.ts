@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { GameEvent } from "../../game/types";
 import type { Unit, UnitType } from "../../game/types/Unit";
-import type { BattleMaterials, UnitRig } from "./battleUnitFactory";
+import type { BattleMaterials, UnitModelDescriptor, UnitRig } from "./battleUnitFactory";
 import { BattleUnitFactory } from "./battleUnitFactory";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
 import { unitRenderIdentity } from "./renderIdentity";
@@ -21,16 +21,12 @@ export class BattleUnitRenderer {
     private readonly materials: BattleMaterials
   ) {}
 
-  public createPreparationModels(types: readonly UnitType[]): UnitRig[] {
+  public createPreparationModels(models: readonly UnitModelDescriptor[]): UnitRig[] {
     const rigs: UnitRig[] = [];
 
-    for (const type of types) {
+    for (const model of models) {
       for (const side of ["blue", "red"] as const) {
-        const rig = this.unitFactory.create({
-          type,
-          side,
-          kind: type === "cannon" ? "building" : "troop"
-        });
+        const rig = this.unitFactory.create({ ...model, side });
         this.scene.add(rig.root);
         rigs.push(rig);
       }
