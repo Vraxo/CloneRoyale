@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { BattleController } from "../../../src/app/battleController.js";
-import { startBattleLoop } from "../../../src/battle/battleLoop.js";
+import { startBattleLoop, type BattleLoopController } from "../../../src/battle/battleLoop.js";
 
 test("battle loop only schedules frames while active and resets elapsed time on resume", () => {
   type FrameCallback = (timestamp: number) => void;
@@ -33,7 +32,7 @@ test("battle loop only schedules frames while active and resets elapsed time on 
     const elapsed: number[] = [];
     const controller = {
       update: (seconds: number): void => { elapsed.push(seconds); }
-    } as unknown as BattleController;
+    } satisfies BattleLoopController;
     const setActive = startBattleLoop(controller);
 
     assert.equal(pending.size, 0);
