@@ -93,9 +93,6 @@ export class ArenaRenderer {
     return this.initialized ? this.scene.screenToWorld(clientX, clientY) : null;
   }
 
-  public setPlacementPreview(_point: { x: number; y: number } | null, _valid = false, _radius = 22): void {}
-  public setDeploymentArea(_state: ReadonlyGameState, _side: Side, _cardId: CardId | null): void {}
-
   public updateBattleHud(state: ReadonlyGameState, selectedCard: CardId | null, message: string, side: Side = "blue"): void {
     if (!this.initialized) return;
     const player = state.sides[side];

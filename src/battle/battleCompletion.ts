@@ -1,5 +1,4 @@
 import type { BattleMusic } from "../audio/battleMusic";
-import type { SoundEffects } from "../audio/soundEffects";
 import type { ReplayRecordingSession } from "../game/replayRecording";
 import type { BattleReplay } from "../game/replay";
 import type { GameState } from "../game/types";
@@ -11,7 +10,6 @@ interface BattleCompletionOptions {
   replayRecording: ReplayRecordingSession;
   renderer: ArenaRenderer;
   music: BattleMusic;
-  soundEffects: SoundEffects;
   setSelectedCard(cardId: null): void;
   setReplayAvailable(available: boolean): void;
   setLastReplay(replay: BattleReplay): void;
@@ -26,7 +24,6 @@ export function completeBattle(options: BattleCompletionOptions): BattleReplay {
     replayRecording,
     renderer,
     music,
-    soundEffects,
     setSelectedCard,
     setReplayAvailable,
     setLastReplay,
@@ -41,15 +38,8 @@ export function completeBattle(options: BattleCompletionOptions): BattleReplay {
   saveBattleReplay(replay);
 
   setSelectedCard(null);
-  renderer.setPlacementPreview(null);
-  renderer.setDeploymentArea(game, "blue", null);
   renderer.clearUnitPreview();
   music.stop();
-  soundEffects.play(
-    game.winner === "draw"
-      ? "match-draw"
-      : game.winner === "blue" ? "match-victory" : "match-defeat"
-  );
 
   setPreviousGameOver(true);
   resetSimulation();

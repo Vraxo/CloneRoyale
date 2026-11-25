@@ -141,8 +141,6 @@ export class BattleController {
     this.paused = false;
     this.simulation.setSpeed(1);
     this.simulation.reset();
-    this.renderer.setPlacementPreview(null);
-    this.renderer.setDeploymentArea(this.game, "blue", null);
     this.renderer.clearUnitPreview();
     this.music.start(this.game.time, this.game.phase);
     this.renderer.render(this.game);
@@ -169,7 +167,6 @@ export class BattleController {
     document.body.dataset.replaying = "false";
     this.paused = true;
     this.simulation.reset();
-    this.renderer.setDeploymentArea(this.game, "blue", null);
     this.renderer.render(this.game);
     this.updateHud();
   }
@@ -218,13 +215,7 @@ export class BattleController {
     this.paused = value;
     this.hud.setPaused(value, this.game);
     this.music.setPaused(this.paused || this.game.gameOver);
-    if (value) {
-      this.renderer.setPlacementPreview(null);
-      this.renderer.setDeploymentArea(this.game, this.online.side, null);
-      this.renderer.clearUnitPreview();
-    } else {
-      this.renderer.setDeploymentArea(this.game, this.online.side, this.selectedCard);
-    }
+    if (value) this.renderer.clearUnitPreview();
   }
 
   public togglePaused(): void {
@@ -245,8 +236,6 @@ export class BattleController {
     this.replayPlayback.exit();
     this.selectedCard = null;
     this.actions.reset();
-    this.renderer.setPlacementPreview(null);
-    this.renderer.setDeploymentArea(this.game, this.online.side, null);
     this.renderer.clearUnitPreview();
     this.simulation.reset();
     this.history?.reset(this.game);
@@ -285,7 +274,6 @@ export class BattleController {
     this.game = previousState;
     this.selectedCard = null;
     this.actions.reset();
-    this.renderer.setPlacementPreview(null);
     this.soundEffects.stopAll();
     this.simulation.reset();
     this.setPaused(true);
@@ -344,7 +332,6 @@ export class BattleController {
       this.music.update(this.game.time, this.game.phase);
       for (const event of this.game.audioEvents) this.soundEffects.play(event);
       this.game.audioEvents = [];
-      this.renderer.setDeploymentArea(this.game, "blue", null);
       if (this.replayPlayback.isFinished) {
         this.paused = true;
         this.music.setPaused(true);
@@ -353,7 +340,6 @@ export class BattleController {
     }
     const previousTime = this.game.time;
     stepGame(this.game, SIMULATION_STEP, "red");
-    this.renderer.setDeploymentArea(this.game, "blue", this.selectedCard);
     if (this.game.time === previousTime) return;
 
     this.music.update(this.game.time, this.game.phase);
@@ -367,7 +353,6 @@ export class BattleController {
         replayRecording: this.replayRecording,
         renderer: this.renderer,
         music: this.music,
-        soundEffects: this.soundEffects,
         setSelectedCard: (cardId) => { this.selectedCard = cardId; },
         setReplayAvailable: (available) => {
           document.body.dataset.replayAvailable = String(available);
