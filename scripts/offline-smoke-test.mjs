@@ -72,50 +72,48 @@ async function mockFetch(request) {
   });
 }
 
-const listeners = new Map();
-const self = {
-  location: { origin },
-  clients: {
-    async matchAll() { return []; },
-    async claim() {}
-  },
-  async skipWaiting() {},
-  addEventListener(type, listener) { listeners.set(type, listener); }
-};
+function createWorker(source, activeWorker = null) {
+  const listeners = new Map();
+  let skipWaitingCalled = false;
+  const self = {
+    location: { origin },
+    registration: { active: activeWorker },
+    clients: {
+      async matchAll() { return []; },
+      async claim() {}
+    },
+    async skipWaiting() { skipWaitingCalled = true; },
+    addEventListener(type, listener) { listeners.set(type, listener); }
+  };
+  vm.runInNewContext(source, { self, caches, fetch: mockFetch, URL, Request, Response, Error });
 
-const context = {
-  self,
-  caches,
-  fetch: mockFetch,
-  URL,
-  Request,
-  Response,
-  Error
-};
-vm.runInNewContext(workerSource, context);
-
-async function dispatch(type, event) {
-  const listener = listeners.get(type);
-  assert.ok(listener, "Service worker must register " + type + " handler.");
-  listener(event);
-  if (event.pending) await event.pending;
-  if (event.response) return await event.response;
+  return {
+    async dispatch(type, event) {
+      const listener = listeners.get(type);
+      assert.ok(listener, "Service worker must register " + type + " handler.");
+      listener(event);
+      if (event.pending) await event.pending;
+      if (event.response) return await event.response;
+    },
+    get skipWaitingCalled() { return skipWaitingCalled; }
+  };
 }
 
-await dispatch("install", {
+const firstInstall = createWorker(workerSource);
+await firstInstall.dispatch("install", {
   waitUntil(promise) { this.pending = promise; }
 });
 
 const installedCache = await caches.open(currentCacheName);
-assert.equal((await installedCache.keys()).length, 0, "Service worker installation must not download game files.");
+assert.equal((await installedCache.keys()).length, 0, "First installation must not download game files.");
 assert.equal(networkRequests.length, 0, "First launch must not trigger an offline download.");
 
-await dispatch("activate", {
+await firstInstall.dispatch("activate", {
   waitUntil(promise) { this.pending = promise; }
 });
-assert.ok((await caches.keys()).includes(previousCacheName), "The previous offline cache must remain until optional preparation completes.");
+assert.ok((await caches.keys()).includes(previousCacheName), "An existing offline cache must remain until preparation succeeds.");
 
-await dispatch("message", {
+await firstInstall.dispatch("message", {
   data: { type: "PREPARE_OFFLINE" },
   waitUntil(promise) { this.pending = promise; }
 });
@@ -128,7 +126,7 @@ assert.ok(!(await caches.keys()).includes(previousCacheName), "Successful prepar
 
 offline = true;
 let offlineResponse;
-await dispatch("fetch", {
+await firstInstall.dispatch("fetch", {
   request: { method: "GET", url: origin + "/", mode: "navigate" },
   respondWith(promise) { this.response = promise; }
 }).then(response => { offlineResponse = response; });
@@ -136,4 +134,32 @@ await dispatch("fetch", {
 assert.ok(offlineResponse, "Offline navigation must return a response.");
 assert.match(await offlineResponse.text(), /^network:\//, "Offline navigation must serve the cached app shell.");
 
-console.log("Offline smoke test passed: optional precache, incremental asset reuse, cache cleanup, and offline app-shell fallback.");
+offline = false;
+const nextCacheName = "clone-royale-next";
+const updatedSource = workerSource.replace(JSON.stringify(currentCacheName), JSON.stringify(nextCacheName));
+const updateWorker = createWorker(updatedSource, {});
+const requestsBeforeUpdate = networkRequests.length;
+
+await updateWorker.dispatch("install", {
+  waitUntil(promise) { this.pending = promise; }
+});
+
+const updatedCache = await caches.open(nextCacheName);
+assert.equal((await updatedCache.keys()).length, precacheUrls.length, "An update must stage the complete new app before becoming ready.");
+assert.ok(networkRequests.length > requestsBeforeUpdate, "Changed app files must download while the update is staged.");
+assert.ok((await caches.keys()).includes(currentCacheName), "The active version's cache must remain until the update is activated.");
+assert.equal(updateWorker.skipWaitingCalled, false, "A staged update must wait instead of interrupting active tabs.");
+
+await updateWorker.dispatch("message", {
+  data: { type: "SKIP_WAITING" },
+  waitUntil(promise) { this.pending = promise; }
+});
+assert.equal(updateWorker.skipWaitingCalled, true, "The player action must activate the waiting update.");
+
+await updateWorker.dispatch("activate", {
+  waitUntil(promise) { this.pending = promise; }
+});
+assert.ok(!(await caches.keys()).includes(currentCacheName), "Activation must clean up the previous version's cache.");
+assert.ok((await caches.keys()).includes(nextCacheName), "The updated app cache must remain available.");
+
+console.log("PWA smoke test passed: optional first install, offline preparation, staged updates, deferred activation, and old-cache cleanup.");

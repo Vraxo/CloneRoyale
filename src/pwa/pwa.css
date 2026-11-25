@@ -257,3 +257,47 @@
 @media (max-width: 640px) {
   .cr-offline-save-button, .cr-install-button { min-height: 40px; padding: 0 9px; font-size: 9px; }
 }
+
+
+/* A staged game update waits for the player to return to the home screen. */
+.app-update[hidden] { display: none; }
+.app-update {
+  position: fixed;
+  z-index: 1900;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: max(14px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(520px, calc(100% - 28px));
+  margin-inline: auto;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 220, 143, .42);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(25, 54, 82, .98), rgba(10, 29, 49, .99));
+  color: #f4f8ff;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .38), inset 0 1px rgba(255,255,255,.08);
+}
+.app-update-copy { display: grid; gap: 4px; min-width: 0; }
+.app-update-copy strong { color: #ffdc8f; font-size: 10px; letter-spacing: .12em; }
+.app-update-copy span { color: #d5e3f0; font-size: 12px; line-height: 1.35; }
+.app-update button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #ffe49a;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffdf70, #f2b63c);
+  color: #5b3916;
+  font: 900 10px/1 "Segoe UI", Arial, sans-serif;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.app-update button:disabled { opacity: .72; cursor: wait; }
+body[data-screen="battle"] .app-update { display: none; }
+@media (max-width: 420px) {
+  .app-update { align-items: stretch; flex-direction: column; gap: 10px; }
+  .app-update button { width: 100%; min-height: 42px; }
+}
