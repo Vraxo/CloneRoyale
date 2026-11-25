@@ -26,7 +26,6 @@ function makeTroop(id: number, hp: number): TroopUnit {
     movement: { speed: 0, isAir: false },
     targeting: { canTargetAir: true, targetsBuildingsOnly: false },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 },
-    presentation: { animationOffset: 0, attackAnim: 0 }
   };
 }
 
@@ -50,7 +49,6 @@ test("lethal unit damage triggers death audio and a hit effect", () => {
   assert.equal(game.effects.length, 2);
   assert.equal(game.effects[0].style, "hit");
   assert.equal(game.effects[1].style, "death");
-  assert.equal(unit.presentation.hitAnim, 0.16);
 });
 
 test("nonlethal unit damage does not trigger death audio", () => {
@@ -64,7 +62,6 @@ test("nonlethal unit damage does not trigger death audio", () => {
   assert.equal(hasGameEvent(game, "unit-died", { unitType: "giant" }), false);
   assert.equal(game.effects.length, 1);
   assert.equal(game.effects[0].style, "hit");
-  assert.equal(unit.presentation.hitAnim, 0.16);
 });
 
 

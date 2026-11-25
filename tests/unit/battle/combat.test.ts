@@ -28,7 +28,6 @@ function makeUnit(
     movement: { speed: 0, isAir: false },
     targeting: { canTargetAir: true, targetsBuildingsOnly: false },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 10 },
-    presentation: { animationOffset: 0, attackAnim: 0 },
     ...overrides
   };
 }
@@ -60,7 +59,6 @@ function makeBuilding(
     },
     targeting: { canTargetAir: true, targetsBuildingsOnly: false },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 },
-    presentation: { animationOffset: 0, attackAnim: 0 },
     ...overrides
   };
 }
@@ -124,7 +122,6 @@ test("melee units damage an enemy in range and start their attack cooldown", () 
 
   assert.equal(target.health.hp, 150);
   assert.equal(attacker.combat.attackCooldown, attacker.combat.attackInterval);
-  assert.ok(attacker.presentation.attackAnim > 0);
   assert.ok(hasGameEvent(game, "unit-attacked", { unitType: "giant" }));
   assert.ok(hasGameEvent(game, "unit-attack-impact", { unitType: "giant" }));
 });
@@ -494,7 +491,6 @@ test("troops wait for their melee attack cooldown before damaging an in-range en
 
   assert.equal(target.health.hp, 500);
   assert.ok(attacker.combat.attackCooldown > 0);
-  assert.equal(attacker.presentation.attackAnim, 0);
 });
 
 test("troops move toward detected enemy units that are outside attack range", () => {
