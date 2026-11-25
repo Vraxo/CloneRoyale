@@ -70,15 +70,49 @@ async function prepareOffline() {
   }
 }
 
+async function stageUpdate() {
+  const cache = await caches.open(CACHE_NAME);
+  const previousNames = (await caches.keys()).filter(name => name.startsWith("clone-royale-") && name !== CACHE_NAME);
+  const previousCaches = await Promise.all(previousNames.map(name => caches.open(name)));
+
+  try {
+    for (const url of PRECACHE_URLS) {
+      let response;
+      if (url.startsWith("/assets/")) {
+        for (const previousCache of previousCaches) {
+          response = await previousCache.match(url);
+          if (response) break;
+        }
+      }
+      if (!response) response = await fetch(url, { cache: "no-cache" });
+      if (!response.ok) throw new Error("Could not stage " + url + " (" + response.status + ").");
+      await cache.put(url, response);
+    }
+  } catch (error) {
+    await caches.delete(CACHE_NAME);
+    throw error;
+  }
+}
+
 self.addEventListener("install", event => {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil((async () => {
+    if (self.registration.active) await stageUpdate();
+  })());
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    const previousNames = (await caches.keys()).filter(name => name.startsWith("clone-royale-") && name !== CACHE_NAME);
+    await Promise.all(previousNames.map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("message", event => {
+  if (event.data?.type === "SKIP_WAITING") {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
   if (event.data?.type === "PREPARE_OFFLINE") {
     event.waitUntil(prepareOffline());
     return;
@@ -117,4 +151,4 @@ self.addEventListener("fetch", event => {
 `;
 
 await writeFile(join(outputDirectory, "service-worker.js"), worker);
-console.log("Generated optional offline cache for " + files.length + " client files (" + cacheName + ").");
+console.log("Generated versioned service worker for " + files.length + " client files (" + cacheName + ").");
