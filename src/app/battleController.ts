@@ -343,7 +343,7 @@ export class BattleController {
     if (this.replayPlayback.isActive) {
       this.game = this.replayPlayback.step() ?? this.game;
       this.music.update(this.game.time, this.game.phase);
-      for (const event of this.game.audioEvents) this.soundEffects.play(event);
+      playGameEvents(this.game.simulationEvents, this.soundEffects);
       this.game.simulationEvents = [];
       if (this.replayPlayback.isFinished) {
         this.paused = true;
@@ -356,7 +356,7 @@ export class BattleController {
     if (this.game.time === previousTime) return;
 
     this.music.update(this.game.time, this.game.phase);
-    for (const event of this.game.audioEvents) this.soundEffects.play(event);
+    playGameEvents(this.game.simulationEvents, this.soundEffects);
     this.game.simulationEvents = [];
     this.history?.record(this.game);
 
