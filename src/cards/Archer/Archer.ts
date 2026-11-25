@@ -17,10 +17,4 @@ export const ARCHER: MovableUnitDefinition = {
     splashRadius: 0
   },
   targeting: { canTargetAir: true, targetsBuildingsOnly: false },
-  audio: {
-    attack: "archer-attack",
-    deploy: "archer-deploy",
-    death: "archer-death",
-    movement: { event: "archer-step", interval: 0.48 }
-  },
 };

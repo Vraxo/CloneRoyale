@@ -86,7 +86,6 @@ test("units expire after their configured lifetime", () => {
 test("deployment appearance completes before a unit can attack", () => {
   const game = createGame();
   const deploying = makeUnit(100, "blue", 120, 700, {
-    audio: { deploy: "giant-deploy" },
     deployment: { appearanceDelay: 0.05, duration: 0, remaining: 0 }
   });
   const enemy = makeUnit(101, "red", 145, 700);
@@ -105,7 +104,6 @@ test("deployment appearance completes before a unit can attack", () => {
 test("melee units damage an enemy in range and start their attack cooldown", () => {
   const game = createGame();
   const attacker = makeUnit(100, "blue", 120, 700, {
-    audio: { attack: "giant-attack", hit: "giant-hit" }
   });
   const target = makeUnit(101, "red", 145, 700);
 
@@ -159,7 +157,6 @@ test("ranged units launch a projectile instead of applying immediate damage", ()
   const game = createGame();
   const attacker = makeUnit(100, "blue", 120, 700, {
     combat: { damage: 100, range: 100, attackInterval: 1, attackCooldown: 0, attack: { type: "projectile", style: "arrow", speed: 300 }, splashRadius: 0 },
-    audio: { attack: "giant-attack" }
   });
   const target = makeUnit(101, "red", 170, 700);
 
@@ -176,11 +173,10 @@ test("ranged units launch a projectile instead of applying immediate damage", ()
   assert.ok(game.audioEvents.includes("giant-attack"));
 });
 
-test("moving troops emit their configured footstep sound", () => {
+test("moving troops emit the footstep sound associated with their unit type", () => {
   const game = createGame();
   const unit = makeUnit(100, "blue", 120, 700, {
     movement: { speed: 80, isAir: false },
-    audio: { movement: { event: "giant-step", interval: 0.48 } },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }
   });
   addUnit(game, unit);
@@ -189,7 +185,7 @@ test("moving troops emit their configured footstep sound", () => {
 
   assert.equal(unit.movement.isMoving, true);
   assert.ok(game.audioEvents.includes("giant-step"));
-  assert.equal(unit.movement.footstepCooldown, 0.48);
+  assert.equal(unit.movement.footstepCooldown, 0.62);
 });
 
 test("princess towers fire at the nearest enemy troop in range", () => {
@@ -379,7 +375,6 @@ test("ranged troops can target towers when no enemy troops are available", () =>
       attack: { type: "projectile", style: "arrow", speed: 300 },
       splashRadius: 0
     },
-    audio: { attack: "giant-attack" },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }
   });
   addUnit(game, attacker);
@@ -552,7 +547,6 @@ test("defeated troops and buildings are skipped before combat and movement updat
       splashRadius: 0
     },
     lifetime: { duration: 10, elapsed: 2 },
-    audio: { movement: { event: "giant-step", interval: 0.2 } },
     movement: { speed: 80, isAir: false, isMoving: true, footstepCooldown: 0 }
   });
   const defeatedBuilding = makeBuilding(502, "blue", 140, 700, {

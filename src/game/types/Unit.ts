@@ -2,7 +2,6 @@ import type { CardId } from "./CardId";
 import type { Lane } from "./Lane";
 import type { Side } from "./Side";
 import type { UnitAttack } from "./UnitAttack";
-import type { AudioEvent } from "./AudioEvent";
 
 export type UnitType =
   | "giant"
@@ -71,14 +70,6 @@ export interface UnitDeployment {
   remaining: number;
 }
 
-export interface UnitAudio {
-  attack?: AudioEvent;
-  hit?: AudioEvent;
-  deploy?: AudioEvent;
-  death?: AudioEvent;
-  movement?: { event: AudioEvent; interval: number };
-}
-
 export interface UnitPresentation {
   animationOffset: number;
   attackAnim: number;
@@ -94,7 +85,6 @@ interface UnitBase extends UnitIdentity {
   health: UnitHealth;
   deployment: UnitDeployment;
   stunRemaining?: number;
-  audio?: UnitAudio;
   presentation: UnitPresentation;
 }
 

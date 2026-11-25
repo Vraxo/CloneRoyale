@@ -1,5 +1,6 @@
 import type { GameState } from "./types";
 import { addEvent } from "./state";
+import { getUnitAudioEvent } from "./unitAudio";
 
 export function damageTarget(state: GameState, targetId: number, damage: number): void {
   const unit = state.units.find((candidate) => candidate.id === targetId);
@@ -7,7 +8,8 @@ export function damageTarget(state: GameState, targetId: number, damage: number)
     const wasAlive = unit.health.hp > 0;
     unit.health.hp -= damage;
     if (wasAlive && unit.health.hp <= 0) {
-      if (unit.audio?.death) state.audioEvents.push(unit.audio?.death);
+      const deathSound = getUnitAudioEvent(unit.type, "death");
+      if (deathSound) state.audioEvents.push(deathSound);
     }
     unit.presentation.hitAnim = Math.max(unit.presentation.hitAnim ?? 0, 0.16);
     state.effects.push({

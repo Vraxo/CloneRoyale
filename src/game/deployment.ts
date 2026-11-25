@@ -66,7 +66,6 @@ function spawnCard(
         targetsBuildingsOnly: definition.targeting.targetsBuildingsOnly
       },
       ...(definition.lifetime ? { lifetime: { duration: definition.lifetime.duration, elapsed: 0 } } : {}),
-      ...(definition.audio ? { audio: definition.audio } : {}),
       deployment: {
         appearanceDelay,
         duration: deploymentDuration,
