@@ -7,6 +7,7 @@ export const FIREBALL_CARD: SpellCardDefinition = {
   category: "spell",
   effect: {
     damage: 325,
+    towerDamageMultiplier: 0.28,
     radius: 92,
     projectile: {
       style: "fireball",

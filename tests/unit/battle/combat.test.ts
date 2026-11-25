@@ -265,7 +265,7 @@ test("fireball splash damages enemy troops fully, towers partially, and spares a
   assert.ok(enemyPrincess);
   const originalTowerHp = enemyPrincess.hp;
 
-  addProjectile(game, "blue", 135, 100, null, 135, 180, 100, 55, "fireball", 0.12);
+  addProjectile(game, "blue", 135, 100, null, 135, 180, 100, 55, "fireball", 0.12, 0.28);
   updateProjectiles(game, 0.12);
 
   assert.equal(enemy.health.hp, 400);
