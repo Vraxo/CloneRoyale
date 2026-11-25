@@ -5,6 +5,7 @@ import { updateTowers } from "./towerCombat";
 import { playCard } from "./deployment";
 import { updateEffects } from "./effects";
 import { updateProjectiles } from "./projectiles";
+import { updateScheduledGameEvents } from "./scheduledGameEvents";
 import { MATCH_RULES } from "./matchRules";
 import {
   addEvent,
@@ -66,6 +67,7 @@ export function createGame(seed = 20261115): GameState {
     towers: [],
     projectiles: [],
     effects: [],
+    scheduledEvents: [],
     sides: {
       blue: makeSideState(),
       red: makeSideState()
@@ -116,6 +118,7 @@ function beginTiebreaker(state: GameState): void {
   state.units = [];
   state.projectiles = [];
   state.effects = [];
+  state.scheduledEvents = [];
   addEvent(state, { type: "match-phase-changed", phase: "tiebreaker" });
 }
 
@@ -281,6 +284,7 @@ export function stepGame(
   updateTowers(state, dt);
   updateProjectiles(state, dt);
   updateEffects(state, dt);
+  updateScheduledGameEvents(state);
 
   state.units = state.units.filter((unit) =>
     unit.health.hp > 0

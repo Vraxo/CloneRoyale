@@ -6,6 +6,7 @@ import type { Tower } from "./Tower";
 import type { Unit } from "./Unit";
 import type { GameEvent } from "./GameEvent";
 import type { GameLogEvent } from "./GameLogEvent";
+import type { ScheduledGameEvent } from "./ScheduledGameEvent";
 
 export type MatchPhase = "regulation" | "overtime" | "tiebreaker" | "finished";
 
@@ -19,6 +20,7 @@ export interface GameState {
   towers: Tower[];
   projectiles: Projectile[];
   effects: Effect[];
+  scheduledEvents: ScheduledGameEvent[];
   sides: Record<Side, SideState>;
   nextId: number;
   seed: number;

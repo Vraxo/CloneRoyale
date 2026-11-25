@@ -1,5 +1,8 @@
 import type { GameState, Projectile, Side } from "./types";
 import { damageTarget } from "./health";
+import { scheduleGameEvent } from "./scheduledGameEvents";
+
+const ARROW_VOLLEY_DELAYS = [0, 0.18, 0.36] as const;
 
 export function addProjectile(
   state: GameState,
@@ -59,6 +62,15 @@ export function updateProjectiles(state: GameState, dt: number): void {
 
     if (projectile.splashRadius > 0) {
       if (projectile.style === "fireball") state.simulationEvents.push({ type: "projectile-exploded", projectileStyle: "fireball", side: projectile.side });
+      if (projectile.style === "arrows") {
+        for (const delay of ARROW_VOLLEY_DELAYS) {
+          scheduleGameEvent(state, delay, {
+            type: "projectile-volley-landed",
+            spell: "arrows",
+            volleyIndex: ARROW_VOLLEY_DELAYS.indexOf(delay) as 0 | 1 | 2
+          });
+        }
+      }
       applySplash(state, projectile, projectile.targetX, projectile.targetY);
       state.effects.push({
         id: state.nextId++,

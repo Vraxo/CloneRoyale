@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { addProjectile, updateProjectiles } from "../../../src/game/projectiles.js";
+import { updateScheduledGameEvents } from "../../../src/game/scheduledGameEvents.js";
 import { createGame } from "../../../src/game/simulation.js";
 import type { TroopUnit } from "../../../src/game/types/index.js";
 
@@ -153,4 +154,35 @@ test("direct projectiles emit tower-hit audio when a tower survives the impact",
   assert.equal(tower.hp, originalHp - 100);
   assert.ok(hasGameEvent(game, "projectile-hit", { targetKind: "tower" }));
   assert.equal(hasGameEvent(game, "projectile-hit", { targetKind: "unit" }), false);
+});
+
+test("arrow volley audio events use simulation time, not visual effect age", () => {
+  const game = createGame();
+  game.time = 1;
+  addProjectile(game, "blue", 100, 500, null, 100, 500, 100, 55, "arrows", 0.12);
+  updateProjectiles(game, 0.12);
+
+  assert.equal(game.effects[0].style, "arrows");
+  assert.equal(game.scheduledEvents.length, 3);
+
+  updateScheduledGameEvents(game);
+  assert.deepEqual(
+    game.simulationEvents.filter((event) => event.type === "projectile-volley-landed"),
+    [{ type: "projectile-volley-landed", spell: "arrows", volleyIndex: 0 }]
+  );
+
+  game.time = 1.181;
+  updateScheduledGameEvents(game);
+  game.time = 1.361;
+  updateScheduledGameEvents(game);
+
+  assert.deepEqual(
+    game.simulationEvents.filter((event) => event.type === "projectile-volley-landed"),
+    [
+      { type: "projectile-volley-landed", spell: "arrows", volleyIndex: 0 },
+      { type: "projectile-volley-landed", spell: "arrows", volleyIndex: 1 },
+      { type: "projectile-volley-landed", spell: "arrows", volleyIndex: 2 }
+    ]
+  );
+  assert.deepEqual(game.scheduledEvents, []);
 });
