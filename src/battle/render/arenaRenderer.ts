@@ -13,6 +13,10 @@ export class ArenaRenderer {
     this.initialized = true;
   }
 
+  public setActive(active: boolean): void {
+    if (this.initialized) this.scene.setActive(active);
+  }
+
   public screenToWorld(clientX: number, clientY: number): { x: number; y: number } | null {
     return this.initialized ? this.scene.screenToWorld(clientX, clientY) : null;
   }
