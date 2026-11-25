@@ -3,8 +3,6 @@ import type { Side } from "./Side";
 export interface Projectile {
   id: number;
   side: Side;
-  x: number;
-  y: number;
   startX: number;
   startY: number;
   targetId: number | null;

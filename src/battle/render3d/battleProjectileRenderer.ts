@@ -111,9 +111,12 @@ export class BattleProjectileRenderer {
         this.projectileModels.set(projectile.id, model);
         this.projectileModelIdentities.set(projectile.id, identity);
       }
-      model.position.set(projectile.x - HALF_WIDTH,
+      const progress = Math.min(1, projectile.age / projectile.duration);
+      const x = projectile.startX + (projectile.targetX - projectile.startX) * progress;
+      const y = projectile.startY + (projectile.targetY - projectile.startY) * progress;
+      model.position.set(x - HALF_WIDTH,
         projectile.style === "fireball" ? 43 : projectile.style === "fire" ? 47 : projectile.style === "cannon" ? 29 : 24,
-        projectile.y - HALF_HEIGHT);
+        y - HALF_HEIGHT);
       if (projectile.style === "arrow") {
         // Arrow geometry points along local +X; align it with the flight vector.
         model.rotation.y = Math.atan2(
