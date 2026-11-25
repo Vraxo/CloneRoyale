@@ -188,7 +188,6 @@ test("moving troops emit the footstep sound associated with their unit type", ()
 
   updateUnits(game, 1 / 30);
 
-  assert.equal(unit.movement.isMoving, true);
   assert.ok(hasGameEvent(game, "unit-stepped", { unitType: "giant" }));
   assert.equal(unit.movement.stepCooldown, 0.62);
 });
@@ -445,7 +444,6 @@ test("troops advance toward the enemy tower when it is outside attack range", ()
 
   updateUnits(game, 0.1);
 
-  assert.equal(attacker.movement.isMoving, true);
   assert.ok(attacker.transform.y < 700);
   assert.equal(game.projectiles.length, 0);
 });
@@ -457,7 +455,7 @@ test("troops remain idle when no enemy towers remain", () => {
     if (tower.side === "red") tower.hp = 0;
   }
   const troop = makeUnit(300, "blue", 135, 700, {
-    movement: { speed: 100, isAir: false, isMoving: false },
+    movement: { speed: 100, isAir: false },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }
   });
   addUnit(game, troop);
@@ -466,7 +464,6 @@ test("troops remain idle when no enemy towers remain", () => {
 
   assert.equal(troop.transform.x, 135);
   assert.equal(troop.transform.y, 700);
-  assert.equal(troop.movement.isMoving, false);
   assert.equal(game.projectiles.length, 0);
 });
 
@@ -507,7 +504,6 @@ test("troops move toward detected enemy units that are outside attack range", ()
   addUnit(game, enemy);
   updateUnits(game, 0.1);
 
-  assert.equal(attacker.movement.isMoving, true);
   assert.ok(attacker.transform.x > 120);
   assert.equal(enemy.health.hp, 500);
 });
@@ -551,7 +547,7 @@ test("defeated troops and buildings are skipped before combat and movement updat
       splashRadius: 0
     },
     lifetime: { duration: 10, elapsed: 2 },
-    movement: { speed: 80, isAir: false, isMoving: true, stepCooldown: 0 }
+    movement: { speed: 80, isAir: false, stepCooldown: 0 }
   });
   const defeatedBuilding = makeBuilding(502, "blue", 140, 700, {
     health: { hp: 0, maxHp: 500 },

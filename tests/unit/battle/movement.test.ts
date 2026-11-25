@@ -212,11 +212,11 @@ test("air units move directly toward targets across the river", () => {
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }
   });
 
-  moveUnitTowardTarget(game, unit, 300, 200, 1, 999);
+  const moved = moveUnitTowardTarget(game, unit, 300, 200, 1, 999);
 
   assert.equal(unit.transform.x, 300);
   assert.equal(unit.transform.y, 600);
-  assert.equal(unit.movement.isMoving, true);
+  assert.equal(moved, true);
 });
 
 test("formation slots offset troop movement perpendicular to its target", () => {
@@ -226,43 +226,43 @@ test("formation slots offset troop movement perpendicular to its target", () => 
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }
   });
 
-  moveUnitTowardTarget(game, unit, 200, 650, 1, 999);
+  const moved = moveUnitTowardTarget(game, unit, 200, 650, 1, 999);
 
   assert.equal(unit.transform.x, 185);
   assert.equal(unit.transform.y, 650);
-  assert.equal(unit.movement.isMoving, true);
+  assert.equal(moved, true);
 });
 
 
 test("does not alter facing or moving state when already at the target", () => {
   const game = createGame();
   const unit = makeUnit(302, "blue", 200, 700, {
-    movement: { speed: 100, isAir: false, isMoving: false },
+    movement: { speed: 100, isAir: false },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }
   });
 
-  moveUnitTowardTarget(game, unit, 200, 700, 1, 999);
+  const moved = moveUnitTowardTarget(game, unit, 200, 700, 1, 999);
 
   assert.equal(unit.transform.x, 200);
   assert.equal(unit.transform.y, 700);
   assert.equal(unit.transform.facing, 0);
-  assert.equal(unit.movement.isMoving, false);
+  assert.equal(moved, false);
 });
 
 
 test("does not move a troop with zero movement speed", () => {
   const game = createGame();
   const unit = makeUnit(303, "blue", 200, 700, {
-    movement: { speed: 0, isAir: false, isMoving: false },
+    movement: { speed: 0, isAir: false },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }
   });
 
-  moveUnitTowardTarget(game, unit, 200, 600, 1, 999);
+  const moved = moveUnitTowardTarget(game, unit, 200, 600, 1, 999);
 
   assert.equal(unit.transform.x, 200);
   assert.equal(unit.transform.y, 700);
   assert.equal(unit.transform.facing, 0);
-  assert.equal(unit.movement.isMoving, false);
+  assert.equal(moved, false);
 });
 
 
@@ -310,11 +310,11 @@ test("routes a ground troop in the river interior toward the south-bank exit", (
     lane: "left"
   });
 
-  moveUnitTowardTarget(game, unit, 300, 700, 1, 999);
+  const moved = moveUnitTowardTarget(game, unit, 300, 700, 1, 999);
 
   assert.equal(unit.transform.x, LANE_X.left);
   assert.equal(unit.transform.y, RIVER_BOTTOM + 1);
-  assert.equal(unit.movement.isMoving, true);
+  assert.equal(moved, true);
 });
 
 
@@ -326,11 +326,11 @@ test("routes a red ground troop from the south bank to the north-bank bridge exi
     lane: "left"
   });
 
-  moveUnitTowardTarget(game, unit, 300, 200, 1, 999);
+  const moved = moveUnitTowardTarget(game, unit, 300, 200, 1, 999);
 
   assert.equal(unit.transform.x, LANE_X.left);
   assert.equal(unit.transform.y, RIVER_BOTTOM);
-  assert.equal(unit.movement.isMoving, true);
+  assert.equal(moved, true);
 });
 
 
@@ -342,11 +342,11 @@ test("routes a ground troop from its bank to a target inside the river", () => {
     lane: "left"
   });
 
-  moveUnitTowardTarget(game, unit, 300, 480, 1, 999);
+  const moved = moveUnitTowardTarget(game, unit, 300, 480, 1, 999);
 
   assert.equal(unit.transform.x, LANE_X.left);
   assert.equal(unit.transform.y, 480);
-  assert.equal(unit.movement.isMoving, true);
+  assert.equal(moved, true);
 });
 
 test("chooses deterministic opposite sides for equidistant obstacle routes", () => {

@@ -52,17 +52,17 @@ function movementTarget(unit: PathingUnit, targetX: number, targetY: number): { 
   };
 }
 
-function moveToward(unit: MovingUnit, x: number, y: number, dt: number): void {
+function moveToward(unit: MovingUnit, x: number, y: number, dt: number): boolean {
   const dx = x - unit.transform.x;
   const dy = y - unit.transform.y;
   const distance = Math.hypot(dx, dy);
-  if (distance < 0.001 || unit.movement.speed <= 0) return;
+  if (distance < 0.001 || unit.movement.speed <= 0) return false;
 
   unit.transform.facing = Math.atan2(dy, dx);
-  unit.movement.isMoving = true;
   const amount = Math.min(distance, unit.movement.speed * dt);
   unit.transform.x += (dx / distance) * amount;
   unit.transform.y += (dy / distance) * amount;
+  return amount > 0;
 }
 
 interface MovementObstacle {
@@ -164,7 +164,7 @@ export function moveUnitTowardTarget(
   y: number,
   dt: number,
   targetId: number
-): void {
+): boolean {
   if (unit.movement.formationSlot !== undefined) {
     const dx = unit.transform.x - x;
     const dy = unit.transform.y - y;
@@ -178,7 +178,7 @@ export function moveUnitTowardTarget(
 
   const target = movementTarget(unit, x, y);
   const waypoint = findObstacleWaypoint(state, unit, target.x, target.y, targetId);
-  moveToward(unit, waypoint?.x ?? target.x, waypoint?.y ?? target.y, dt);
+  return moveToward(unit, waypoint?.x ?? target.x, waypoint?.y ?? target.y, dt);
 }
 
 export function keepGroundUnitsOnBridges(units: Unit[]): void {

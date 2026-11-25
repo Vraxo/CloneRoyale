@@ -11,6 +11,7 @@ import { attackUnit, type PendingMeleeAttack } from "./unitAttacks";
 
 export function updateUnits(state: GameState, dt: number): void {
   const pendingMeleeAttacks: PendingMeleeAttack[] = [];
+  const movingUnits = new Set<number>();
 
   for (const unit of state.units) {
     if (unit.health.hp <= 0) continue;
@@ -19,7 +20,6 @@ export function updateUnits(state: GameState, dt: number): void {
 
     if ((unit.stunRemaining ?? 0) > 0) {
       unit.stunRemaining = Math.max(0, (unit.stunRemaining ?? 0) - dt);
-      if (unit.kind === "troop") unit.movement.isMoving = false;
       continue;
     }
 
@@ -32,8 +32,6 @@ export function updateUnits(state: GameState, dt: number): void {
       continue;
     }
 
-    unit.movement.isMoving = false;
-
     const detectionRange = Math.max(105, unit.combat.range + 65);
     const enemy = findEnemyUnit(state, unit, detectionRange, unit.targeting.targetsBuildingsOnly);
 
@@ -42,7 +40,9 @@ export function updateUnits(state: GameState, dt: number): void {
       if (distance <= unit.combat.range + enemy.collision.radius) {
         if (unit.combat.attackCooldown <= 0) attackUnit(state, unit, enemy, pendingMeleeAttacks);
       } else {
-        moveUnitTowardTarget(state, unit, enemy.transform.x, enemy.transform.y, dt, enemy.id);
+        if (moveUnitTowardTarget(state, unit, enemy.transform.x, enemy.transform.y, dt, enemy.id)) {
+          movingUnits.add(unit.id);
+        }
       }
       continue;
     }
@@ -54,7 +54,9 @@ export function updateUnits(state: GameState, dt: number): void {
     if (towerDistance <= unit.combat.range + tower.radius) {
       if (unit.combat.attackCooldown <= 0) attackUnit(state, unit, tower, pendingMeleeAttacks);
     } else {
-      moveUnitTowardTarget(state, unit, tower.x, tower.y, dt, tower.id);
+      if (moveUnitTowardTarget(state, unit, tower.x, tower.y, dt, tower.id)) {
+        movingUnits.add(unit.id);
+      }
     }
   }
 
@@ -90,7 +92,7 @@ export function updateUnits(state: GameState, dt: number): void {
   for (const unit of state.units) {
     if (unit.health.hp <= 0 || unit.kind === "building") continue;
 
-    updateUnitMovementEvents(unit, state.simulationEvents, dt);
+    updateUnitMovementEvents(unit, movingUnits.has(unit.id), state.simulationEvents, dt);
   }
 
   resolveUnitCollisions(state);
