@@ -1,8 +1,10 @@
-import type { BattleController } from "../app/battleController";
+export interface BattleLoopController {
+  update(elapsedSeconds: number): void;
+}
 
 export type BattleLoopControl = (active: boolean) => void;
 
-export function startBattleLoop(controller: BattleController): BattleLoopControl {
+export function startBattleLoop(controller: BattleLoopController): BattleLoopControl {
   let active = false;
   let frame = 0;
   let previousTime = 0;
