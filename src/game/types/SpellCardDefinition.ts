@@ -7,12 +7,8 @@ export interface SpellCardDefinition extends CardDefinitionBase {
     radius: number;
     towerDamageMultiplier: number;
     projectile?: {
-      style: "fireball" | "arrows";
       duration: number;
     };
     stunDuration?: number;
-  };
-  preview?: {
-    style: "arrows";
   };
 }

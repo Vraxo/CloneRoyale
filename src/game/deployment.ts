@@ -128,7 +128,7 @@ export function playCard(
         y,
         damage,
         radius,
-        projectile.style,
+        { kind: "spell", cardId: card.id },
         projectile.duration,
         towerDamageMultiplier
       );

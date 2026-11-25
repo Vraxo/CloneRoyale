@@ -161,7 +161,7 @@ test("ground units cannot target air units unless their definition allows it", (
 test("ranged units launch a projectile instead of applying immediate damage", () => {
   const game = createGame();
   const attacker = makeUnit(100, "blue", 120, 700, {
-    combat: { damage: 100, range: 100, attackInterval: 1, attackCooldown: 0, attack: { type: "projectile", style: "arrow", speed: 300 }, splashRadius: 0 },
+    combat: { damage: 100, range: 100, attackInterval: 1, attackCooldown: 0, attack: { type: "projectile", speed: 300 }, splashRadius: 0 },
   });
   const target = makeUnit(101, "red", 170, 700);
 
@@ -244,7 +244,7 @@ test("projectile impacts apply damage when they reach their target", () => {
   const target = makeUnit(100, "red", 160, 700);
   addUnit(game, target);
 
-  addProjectile(game, "blue", 100, 700, target.id, target.transform.x, target.transform.y, 125, 0, "arrow", 0.2);
+  addProjectile(game, "blue", 100, 700, target.id, target.transform.x, target.transform.y, 125, 0, { kind: "unit", unitType: "archer" }, 0.2);
   updateProjectiles(game, 0.2);
 
   assert.equal(target.health.hp, 375);
@@ -265,14 +265,14 @@ test("fireball splash damages enemy troops fully, towers partially, and spares a
   assert.ok(enemyPrincess);
   const originalTowerHp = enemyPrincess.hp;
 
-  addProjectile(game, "blue", 135, 100, null, 135, 180, 100, 55, "fireball", 0.12, 0.28);
+  addProjectile(game, "blue", 135, 100, null, 135, 180, 100, 55, { kind: "spell", cardId: "fireball" }, 0.12, 0.28);
   updateProjectiles(game, 0.12);
 
   assert.equal(enemy.health.hp, 400);
   assert.equal(ally.health.hp, 500);
   assert.equal(enemyPrincess.hp, originalTowerHp - 28);
   assert.equal(game.projectiles.length, 0);
-  assert.ok(hasGameEvent(game, "projectile-exploded", { projectileStyle: "fireball" }));
+  assert.ok(hasGameEvent(game, "spell-exploded", { spell: "fireball" }));
 });
 
 test("destroying a princess tower activates its side's king tower", () => {
@@ -304,7 +304,7 @@ test("buildings include target radius when checking attack range", () => {
       range: 55,
       attackInterval: 1,
       attackCooldown: 0,
-      attack: { type: "projectile", style: "cannon", speed: 300 },
+      attack: { type: "projectile", speed: 300 },
       splashRadius: 0
     }
   });
@@ -376,7 +376,7 @@ test("ranged troops can target towers when no enemy troops are available", () =>
       range: 100,
       attackInterval: 1,
       attackCooldown: 0,
-      attack: { type: "projectile", style: "arrow", speed: 300 },
+      attack: { type: "projectile", speed: 300 },
       splashRadius: 0
     },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }
@@ -414,7 +414,7 @@ test("buildings wait for their attack cooldown before firing", () => {
       range: 55,
       attackInterval: 1,
       attackCooldown: 0.5,
-      attack: { type: "projectile", style: "cannon", speed: 300 },
+      attack: { type: "projectile", speed: 300 },
       splashRadius: 0
     }
   });
@@ -521,7 +521,7 @@ test("troops wait for their attack cooldown before attacking an enemy tower", ()
       range: 100,
       attackInterval: 1,
       attackCooldown: 0.5,
-      attack: { type: "projectile", style: "arrow", speed: 300 },
+      attack: { type: "projectile", speed: 300 },
       splashRadius: 0
     },
     deployment: { appearanceDelay: 0, duration: 0, remaining: 0 }

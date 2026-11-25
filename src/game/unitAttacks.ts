@@ -54,7 +54,7 @@ export function attackUnit(
     targetPosition.y,
     unit.combat.damage,
     unit.combat.splashRadius,
-    unit.combat.attack.style,
+    { kind: "unit", unitType: unit.type },
     distance / unit.combat.attack.speed
   );
 }

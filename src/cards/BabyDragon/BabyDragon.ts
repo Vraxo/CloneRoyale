@@ -11,7 +11,6 @@ export const BABY_DRAGON: MovableUnitDefinition = {
     attackInterval: 1.4,
     attack: {
       type: "projectile",
-      style: "fire",
       speed: 290
     },
     splashRadius: 42

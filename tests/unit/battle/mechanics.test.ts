@@ -332,7 +332,7 @@ test("records an arrows cast without attaching a launch cue", () => {
   assert.equal(playCard(game, "blue", "arrows", "left", 135, 180), true);
 
   assert.equal(game.projectiles.length, 1);
-  assert.equal(game.projectiles[0].style, "arrows");
+  assert.deepEqual(game.projectiles[0].source, { kind: "spell", cardId: "arrows" });
   assert.deepEqual(game.simulationEvents, [{ type: "spell-cast", cardId: "arrows", side: "blue" }]);
 });
 

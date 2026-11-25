@@ -3,6 +3,7 @@ import type { Projectile } from "../../game/types/Projectile";
 import type { BattleMaterials } from "./battleUnitFactory";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
 import { projectileRenderIdentity } from "./renderIdentity";
+import { projectileVisualStyle } from "./projectilePresentation";
 
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
@@ -31,6 +32,7 @@ export class BattleProjectileRenderer {
     const active = new Set<number>();
     for (const projectile of projectiles) {
       active.add(projectile.id);
+      const style = projectileVisualStyle(projectile.source);
       const identity = projectileRenderIdentity(projectile);
       let model = this.projectileModels.get(projectile.id);
       if (model && this.projectileModelIdentities.get(projectile.id) !== identity) {
@@ -41,9 +43,9 @@ export class BattleProjectileRenderer {
       }
       if (!model) {
         model = new THREE.Group() as ProjectileModel;
-        if (projectile.style === "fireball") {
+        if (style === "fireball") {
           model.fireball = this.createFireballProjectile();
-        } else if (projectile.style === "fire") {
+        } else if (style === "fire") {
           const aura = new THREE.Mesh(
             new THREE.SphereGeometry(10, 12, 10),
             new THREE.MeshBasicMaterial({ color: "#f15b20", transparent: true, opacity: 0.32, depthWrite: false })
@@ -68,7 +70,7 @@ export class BattleProjectileRenderer {
             flame.position.set(0, 0, 5 + index * 5);
             model.add(flame);
           }
-        } else if (projectile.style === "arrow") {
+        } else if (style === "arrow") {
           const shaft = new THREE.Mesh(
             new THREE.CylinderGeometry(1.25, 1.25, 27, 7),
             this.materials.wood
@@ -115,16 +117,16 @@ export class BattleProjectileRenderer {
       const x = projectile.startX + (projectile.targetX - projectile.startX) * progress;
       const y = projectile.startY + (projectile.targetY - projectile.startY) * progress;
       model.position.set(x - HALF_WIDTH,
-        projectile.style === "fireball" ? 43 : projectile.style === "fire" ? 47 : projectile.style === "cannon" ? 29 : 24,
+        style === "fireball" ? 43 : style === "fire" ? 47 : style === "cannon" ? 29 : 24,
         y - HALF_HEIGHT);
-      if (projectile.style === "arrow") {
+      if (style === "arrow") {
         // Arrow geometry points along local +X; align it with the flight vector.
         model.rotation.y = Math.atan2(
           -(projectile.targetY - projectile.startY),
           projectile.targetX - projectile.startX
         );
       }
-      if (projectile.style === "fire") {
+      if (style === "fire") {
         const pulse = 0.92 + Math.sin(projectile.age * 42) * 0.12;
         model.scale.set(pulse, 0.9 + Math.sin(projectile.age * 31) * 0.12, 0.9 + Math.cos(projectile.age * 37) * 0.1);
         model.rotation.y = Math.atan2(projectile.targetX - projectile.startX, projectile.targetY - projectile.startY);
@@ -133,7 +135,7 @@ export class BattleProjectileRenderer {
           flame.scale.setScalar(0.86 + Math.sin(projectile.age * 39 + index) * 0.16);
         });
       }
-      if (projectile.style === "fireball" && model.fireball) {
+      if (style === "fireball" && model.fireball) {
         const rig = model.fireball;
         const angle = Math.atan2(projectile.targetX - projectile.startX, projectile.targetY - projectile.startY);
         model.rotation.y = angle;

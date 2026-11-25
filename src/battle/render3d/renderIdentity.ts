@@ -6,8 +6,13 @@ export function unitRenderIdentity(unit: Pick<Unit, "kind" | "type" | "side">): 
   return unit.kind + ":" + unit.type + ":" + unit.side;
 }
 
-export function projectileRenderIdentity(projectile: Pick<Projectile, "style" | "side">): string {
-  return projectile.style + ":" + projectile.side;
+export function projectileRenderIdentity(projectile: Pick<Projectile, "source" | "side">): string {
+  const source = projectile.source.kind === "unit"
+    ? projectile.source.unitType
+    : projectile.source.kind === "spell"
+      ? projectile.source.cardId
+      : "tower-" + projectile.source.towerKind;
+  return source + ":" + projectile.side;
 }
 
 export function effectRenderIdentity(effect: Pick<Effect, "style" | "side" | "radius">): string {

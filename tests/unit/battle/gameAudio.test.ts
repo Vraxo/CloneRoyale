@@ -25,7 +25,7 @@ test("spell events resolve without storing audio metadata in card definitions", 
 });
 
 test("projectile and tower events resolve to their corresponding cues", () => {
-  assert.deepEqual(audioEventsForGameEvent({ type: "projectile-exploded", projectileStyle: "fireball", side: "blue" }), ["fireball-explosion"]);
+  assert.deepEqual(audioEventsForGameEvent({ type: "spell-exploded", spell: "fireball", side: "blue" }), ["fireball-explosion"]);
   assert.deepEqual(audioEventsForGameEvent({ type: "projectile-volley-landed", spell: "arrows", volleyIndex: 0 }), ["arrows-impact"]);
   assert.deepEqual(audioEventsForGameEvent({ type: "projectile-hit", targetKind: "tower", side: "red" }), ["tower-hit"]);
   assert.deepEqual(audioEventsForGameEvent({ type: "tower-attacked", towerId: 1, towerKind: "king", side: "blue" }), ["king-tower-attack"]);

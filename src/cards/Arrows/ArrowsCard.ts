@@ -10,9 +10,7 @@ export const ARROWS_CARD: SpellCardDefinition = {
     towerDamageMultiplier: 0.28,
     radius: 132,
     projectile: {
-      style: "arrows",
       duration: 0.36
     }
   },
-  preview: { style: "arrows" }
 };

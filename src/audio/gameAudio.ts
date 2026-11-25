@@ -1,7 +1,6 @@
 import type { AudioEvent } from "./AudioEvent";
 import type { SoundEffects } from "./soundEffects";
-import type { GameEvent } from "../game/types";
-import type { UnitType } from "../game/types";
+import type { GameEvent, UnitType } from "../game/types";
 
 interface UnitSoundProfile {
   deploy?: AudioEvent;
@@ -34,7 +33,7 @@ export function audioEventsForGameEvent(event: GameEvent): AudioEvent[] {
       if (event.cardId === "zap") return ["zap-cast"];
       return [];
     case "spell-resolved": return event.spell === "zap" ? ["zap-impact"] : [];
-    case "projectile-exploded": return ["fireball-explosion"];
+    case "spell-exploded": return ["fireball-explosion"];
     case "projectile-volley-landed": return ["arrows-impact"];
     case "projectile-hit": return [event.targetKind === "unit" ? "projectile-impact" : "tower-hit"];
     case "tower-attacked": return [event.towerKind === "king" ? "king-tower-attack" : "princess-tower-attack"];
