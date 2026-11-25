@@ -79,7 +79,7 @@ test("splash damage respects radius and excludes allies, defeated, and deploying
   });
   game.units.push(edgeTarget, outsideTarget, ally, defeated, appearing);
 
-  addProjectile(game, "blue", 100, 500, null, 100, 500, 100, 20, "fireball", 0.12);
+  addProjectile(game, "blue", 100, 500, null, 100, 500, 100, 20, "fireball", 0.12, 0.28);
   updateProjectiles(game, 0.12);
 
   assert.equal(edgeTarget.health.hp, 400);
