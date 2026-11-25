@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Unit } from "../../game/types";
 
-export type UnitModelDescriptor = Pick<Unit, "type" | "side" | "kind">;
+export type UnitModelDescriptor = Pick<Unit, "type" | "kind">;
 
 export interface BattleMaterials {
   blue: THREE.MeshStandardMaterial;
@@ -59,7 +59,7 @@ export class BattleUnitFactory {
     return mesh;
   }
 
-  public create(unit: UnitModelDescriptor): UnitRig {
+  public create(unit: UnitModelDescriptor & Pick<Unit, "side">): UnitRig {
     const root = new THREE.Group();
     const team = unit.side === "blue" ? this.materials.blue : this.materials.red;
     const darkTeam = unit.type === "cannon" || unit.type === "baby-dragon"
