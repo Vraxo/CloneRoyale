@@ -3,7 +3,7 @@ import type { BattleReplay } from "../game/replay";
 import {
   readSavedBattleReplays,
   readReplayShareTokens
-} from "../game/replayStorage";
+} from "./replayStorage";
 import { createReplayLibraryApi } from "./replayLibraryApi";
 import { copyReplayLink, createPublicReplayLink } from "./replaySharing";
 import {
