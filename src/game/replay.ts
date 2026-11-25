@@ -98,7 +98,7 @@ export class ReplayPlayer {
     this.currentTick = 0;
     this.actionIndex = 0;
     while (this.currentTick < target && !this.currentState.gameOver) this.step();
-    this.currentState.audioEvents = [];
+    this.currentState.simulationEvents = [];
     return this.currentState;
   }
 
