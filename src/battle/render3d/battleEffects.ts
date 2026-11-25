@@ -36,10 +36,11 @@ export class BattleEffects {
           model.zap = this.createZapEffect(effect.radius);
           model.add(model.zap.ring, model.zap.flash, ...model.zap.bolts.flatMap(bolt => bolt.segments), ...model.zap.sparks);
         } else if (effect.style === "hit" || effect.style === "death" || effect.style === "slash" || effect.style === "blunt" || effect.style === "spin" || effect.style === "arrow-impact" || effect.style === "cannon-impact") {
+          const rig = createImpactEffect(effect.radius, effect.style === "death", effect.style);
           model.impactStyle = effect.style;
-          model.impact = this.createImpactEffect(effect.radius, effect.style === "death", effect.style);
-          model.add(model.impact.ring, ...(model.impact.outerRing ? [model.impact.outerRing] : []),
-            model.impact.flash, ...model.impact.particles, ...model.impact.dust);
+          model.impact = rig;
+          model.add(rig.ring, ...(rig.outerRing ? [rig.outerRing] : []),
+            rig.flash, ...rig.particles, ...rig.dust);
         } else {
           const ring = new THREE.Mesh(
             new THREE.TorusGeometry(Math.max(3, effect.radius * 0.72), 1.8, 6, 32),
@@ -64,7 +65,7 @@ export class BattleEffects {
       } else if (effect.style === "zap" && model.zap) {
         this.updateZapEffect(model.zap, effect.age, effect.lifetime);
       } else if (model.impact && model.impactStyle) {
-        this.updateImpactEffect(model.impact, effect.age, effect.lifetime, model.impactStyle);
+        updateImpactEffect(model.impact, effect.age, effect.lifetime, model.impactStyle);
       } else {
         const ring = model.children[0] as THREE.Mesh;
         ring.scale.setScalar(0.55 + progress * 0.9);
