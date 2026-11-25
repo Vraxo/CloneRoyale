@@ -13,6 +13,10 @@ export class ArenaRenderer {
     this.initialized = true;
   }
 
+  public async prepare(): Promise<void> {
+    if (this.initialized) await this.scene.prepare();
+  }
+
   public setActive(active: boolean): void {
     if (this.initialized) this.scene.setActive(active);
   }
