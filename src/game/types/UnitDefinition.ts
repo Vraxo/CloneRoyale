@@ -1,6 +1,5 @@
 import type { UnitType } from "./Unit";
 import type { UnitAttack } from "./UnitAttack";
-import type { UnitAudio } from "./Unit";
 
 export interface UnitIdentityDefinition {
   type: UnitType;
@@ -49,7 +48,6 @@ interface UnitDefinitionBase {
   combat: UnitCombatDefinition;
   targeting: UnitTargetingDefinition;
   lifetime?: UnitLifetimeDefinition;
-  audio?: UnitAudio;
 }
 
 export interface MovableUnitDefinition extends UnitDefinitionBase {
