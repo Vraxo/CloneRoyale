@@ -62,9 +62,11 @@ export class BattleUnitFactory {
   public create(unit: UnitModelDescriptor): UnitRig {
     const root = new THREE.Group();
     const team = unit.side === "blue" ? this.materials.blue : this.materials.red;
-    const darkTeam = unit.side === "blue"
-      ? new THREE.MeshStandardMaterial({ color: "#28527b", roughness: 0.8 })
-      : new THREE.MeshStandardMaterial({ color: "#793b38", roughness: 0.8 });
+    const darkTeam = unit.type === "cannon" || unit.type === "baby-dragon"
+      ? this.materials.dark
+      : unit.side === "blue"
+        ? new THREE.MeshStandardMaterial({ color: "#28527b", roughness: 0.8 })
+        : new THREE.MeshStandardMaterial({ color: "#793b38", roughness: 0.8 });
     const skin = this.materials.skin;
     const leftLeg = new THREE.Group();
     const rightLeg = new THREE.Group();
