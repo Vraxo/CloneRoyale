@@ -41,7 +41,6 @@ export interface UnitMovement {
   speed: number;
   isAir: boolean;
   formationSlot?: -1 | 1;
-  isMoving?: boolean;
   stepCooldown?: number;
 }
 

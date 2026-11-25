@@ -12,13 +12,14 @@ const STEP_INTERVALS: Partial<Record<UnitType, number>> = {
 
 export function updateUnitMovementEvents(
   unit: Pick<TroopUnit, "id" | "type" | "side" | "movement">,
+  isMoving: boolean,
   events: GameEvent[],
   dt: number
 ): void {
   const interval = STEP_INTERVALS[unit.type];
   if (interval === undefined) return;
 
-  if (unit.movement.isMoving) {
+  if (isMoving) {
     unit.movement.stepCooldown = (unit.movement.stepCooldown ?? 0) - dt;
     if (unit.movement.stepCooldown <= 0) {
       events.push({ type: "unit-stepped", unitId: unit.id, unitType: unit.type, side: unit.side });

@@ -50,7 +50,7 @@ export class BattleUnitRenderer {
       }
 
       const root = rig.root;
-      const moving = unit.kind === "troop" && unit.movement.isMoving;
+      const moving = unit.kind === "troop" && this.animations.isMoving(unit, time);
       const airborne = unit.kind === "troop" && unit.movement.isAir;
       const animationOffset = this.animations.animationOffset(unit.id);
       const attackAnim = this.animations.attackRemaining(unit.id, time);
