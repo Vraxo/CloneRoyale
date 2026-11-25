@@ -3,62 +3,38 @@ import path from "node:path";
 import ts from "typescript";
 
 const roots = [
-  {
-    path: "src/game",
-    allowedImports: ["src/game", "src/cards"]
-  },
-  {
-    path: "src/cards",
-    allowedImports: ["src/cards", "src/game/types"]
-  }
+  { path: "src/game", allowed: ["src/game", "src/cards"] },
+  { path: "src/cards", allowed: ["src/cards", "src/game/types"] }
 ];
 
 const forbiddenGlobals = new Set([
-  "window",
-  "document",
-  "localStorage",
-  "sessionStorage",
-  "navigator",
-  "WebSocket",
-  "AudioContext",
-  "webkitAudioContext",
-  "requestAnimationFrame",
-  "cancelAnimationFrame",
-  "ResizeObserver",
-  "fetch",
-  "XMLHttpRequest",
-  "Worker",
-  "globalThis",
-  "process",
-  "Buffer",
-  "setTimeout",
-  "setInterval",
-  "clearTimeout",
-  "clearInterval"
+  "window", "document", "localStorage", "sessionStorage", "navigator",
+  "location", "WebSocket", "AudioContext", "webkitAudioContext",
+  "requestAnimationFrame", "cancelAnimationFrame", "ResizeObserver",
+  "fetch", "XMLHttpRequest", "Worker", "globalThis", "process", "Buffer",
+  "performance", "crypto", "indexedDB", "setTimeout", "setInterval",
+  "clearTimeout", "clearInterval"
 ]);
 
-async function sourceFiles(directory) {
+async function getSourceFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
 
   for (const entry of entries) {
     const file = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...await sourceFiles(file));
-    } else if (entry.isFile() && /\.tsx?$/.test(entry.name)) {
-      files.push(file);
-    }
+    if (entry.isDirectory()) files.push(...await getSourceFiles(file));
+    else if (entry.isFile() && /\.tsx?$/.test(entry.name)) files.push(file);
   }
 
   return files;
 }
 
-function projectPath(file) {
+function relativePath(file) {
   return path.relative(process.cwd(), file).split(path.sep).join("/");
 }
 
-function isWithin(target, root) {
-  return target === root || target.startsWith(root + "/");
+function isWithin(pathname, root) {
+  return pathname === root || pathname.startsWith(root + "/");
 }
 
 function isAllowedImport(sourcePath, specifier, allowedRoots) {
@@ -71,29 +47,7 @@ function isAllowedImport(sourcePath, specifier, allowedRoots) {
   return allowedRoots.some(root => isWithin(target, root));
 }
 
-function isDeclarationName(node) {
-  const parent = node.parent;
-
-  return (
-    (ts.isPropertyAccessExpression(parent) && parent.name === node) ||
-    (ts.isPropertyAssignment(parent) && parent.name === node) ||
-    (ts.isPropertyDeclaration(parent) && parent.name === node) ||
-    (ts.isPropertySignature(parent) && parent.name === node) ||
-    (ts.isMethodDeclaration(parent) && parent.name === node) ||
-    (ts.isMethodSignature(parent) && parent.name === node) ||
-    (ts.isVariableDeclaration(parent) && parent.name === node) ||
-    (ts.isParameter(parent) && parent.name === node) ||
-    (ts.isFunctionDeclaration(parent) && parent.name === node) ||
-    (ts.isClassDeclaration(parent) && parent.name === node) ||
-    (ts.isInterfaceDeclaration(parent) && parent.name === node) ||
-    (ts.isTypeAliasDeclaration(parent) && parent.name === node) ||
-    (ts.isEnumDeclaration(parent) && parent.name === node) ||
-    (ts.isEnumMember(parent) && parent.name === node) ||
-    (ts.isBindingElement(parent) && parent.name === node)
-  );
-}
-
-function moduleSpecifier(node) {
+function getModuleSpecifier(node) {
   if (ts.isStringLiteralLike(node)) return node.text;
   if (ts.isLiteralTypeNode(node) && ts.isStringLiteralLike(node.literal)) {
     return node.literal.text;
@@ -102,7 +56,7 @@ function moduleSpecifier(node) {
 }
 
 function checkFile(file, sourceText, allowedRoots, violations) {
-  const sourcePath = projectPath(file);
+  const sourcePath = relativePath(file);
   const source = ts.createSourceFile(
     file,
     sourceText,
@@ -120,15 +74,11 @@ function checkFile(file, sourceText, allowedRoots, violations) {
     let specifier = null;
 
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-      specifier = node.moduleSpecifier && moduleSpecifier(node.moduleSpecifier);
+      specifier = node.moduleSpecifier && getModuleSpecifier(node.moduleSpecifier);
     } else if (ts.isImportTypeNode(node)) {
-      specifier = moduleSpecifier(node.argument);
-    } else if (
-      ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-      node.arguments.length > 0
-    ) {
-      specifier = moduleSpecifier(node.arguments[0]);
+      specifier = getModuleSpecifier(node.argument);
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      specifier = node.arguments[0] && getModuleSpecifier(node.arguments[0]);
     }
 
     if (specifier !== null && !isAllowedImport(sourcePath, specifier, allowedRoots)) {
@@ -138,16 +88,12 @@ function checkFile(file, sourceText, allowedRoots, violations) {
     if (
       ts.isIdentifier(node) &&
       forbiddenGlobals.has(node.text) &&
-      !isDeclarationName(node)
+      !("name" in node.parent && node.parent.name === node)
     ) {
       report(node, `references forbidden host global "${node.text}"`);
     }
 
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === "require"
-    ) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "require") {
       report(node, "uses require(); core modules must use explicit domain imports");
     }
 
@@ -162,9 +108,10 @@ async function main() {
   let checkedFiles = 0;
 
   for (const root of roots) {
-    for (const file of await sourceFiles(root.path)) {
+    for (const file of await getSourceFiles(root.path)) {
+      const source = await readFile(file, "utf8");
+      checkFile(file, source, root.allowed, violations);
       checkedFiles++;
-      checkFile(file, await readFile(file, "utf8"), root.allowedImports, violations);
     }
   }
 
