@@ -18,7 +18,7 @@ test("arrow effects emit all three volley impact events when time crosses them",
 
   updateEffects(game, 0.4);
 
-  assert.equal(game.audioEvents.filter((event) => event === "arrows-impact").length, 3);
+  assert.equal(game.simulationEvents.filter((event) => event.type === "projectile-volley-landed").length, 3);
 });
 
 test("effects are removed when their lifetime expires", () => {

@@ -2,7 +2,7 @@ import type { GameState, Side, Tower, Unit } from "./types";
 import { addProjectile } from "./projectiles";
 
 type AttackTarget = Pick<Unit, "id" | "transform"> | Pick<Tower, "id" | "x" | "y">;
-type AttackingUnit = Pick<Unit, "side" | "type" | "transform" | "combat" | "presentation">;
+type AttackingUnit = Pick<Unit, "id" | "side" | "type" | "transform" | "combat" | "presentation">;
 
 function positionOf(target: AttackTarget): { x: number; y: number } {
   return "transform" in target ? target.transform : target;

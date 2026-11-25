@@ -40,7 +40,7 @@ export function createMatchMessageHandlers(options: MessageHandlerOptions): Reco
       }
       room.replayRecorder?.record(state, side, cardId as CardId, point.x, point.y);
       broadcast(room, { type: "state", state });
-      state.audioEvents = [];
+      state.simulationEvents = [];
     }
   };
 }

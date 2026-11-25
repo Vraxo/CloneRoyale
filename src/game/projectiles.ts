@@ -63,7 +63,7 @@ export function updateProjectiles(state: GameState, dt: number): void {
     if (progress < 1) continue;
 
     if (projectile.splashRadius > 0) {
-      if (projectile.style === "fireball" || projectile.style === "arrows") state.simulationEvents.push({ type: "projectile-exploded", projectileStyle: projectile.style, side: projectile.side });
+      if (projectile.style === "fireball") state.simulationEvents.push({ type: "projectile-exploded", projectileStyle: "fireball", side: projectile.side });
       applySplash(state, projectile, projectile.targetX, projectile.targetY);
       state.effects.push({
         id: state.nextId++,

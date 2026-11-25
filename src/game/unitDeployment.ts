@@ -1,6 +1,6 @@
 import type { GameState, Unit } from "./types";
 
-type DeployingUnit = Pick<Unit, "deployment" | "type" | "transform" | "collision" | "side">;
+type DeployingUnit = Pick<Unit, "id" | "deployment" | "type" | "transform" | "collision" | "side">;
 type DeploymentState = Pick<GameState, "nextId" | "effects" | "simulationEvents">;
 
 export function updateUnitDeployment(
