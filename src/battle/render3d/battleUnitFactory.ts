@@ -58,7 +58,6 @@ export class BattleUnitFactory {
   }
 
   public create(unit: Unit): UnitRig {
-
     const root = new THREE.Group();
     const team = unit.side === "blue" ? this.materials.blue : this.materials.red;
     const darkTeam = unit.side === "blue"
@@ -89,7 +88,6 @@ export class BattleUnitFactory {
       parent.add(mesh);
       return mesh;
     };
-    ;
     const makeSword = (parent: THREE.Object3D, scale = 1): THREE.Group => {
       const sword = new THREE.Group();
       const blade = new THREE.Mesh(
@@ -115,7 +113,7 @@ export class BattleUnitFactory {
       return sword;
     };
 
-        const context: UnitBuildContext = { root, team, darkTeam, skin, leftLeg, rightLeg, leftArm, rightArm, wings, isBuilding, capsule, sphere, makeSword };
+    const context: UnitBuildContext = { root, team, darkTeam, skin, leftLeg, rightLeg, leftArm, rightArm, wings, isBuilding, capsule, sphere, makeSword };
     if (unit.type === "cannon") return this.createCannon(context);
     if (unit.type === "baby-dragon") return this.createBabyDragon(context);
     return this.createTroop(unit, context);

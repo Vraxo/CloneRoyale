@@ -53,8 +53,12 @@ function getClientAddress(request: IncomingMessage): string {
   if (typeof forwarded !== "string") return remoteAddress;
   const chain = [...forwarded.split(",").map(address => address.trim()).filter(Boolean), remoteAddress];
   let index = chain.length - 1;
-  while (index > 0 && TRUSTED_PROXIES.has(chain[index])) index -= 1;
-  return chain[index];
+  while (index > 0) {
+    const candidate = chain[index];
+    if (!candidate || !TRUSTED_PROXIES.has(candidate)) break;
+    index -= 1;
+  }
+  return chain[index] ?? remoteAddress;
 }
 
 function createAuthRateLimiter() {

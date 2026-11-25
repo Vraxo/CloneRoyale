@@ -3,10 +3,10 @@ import type { CardDefinition, CardId } from "../game/types";
 import { CardModelViewer } from "./cardModelViewer";
 
 type CardSource = "deck" | "collection";
+const TILE_SIZE = 30;
 
 function formatTiles(distance: number): string {
-  const tiles = distance / TILE_SIZE;
-  return tiles < 1 ? tiles.toFixed(1) + " tiles" : tiles.toFixed(1) + " tiles";
+  return (distance / TILE_SIZE).toFixed(1) + " tiles";
 }
 
 function getCardDescription(card: CardDefinition): string {
