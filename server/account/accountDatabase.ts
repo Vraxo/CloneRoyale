@@ -28,10 +28,52 @@ function emptyDatabase(): AccountDatabase {
   return { version: 1, accounts: [], sessions: [] };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isTimestamp(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
+function isAccountRecord(value: unknown): value is AccountRecord {
+  if (!isRecord(value)) return false;
+  return typeof value.id === "string"
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.id)
+    && typeof value.username === "string"
+    && /^[a-zA-Z0-9_]{3,20}$/.test(value.username)
+    && value.usernameKey === value.username.toLowerCase()
+    && typeof value.passwordSalt === "string"
+    && /^[0-9a-f]{32}$/i.test(value.passwordSalt)
+    && typeof value.passwordHash === "string"
+    && /^[0-9a-f]{128}$/i.test(value.passwordHash)
+    && isTimestamp(value.createdAt);
+}
+
+function isSessionRecord(value: unknown): value is SessionRecord {
+  if (!isRecord(value)) return false;
+  return typeof value.tokenHash === "string"
+    && /^[0-9a-f]{64}$/i.test(value.tokenHash)
+    && typeof value.accountId === "string"
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.accountId)
+    && isTimestamp(value.createdAt)
+    && isTimestamp(value.expiresAt)
+    && value.expiresAt > value.createdAt;
+}
+
 function isDatabase(value: unknown): value is AccountDatabase {
-  if (!value || typeof value !== "object") return false;
-  const database = value as Partial<AccountDatabase>;
-  return database.version === 1 && Array.isArray(database.accounts) && Array.isArray(database.sessions);
+  if (!isRecord(value) || value.version !== 1
+    || !Array.isArray(value.accounts) || !Array.isArray(value.sessions)) return false;
+  if (!value.accounts.every(isAccountRecord) || !value.sessions.every(isSessionRecord)) return false;
+  const accounts = value.accounts as AccountRecord[];
+  const sessions = value.sessions as SessionRecord[];
+  const accountIds = new Set(accounts.map(account => account.id));
+  const usernames = new Set(accounts.map(account => account.usernameKey));
+  const sessionHashes = new Set(sessions.map(session => session.tokenHash));
+  return accountIds.size === accounts.length
+    && usernames.size === accounts.length
+    && sessions.every(session => accountIds.has(session.accountId))
+    && sessionHashes.size === sessions.length;
 }
 
 export function createAccountDatabase(filePath: string) {

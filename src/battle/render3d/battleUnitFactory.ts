@@ -25,6 +25,15 @@ export interface UnitRig {
   isBuilding: boolean;
 }
 
+interface UnitBuildContext {
+  root: THREE.Group; team: THREE.MeshStandardMaterial; darkTeam: THREE.MeshStandardMaterial; skin: THREE.MeshStandardMaterial;
+  leftLeg: THREE.Group; rightLeg: THREE.Group; leftArm: THREE.Group; rightArm: THREE.Group; wings: THREE.Group[];
+  isBuilding: boolean;
+  capsule: (parent: THREE.Object3D, radius: number, length: number, material: THREE.Material, x: number, y: number, z: number) => THREE.Mesh;
+  sphere: (parent: THREE.Object3D, radius: number, material: THREE.Material, x: number, y: number, z: number) => THREE.Mesh;
+  makeSword: (parent: THREE.Object3D, scale?: number) => THREE.Group;
+}
+
 export class BattleUnitFactory {
   public constructor(private readonly materials: BattleMaterials) {}
 
@@ -48,7 +57,8 @@ export class BattleUnitFactory {
     return mesh;
   }
 
-    public create(unit: Unit): UnitRig {
+  public create(unit: Unit): UnitRig {
+
     const root = new THREE.Group();
     const team = unit.side === "blue" ? this.materials.blue : this.materials.red;
     const darkTeam = unit.side === "blue"
@@ -60,8 +70,6 @@ export class BattleUnitFactory {
     const leftArm = new THREE.Group();
     const rightArm = new THREE.Group();
     const wings: THREE.Group[] = [];
-    let weapon: THREE.Group | null = null;
-    let muzzleFlash: THREE.Group | null = null;
     const isBuilding = unit.kind === "building";
 
     const capsule = (parent: THREE.Object3D, radius: number, length: number,
@@ -81,12 +89,7 @@ export class BattleUnitFactory {
       parent.add(mesh);
       return mesh;
     };
-    const pivot = (x: number, y: number, z: number): THREE.Group => {
-      const group = new THREE.Group();
-      group.position.set(x, y, z);
-      root.add(group);
-      return group;
-    };
+    ;
     const makeSword = (parent: THREE.Object3D, scale = 1): THREE.Group => {
       const sword = new THREE.Group();
       const blade = new THREE.Mesh(
@@ -112,7 +115,16 @@ export class BattleUnitFactory {
       return sword;
     };
 
-    if (unit.type === "cannon") {
+        const context: UnitBuildContext = { root, team, darkTeam, skin, leftLeg, rightLeg, leftArm, rightArm, wings, isBuilding, capsule, sphere, makeSword };
+    if (unit.type === "cannon") return this.createCannon(context);
+    if (unit.type === "baby-dragon") return this.createBabyDragon(context);
+    return this.createTroop(unit, context);
+  }
+
+  private createCannon(context: UnitBuildContext): UnitRig {
+    const { root, team, leftLeg, rightLeg, leftArm, rightArm, wings } = context;
+    let muzzleFlash: THREE.Group | null = null;
+
       this.addCylinder(root, 20, 23, 12, this.materials.dark, 0, 12, 0);
       this.addCylinder(root, 14, 17, 15, team, 0, 24, 0);
       const barrelPivot = new THREE.Group();
@@ -150,9 +162,12 @@ export class BattleUnitFactory {
       barrelPivot.add(muzzleFlash);
 
       return { root, leftLeg, rightLeg, leftArm, rightArm, wings, weapon: barrelPivot, muzzleFlash, isBuilding: true };
-    }
+    
+  }
 
-    if (unit.type === "baby-dragon") {
+  private createBabyDragon(context: UnitBuildContext): UnitRig {
+    const { root, wings, leftLeg, rightLeg, leftArm, rightArm, capsule, sphere } = context;
+
       const body = new THREE.Group();
       root.add(body);
       capsule(body, 13, 19, this.materials.dragon, 0, 27, 0);
@@ -206,9 +221,13 @@ export class BattleUnitFactory {
       breath.add(outerFlame, innerFlame);
       root.add(breath);
       return { root, leftLeg, rightLeg, leftArm, rightArm, wings, weapon: breath, isBuilding: false };
-    }
+    
+  }
 
-    const giant = unit.type === "giant";
+  private createTroop(unit: Unit, context: UnitBuildContext): UnitRig {
+    const { root, team, darkTeam, skin, leftLeg, rightLeg, leftArm, rightArm, wings, isBuilding, capsule, sphere, makeSword } = context;
+    let weapon: THREE.Group | null = null;
+const giant = unit.type === "giant";
     const pekka = unit.type === "mini-pekka";
     const skeleton = unit.type === "skeleton";
     const knight = unit.type === "knight";
@@ -359,4 +378,5 @@ export class BattleUnitFactory {
 
     return { root, leftLeg, rightLeg, leftArm, rightArm, wings, weapon, isBuilding };
   }
+
 }

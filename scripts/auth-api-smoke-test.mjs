@@ -107,6 +107,21 @@ try {
   assert.deepEqual(await logout.json(), { loggedOut: true });
   assert.deepEqual((await (await request("/api/auth/me", { headers: { cookie: loginCookie } })).json()).account, null);
 
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await request("/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ username: "TestKnight", password: "wrong password" })
+    });
+  }
+  const rateLimited = await request("/api/auth/login", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ username: "TestKnight", password: "wrong password" })
+  });
+  assert.equal(rateLimited.status, 429);
+  assert.ok(rateLimited.headers.get("retry-after"));
+
   assert.equal(server.exitCode, null);
   console.log("Authentication API tests passed: guest access, registration, cookie sessions, current account, duplicate rejection, password verification, login, and logout.");
 } finally {
