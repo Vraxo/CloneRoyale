@@ -42,16 +42,16 @@ try {
   assert.equal(removed, 1);
   assert.equal(await restartedStore.resolveSession(expiring.token), null);
 
-  const corrupted = JSON.parse(await readFile(databasePath, "utf8"));
-  corrupted.accounts[0].passwordHash = "not-a-valid-hash";
-  await writeFile(databasePath, JSON.stringify(corrupted));
-  await assert.rejects(restartedStore.authenticate("Knight_Main", "correct horse battery staple"), /invalid format/i);
-
   const concurrent = await Promise.all([
     restartedStore.createAccount("ConcurrentOne", "another sufficiently long password"),
     restartedStore.createAccount("ConcurrentTwo", "another sufficiently long password")
   ]);
   assert.equal(new Set(concurrent.map(item => item.id)).size, 2);
+
+  const corrupted = JSON.parse(await readFile(databasePath, "utf8"));
+  corrupted.accounts[0].passwordHash = "not-a-valid-hash";
+  await writeFile(databasePath, JSON.stringify(corrupted));
+  await assert.rejects(restartedStore.authenticate("Knight_Main", "correct horse battery staple"), /invalid format/i);
 
   console.log("Account foundation tests passed: validation, case-insensitive usernames, password hashing, authentication, persistence, session creation, lookup, revocation, expiry, and concurrent writes.");
 } finally {

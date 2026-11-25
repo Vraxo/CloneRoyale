@@ -63,11 +63,16 @@ function getClientAddress(request: IncomingMessage): string {
 
 function createAuthRateLimiter() {
   const attempts = new Map<string, AuthAttempt>();
+  let requestsSinceCleanup = 0;
   return function allowAttempt(request: IncomingMessage, response: ServerResponse): boolean {
     const now = Date.now();
     const address = getClientAddress(request);
-    for (const [key, value] of attempts) {
-      if (value.resetAt <= now) attempts.delete(key);
+    requestsSinceCleanup += 1;
+    if (requestsSinceCleanup >= 64 || attempts.size >= MAX_AUTH_RATE_LIMIT_ENTRIES) {
+      for (const [key, value] of attempts) {
+        if (value.resetAt <= now) attempts.delete(key);
+      }
+      requestsSinceCleanup = 0;
     }
     let attempt = attempts.get(address);
     if (!attempt) {
