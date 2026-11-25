@@ -324,7 +324,7 @@ test("defaults a spell to the king tower when its lane princess tower is destroy
 });
 
 
-test("launches arrows without emitting an optional spell launch sound", () => {
+test("records an arrows cast without attaching a launch cue", () => {
   const game = createGame();
   game.sides.blue.hand = ["arrows"];
   game.sides.blue.elixir = 10;
@@ -333,7 +333,7 @@ test("launches arrows without emitting an optional spell launch sound", () => {
 
   assert.equal(game.projectiles.length, 1);
   assert.equal(game.projectiles[0].style, "arrows");
-  assert.deepEqual(game.simulationEvents, []);
+  assert.deepEqual(game.simulationEvents, [{ type: "spell-cast", cardId: "arrows", side: "blue" }]);
 });
 
 
