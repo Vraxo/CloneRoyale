@@ -60,6 +60,7 @@ The launcher prints the local and public addresses. Players joining through the 
 Run the checks used during development:
 
 ```sh
+npm run test:architecture
 npm run typecheck
 npm run test:unit:coverage
 npm run test:multiplayer
