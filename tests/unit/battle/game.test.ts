@@ -109,11 +109,13 @@ test("deploys archers using their configured paired formation", () => {
   assert.deepEqual(game.units.map((unit) => unit.kind === "troop" ? unit.movement.formationSlot : null), [-1, 1]);
 });
 
-test("configures the arrows spell preview style", () => {
+test("keeps arrows card data limited to gameplay effects", () => {
   const card = cardById("arrows");
   assert.equal(card.category, "spell");
   if (card.category !== "spell") assert.fail("Arrows must be a spell card");
-  assert.deepEqual(card.preview, { style: "arrows" });
+  assert.equal(card.effect.radius, 132);
+  assert.equal(card.effect.projectile?.duration, 0.36);
+  assert.equal("preview" in card, false);
 });
 
 test("plays fireball with its configured launch sound", () => {
