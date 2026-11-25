@@ -4,7 +4,7 @@ import { BattleUnitFactory } from "./battleUnitFactory";
 import { BattleUnitRenderer } from "./battleUnitRenderer";
 import { BattleProjectileRenderer } from "./battleProjectileRenderer";
 import { BattleArena } from "./battleArena";
-import type { CardId, ReadonlyGameState, Side } from "../../game/types";
+import type { CardId, GameEvent, ReadonlyGameState, Side } from "../../game/types";
 import { cardById } from "../../game/cards";
 import { FIELD_HEIGHT, FIELD_WIDTH, directionFor } from "../../game/state";
 import { getFormationOffsets } from "../../game/formation";
@@ -152,6 +152,14 @@ export class BattleScene {
         for (const material of materials) material.dispose();
       }
     }
+  }
+
+  public consumeEvents(events: readonly GameEvent[], time: number): void {
+    this.unitRenderer.consumeEvents(events, time);
+  }
+
+  public resetAnimations(): void {
+    this.unitRenderer.resetAnimations();
   }
 
   public render(state: ReadonlyGameState): void {

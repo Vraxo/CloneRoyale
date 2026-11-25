@@ -17,8 +17,6 @@ export function updateUnits(state: GameState, dt: number): void {
 
     if (updateUnitDeployment(state, unit, dt)) continue;
 
-    unit.presentation.hitAnim = Math.max(0, (unit.presentation.hitAnim ?? 0) - dt);
-
     if ((unit.stunRemaining ?? 0) > 0) {
       unit.stunRemaining = Math.max(0, (unit.stunRemaining ?? 0) - dt);
       if (unit.kind === "troop") unit.movement.isMoving = false;
@@ -26,8 +24,6 @@ export function updateUnits(state: GameState, dt: number): void {
     }
 
     unit.combat.attackCooldown = Math.max(0, unit.combat.attackCooldown - dt);
-    unit.presentation.attackAnim = Math.max(0, unit.presentation.attackAnim - dt);
-
     if (updateUnitLifetime(unit, dt)) continue;
 
     if (unit.kind === "building") {

@@ -2,7 +2,7 @@ import type { GameState, Side, Tower, Unit } from "./types";
 import { addProjectile } from "./projectiles";
 
 type AttackTarget = Pick<Unit, "id" | "transform"> | Pick<Tower, "id" | "x" | "y">;
-type AttackingUnit = Pick<Unit, "id" | "side" | "type" | "transform" | "combat" | "presentation">;
+type AttackingUnit = Pick<Unit, "id" | "side" | "type" | "transform" | "combat">;
 
 function positionOf(target: AttackTarget): { x: number; y: number } {
   return "transform" in target ? target.transform : target;
@@ -25,7 +25,6 @@ export function attackUnit(
   pendingMeleeAttacks: PendingMeleeAttack[]
 ): void {
   unit.combat.attackCooldown = unit.combat.attackInterval;
-  unit.presentation.attackAnim = 0.32;
   state.simulationEvents.push({ type: "unit-attacked", unitId: unit.id, unitType: unit.type, side: unit.side });
 
   if (unit.combat.attack.type === "melee") {

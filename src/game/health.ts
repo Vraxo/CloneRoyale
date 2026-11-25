@@ -9,7 +9,6 @@ export function damageTarget(state: GameState, targetId: number, damage: number)
     if (wasAlive && unit.health.hp <= 0) {
       state.simulationEvents.push({ type: "unit-died", unitId: unit.id, unitType: unit.type, side: unit.side });
     }
-    unit.presentation.hitAnim = Math.max(unit.presentation.hitAnim ?? 0, 0.16);
     state.effects.push({
       id: state.nextId++,
       x: unit.transform.x,

@@ -1,4 +1,4 @@
-import type { CardId, ReadonlyGameState, Side } from "../../game/types";
+import type { CardId, GameEvent, ReadonlyGameState, Side } from "../../game/types";
 import { BattleScene } from "../render3d/battleScene";
 
 export class ArenaRenderer {
@@ -24,6 +24,14 @@ export class ArenaRenderer {
 
   public clearUnitPreview(): void {
     if (this.initialized) this.scene.clearPreview();
+  }
+
+  public consumeEvents(events: readonly GameEvent[], time: number): void {
+    if (this.initialized) this.scene.consumeEvents(events, time);
+  }
+
+  public resetAnimations(): void {
+    if (this.initialized) this.scene.resetAnimations();
   }
 
   public render(state: ReadonlyGameState): void {
