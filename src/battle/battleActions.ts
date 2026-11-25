@@ -1,4 +1,5 @@
 import type { SoundEffects } from "../audio/soundEffects";
+import { playGameEvents } from "../audio/gameAudio";
 import { cardById } from "../game/cards";
 import { playCard } from "../game/deployment";
 import type { GameHistory } from "../game/history";
@@ -117,8 +118,8 @@ export class BattleActions {
       return;
     }
 
-    for (const event of game.audioEvents) soundEffects.play(event);
-    game.audioEvents = [];
+    playGameEvents(game.simulationEvents, soundEffects);
+    game.simulationEvents = [];
     this.options.replayRecording.recordDeployment(game, side, selectedCard, point.x, point.y);
     this.options.getHistory()?.record(game);
     setSelectedCard(null);

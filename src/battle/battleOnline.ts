@@ -1,4 +1,5 @@
 import type { BattleMusic } from "../audio/battleMusic";
+import { playGameEvents } from "../audio/gameAudio";
 import type { SoundEffects } from "../audio/soundEffects";
 import type { CardId, GameState, Side } from "../game/types";
 import type { ArenaRenderer } from "./render/arenaRenderer";
@@ -70,9 +71,7 @@ export class BattleOnline {
     this.options.setGame(state);
     this.options.music.update(state.time, state.phase);
 
-    for (const event of state.audioEvents) {
-      this.options.soundEffects.play(event);
-    }
+    playGameEvents(state.simulationEvents, this.options.soundEffects);
 
     if (state.gameOver && !previousGameOver) {
       this.options.music.stop();

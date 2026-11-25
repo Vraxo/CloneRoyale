@@ -32,9 +32,7 @@ export function updateTowers(state: GameState, dt: number): void {
       - target.collision.radius;
 
     tower.attackCooldown = tower.attackInterval;
-    state.audioEvents.push(
-      tower.kind === "king" ? "king-tower-attack" : "princess-tower-attack"
-    );
+    state.simulationEvents.push({ type: "tower-attacked", towerId: tower.id, towerKind: tower.kind, side: tower.side });
     addProjectile(
       state,
       tower.side,

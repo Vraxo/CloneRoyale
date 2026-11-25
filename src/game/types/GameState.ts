@@ -4,7 +4,7 @@ import type { Side } from "./Side";
 import type { SideState } from "./SideState";
 import type { Tower } from "./Tower";
 import type { Unit } from "./Unit";
-import type { AudioEvent } from "./AudioEvent";
+import type { GameEvent } from "./GameEvent";
 
 export type MatchPhase = "regulation" | "overtime" | "tiebreaker" | "finished";
 
@@ -22,7 +22,7 @@ export interface GameState {
   nextId: number;
   seed: number;
   events: string[];
-  audioEvents: AudioEvent[];
+  simulationEvents: GameEvent[];
 }
 
 export type DeepReadonly<T> = T extends readonly (infer Item)[]

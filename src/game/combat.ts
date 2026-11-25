@@ -4,7 +4,7 @@ import { moveUnitTowardTarget, keepGroundUnitsOnBridges } from "./movement";
 import { resolveUnitCollisions } from "./collision";
 import { updateUnitLifetime } from "./lifetime";
 import { updateUnitDeployment } from "./unitDeployment";
-import { updateMovementAudio } from "./unitAudio";
+import { updateUnitMovementEvents } from "./unitMovementEvents";
 import { findEnemyUnit, findEnemyTower } from "./targeting";
 
 import { attackUnit, type PendingMeleeAttack } from "./unitAttacks";
@@ -94,7 +94,7 @@ export function updateUnits(state: GameState, dt: number): void {
   for (const unit of state.units) {
     if (unit.health.hp <= 0 || unit.kind === "building") continue;
 
-    updateMovementAudio(unit, state.audioEvents, dt);
+    updateUnitMovementEvents(unit, state.simulationEvents, dt);
   }
 
   resolveUnitCollisions(state);

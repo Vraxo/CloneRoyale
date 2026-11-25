@@ -69,6 +69,14 @@ function addUnit(state: GameState, unit: Unit): void {
   state.units.push(unit);
 }
 
+function hasGameEvent(game: { simulationEvents: unknown[] }, type: string, details: Record<string, unknown> = {}): boolean {
+  return game.simulationEvents.some((value) => {
+    if (!value || typeof value !== "object") return false;
+    const event = value as Record<string, unknown>;
+    return event.type === type && Object.entries(details).every(([key, expected]) => event[key] === expected);
+  });
+}
+
 test("units expire after their configured lifetime", () => {
   const game = createGame();
   const unit = makeUnit(100, "blue", 120, 700, {
@@ -97,7 +105,7 @@ test("deployment appearance completes before a unit can attack", () => {
   assert.equal(deploying.deployment.appearanceDelay, 0);
   assert.equal(deploying.combat.attackCooldown, 0);
   assert.equal(enemy.health.hp, 500);
-  assert.ok(game.audioEvents.includes("giant-deploy"));
+  assert.ok(hasGameEvent(game, "unit-deployed", { unitType: "giant" }));
   assert.ok(game.effects.some((effect) => effect.style === "deployment"));
 });
 
@@ -117,8 +125,8 @@ test("melee units damage an enemy in range and start their attack cooldown", () 
   assert.equal(target.health.hp, 150);
   assert.equal(attacker.combat.attackCooldown, attacker.combat.attackInterval);
   assert.ok(attacker.presentation.attackAnim > 0);
-  assert.ok(game.audioEvents.includes("giant-attack"));
-  assert.ok(game.audioEvents.includes("giant-hit"));
+  assert.ok(hasGameEvent(game, "unit-attacked", { unitType: "giant" }));
+  assert.ok(hasGameEvent(game, "unit-attack-impact", { unitType: "giant" }));
 });
 
 test("units choose the nearest valid enemy rather than the first in the array", () => {
@@ -170,7 +178,7 @@ test("ranged units launch a projectile instead of applying immediate damage", ()
   assert.equal(game.projectiles.length, 1);
   assert.equal(game.projectiles[0].targetId, target.id);
   assert.equal(game.projectiles[0].damage, attacker.combat.damage);
-  assert.ok(game.audioEvents.includes("giant-attack"));
+  assert.ok(hasGameEvent(game, "unit-attacked", { unitType: "giant" }));
 });
 
 test("moving troops emit the footstep sound associated with their unit type", () => {
@@ -184,8 +192,8 @@ test("moving troops emit the footstep sound associated with their unit type", ()
   updateUnits(game, 1 / 30);
 
   assert.equal(unit.movement.isMoving, true);
-  assert.ok(game.audioEvents.includes("giant-step"));
-  assert.equal(unit.movement.footstepCooldown, 0.62);
+  assert.ok(hasGameEvent(game, "unit-stepped", { unitType: "giant" }));
+  assert.equal(unit.movement.stepCooldown, 0.62);
 });
 
 test("princess towers fire at the nearest enemy troop in range", () => {
@@ -204,7 +212,7 @@ test("princess towers fire at the nearest enemy troop in range", () => {
   assert.equal(game.projectiles.length, 1);
   assert.equal(game.projectiles[0].targetId, target.id);
   assert.equal(tower.attackCooldown, tower.attackInterval);
-  assert.ok(game.audioEvents.includes("princess-tower-attack"));
+  assert.ok(hasGameEvent(game, "tower-attacked", { towerKind: "princess" }));
 });
 
 test("king towers remain inactive until activated, then acquire targets", () => {
@@ -232,7 +240,7 @@ test("king towers remain inactive until activated, then acquire targets", () => 
 
   assert.equal(game.projectiles.length, 1);
   assert.equal(game.projectiles[0].targetId, target.id);
-  assert.ok(game.audioEvents.includes("king-tower-attack"));
+  assert.ok(hasGameEvent(game, "tower-attacked", { towerKind: "king" }));
 });
 
 test("projectile impacts apply damage when they reach their target", () => {
@@ -245,7 +253,7 @@ test("projectile impacts apply damage when they reach their target", () => {
 
   assert.equal(target.health.hp, 375);
   assert.equal(game.projectiles.length, 0);
-  assert.ok(game.audioEvents.includes("projectile-impact"));
+  assert.ok(hasGameEvent(game, "projectile-hit", { targetKind: "unit" }));
 });
 
 test("fireball splash damages enemy troops fully, towers partially, and spares allies", () => {
@@ -268,7 +276,7 @@ test("fireball splash damages enemy troops fully, towers partially, and spares a
   assert.equal(ally.health.hp, 500);
   assert.equal(enemyPrincess.hp, originalTowerHp - 28);
   assert.equal(game.projectiles.length, 0);
-  assert.ok(game.audioEvents.includes("fireball-explosion"));
+  assert.ok(hasGameEvent(game, "projectile-exploded", { projectileStyle: "fireball" }));
 });
 
 test("destroying a princess tower activates its side's king tower", () => {
@@ -287,8 +295,8 @@ test("destroying a princess tower activates its side's king tower", () => {
 
   assert.equal(princess.hp, 0);
   assert.equal(king.activated, true);
-  assert.ok(game.audioEvents.includes("crown-earned"));
-  assert.ok(game.audioEvents.includes("king-activation"));
+  assert.ok(hasGameEvent(game, "tower-destroyed", { towerKind: "princess" }));
+  assert.ok(hasGameEvent(game, "tower-activated"));
 });
 
 
@@ -385,7 +393,7 @@ test("ranged troops can target towers when no enemy troops are available", () =>
   assert.equal(game.projectiles[0].targetId, tower.id);
   assert.equal(game.projectiles[0].targetX, tower.x);
   assert.equal(game.projectiles[0].targetY, tower.y);
-  assert.ok(game.audioEvents.includes("giant-attack"));
+  assert.ok(hasGameEvent(game, "unit-attacked", { unitType: "giant" }));
 });
 
 
@@ -547,7 +555,7 @@ test("defeated troops and buildings are skipped before combat and movement updat
       splashRadius: 0
     },
     lifetime: { duration: 10, elapsed: 2 },
-    movement: { speed: 80, isAir: false, isMoving: true, footstepCooldown: 0 }
+    movement: { speed: 80, isAir: false, isMoving: true, stepCooldown: 0 }
   });
   const defeatedBuilding = makeBuilding(502, "blue", 140, 700, {
     health: { hp: 0, maxHp: 500 },
@@ -568,9 +576,9 @@ test("defeated troops and buildings are skipped before combat and movement updat
 
   assert.equal(defeatedTroop.combat.attackCooldown, 0.5);
   assert.equal(defeatedTroop.lifetime?.elapsed, 2);
-  assert.equal(defeatedTroop.movement.footstepCooldown, 0);
+  assert.equal(defeatedTroop.movement.stepCooldown, 0);
   assert.equal(defeatedBuilding.combat.attackCooldown, 0.5);
   assert.equal(defeatedBuilding.lifetime?.elapsed, 2);
   assert.equal(game.projectiles.length, 0);
-  assert.equal(game.audioEvents.includes("giant-step"), false);
+  assert.equal(hasGameEvent(game, "unit-stepped", { unitType: "giant" }), false);
 });

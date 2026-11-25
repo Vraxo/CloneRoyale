@@ -33,6 +33,14 @@ function tower(state: GameState, side: "blue" | "red", kind: "king" | "princess"
   );
 }
 
+function hasGameEvent(game: { simulationEvents: unknown[] }, type: string, details: Record<string, unknown> = {}): boolean {
+  return game.simulationEvents.some((value) => {
+    if (!value || typeof value !== "object") return false;
+    const event = value as Record<string, unknown>;
+    return event.type === type && Object.entries(details).every(([key, expected]) => event[key] === expected);
+  });
+}
+
 test("rejects a card that is not in the player's hand without changing state", () => {
   const game = createGame();
   game.sides.blue.elixir = 10;
@@ -145,7 +153,7 @@ test("launches a spell projectile without spawning a troop", () => {
   assert.equal(game.projectiles[0].targetX, 135);
   assert.equal(game.projectiles[0].targetY, 180);
   assert.equal(game.sides.blue.elixir, 6);
-  assert.ok(game.audioEvents.includes("fireball-launch"));
+  assert.ok(hasGameEvent(game, "spell-cast", { cardId: "fireball" }));
 });
 
 test("elixir regeneration never exceeds the ten-elixir cap", () => {
@@ -168,7 +176,7 @@ test("uses double-elixir regeneration after the two-minute threshold", () => {
   stepGame(game, 0.1, null, true);
 
   assert.ok(Math.abs(game.sides.blue.elixir - (5 + 0.1 / 1.4)) < 0.000001);
-  assert.ok(game.audioEvents.includes("double-elixir"));
+  assert.ok(hasGameEvent(game, "elixir-boost-started", { multiplier: 2 }));
 });
 
 test("uses triple-elixir regeneration in the later part of overtime", () => {
@@ -182,7 +190,7 @@ test("uses triple-elixir regeneration in the later part of overtime", () => {
   stepGame(game, 0.1, null, true);
 
   assert.ok(Math.abs(game.sides.blue.elixir - (5 + 0.1 / (2.8 / 3))) < 0.000001);
-  assert.ok(game.audioEvents.includes("triple-elixir"));
+  assert.ok(hasGameEvent(game, "elixir-boost-started", { multiplier: 3 }));
 });
 
 test("clamps tower damage at zero and activates a king tower when damaged", () => {
@@ -194,7 +202,7 @@ test("clamps tower damage at zero and activates a king tower when damaged", () =
 
   assert.equal(king.hp, 0);
   assert.equal(king.activated, true);
-  assert.ok(game.audioEvents.includes("king-activation"));
+  assert.ok(hasGameEvent(game, "tower-activated"));
 });
 
 test("awards the regulation win to the side with more destroyed princess towers", () => {
@@ -294,7 +302,7 @@ test("awards the overtime win to red when blue loses a princess tower", () => {
   assert.equal(game.gameOver, true);
   assert.equal(game.winner, "red");
   assert.ok(game.events.some((event) => event.includes("Red wins in overtime")));
-  assert.ok(game.audioEvents.includes("match-defeat"));
+  assert.ok(hasGameEvent(game, "match-ended", { winner: "red" }));
 });
 
 
@@ -325,7 +333,7 @@ test("launches arrows without emitting an optional spell launch sound", () => {
 
   assert.equal(game.projectiles.length, 1);
   assert.equal(game.projectiles[0].style, "arrows");
-  assert.deepEqual(game.audioEvents, []);
+  assert.deepEqual(game.simulationEvents, []);
 });
 
 
@@ -340,7 +348,7 @@ test("awards the regulation win to red when blue has more destroyed princess tow
   assert.equal(game.gameOver, true);
   assert.equal(game.winner, "red");
   assert.equal(game.phase, "finished");
-  assert.ok(game.audioEvents.includes("match-defeat"));
+  assert.ok(hasGameEvent(game, "match-ended", { winner: "red" }));
 });
 
 
