@@ -58,7 +58,6 @@ export class BattleOnline {
     }
 
     this.options.music.start(state.time, state.phase);
-    this.options.renderer.setDeploymentArea(state, side, null);
     this.options.renderer.render(state);
     this.options.updateHud();
     this.options.hud.setPaused(false, state);
@@ -77,13 +76,6 @@ export class BattleOnline {
 
     if (state.gameOver && !previousGameOver) {
       this.options.music.stop();
-      this.options.soundEffects.play(
-        state.winner === "draw"
-          ? "match-draw"
-          : state.winner === this.playerSide
-            ? "match-victory"
-            : "match-defeat"
-      );
     }
 
     this.previousGameOver = state.gameOver;
@@ -91,14 +83,7 @@ export class BattleOnline {
 
     if (state.gameOver) {
       this.options.setSelectedCard(null);
-      this.options.renderer.setDeploymentArea(state, this.playerSide, null);
       this.options.renderer.clearUnitPreview();
-    } else {
-      this.options.renderer.setDeploymentArea(
-        state,
-        this.playerSide,
-        this.options.getSelectedCard()
-      );
     }
   }
 

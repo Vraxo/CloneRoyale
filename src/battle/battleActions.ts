@@ -68,7 +68,6 @@ export class BattleActions {
     }
 
     this.clearPreview();
-    this.options.renderer.setDeploymentArea(game, getSide(), getSelectedCard());
     this.options.updateHud();
   }
 
@@ -96,7 +95,6 @@ export class BattleActions {
         ? "That spell target is outside the arena or the card is unavailable."
         : "Invalid deployment. Place troops and buildings in an unlocked deployment area.";
       this.options.updateHud();
-      renderer.setPlacementPreview(point, false);
       return;
     }
 
@@ -107,7 +105,6 @@ export class BattleActions {
       setSelectedCard(null);
       this.placementMessage = `${card.name} deployed.`;
       this.clearPreview();
-      renderer.setDeploymentArea(game, side, null);
       this.options.updateHud();
       return;
     }
@@ -127,7 +124,6 @@ export class BattleActions {
     setSelectedCard(null);
     this.placementMessage = `${card.name} deployed.`;
     this.clearPreview();
-    renderer.setDeploymentArea(game, side, null);
     renderer.render(game);
     this.options.updateHud();
   }
@@ -138,41 +134,28 @@ export class BattleActions {
     const game = getGame();
 
     if (!selectedCard || this.options.isPaused() || game.gameOver || this.options.isReplayActive()) {
-      renderer.setPlacementPreview(null);
-      renderer.setDeploymentArea(game, getSide(), null);
       renderer.clearUnitPreview();
       return;
     }
-
-    renderer.setDeploymentArea(game, getSide(), selectedCard);
     const point = renderer.screenToWorld(event.clientX, event.clientY);
     if (!point) {
-      renderer.setPlacementPreview(null);
       renderer.clearUnitPreview();
       return;
     }
 
     renderer.setUnitPreview(selectedCard, snapToArenaTile(point), getSide());
-    renderer.setPlacementPreview(null);
   }
 
   public clearPointerPreview(): void {
-    this.options.renderer.setPlacementPreview(null);
     this.options.renderer.clearUnitPreview();
   }
 
   public clearSelection(): void {
     this.options.setSelectedCard(null);
     this.clearPreview();
-    this.options.renderer.setDeploymentArea(
-      this.options.getGame(),
-      this.options.getSide(),
-      null
-    );
   }
 
   private clearPreview(): void {
-    this.options.renderer.setPlacementPreview(null);
     this.options.renderer.clearUnitPreview();
   }
 }

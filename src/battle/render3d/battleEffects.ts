@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { ReadonlyGameState } from "../../game/types";
 import { FIELD_WIDTH, FIELD_HEIGHT } from "../../game/state";
+import { effectRenderIdentity } from "./renderIdentity";
 import { createImpactEffect, updateImpactEffect } from "./battleImpactEffects";
 import type { ImpactEffectRig, ImpactStyle } from "./battleImpactEffects";
 
@@ -15,6 +16,7 @@ interface EffectModel extends THREE.Group { fireball?: FireballEffectRig; arrows
 
 export class BattleEffects {
   private readonly effectModels = new Map<number, EffectModel>();
+  private readonly effectModelIdentities = new Map<number, string>();
 
   public constructor(private readonly scene: THREE.Scene) {}
 
@@ -22,7 +24,14 @@ export class BattleEffects {
     const active = new Set<number>();
     for (const effect of state.effects) {
       active.add(effect.id);
+      const identity = effectRenderIdentity(effect);
       let model = this.effectModels.get(effect.id);
+      if (model && this.effectModelIdentities.get(effect.id) !== identity) {
+        this.disposeModel(model);
+        this.effectModels.delete(effect.id);
+        this.effectModelIdentities.delete(effect.id);
+        model = undefined;
+      }
       if (!model) {
         model = new THREE.Group() as EffectModel;
         if (effect.style === "fireball") {
@@ -55,6 +64,7 @@ export class BattleEffects {
         }
         this.scene.add(model);
         this.effectModels.set(effect.id, model);
+        this.effectModelIdentities.set(effect.id, identity);
       }
       model.position.set(effect.x - HALF_WIDTH, 9, effect.y - HALF_HEIGHT);
       const progress = Math.min(1, effect.age / effect.lifetime);
@@ -358,17 +368,22 @@ export class BattleEffects {
     });
   }
 
+  private disposeModel(model: EffectModel): void {
+    this.scene.remove(model);
+    model.traverse(child => {
+      if (!(child instanceof THREE.Mesh)) return;
+      child.geometry.dispose();
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      for (const material of materials) material.dispose();
+    });
+  }
+
   private removeMissing(active: Set<number>): void {
     for (const [id, model] of this.effectModels) {
       if (active.has(id)) continue;
-      this.scene.remove(model);
-      model.traverse(child => {
-        if (!(child instanceof THREE.Mesh)) return;
-        child.geometry.dispose();
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        for (const material of materials) material.dispose();
-      });
+      this.disposeModel(model);
       this.effectModels.delete(id);
+      this.effectModelIdentities.delete(id);
     }
   }
 }

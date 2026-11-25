@@ -3,12 +3,14 @@ import type { Unit } from "../../game/types/Unit";
 import type { BattleMaterials, UnitRig } from "./battleUnitFactory";
 import { BattleUnitFactory } from "./battleUnitFactory";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
+import { unitRenderIdentity } from "./renderIdentity";
 
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
 
 export class BattleUnitRenderer {
   private readonly unitModels = new Map<number, UnitRig>();
+  private readonly unitModelIdentities = new Map<number, string>();
 
   public constructor(
     private readonly scene: THREE.Scene,
@@ -20,10 +22,18 @@ export class BattleUnitRenderer {
     const active = new Set<number>();
     for (const unit of units) {
       active.add(unit.id);
+      const identity = unitRenderIdentity(unit);
       let rig = this.unitModels.get(unit.id);
+      if (rig && this.unitModelIdentities.get(unit.id) !== identity) {
+        this.disposeRig(rig);
+        this.unitModels.delete(unit.id);
+        this.unitModelIdentities.delete(unit.id);
+        rig = undefined;
+      }
       if (!rig) {
         rig = this.unitFactory.create(unit);
         this.unitModels.set(unit.id, rig);
+        this.unitModelIdentities.set(unit.id, identity);
         this.scene.add(rig.root);
       }
 
@@ -119,17 +129,21 @@ export class BattleUnitRenderer {
     }
     for (const [id, rig] of this.unitModels) {
       if (active.has(id)) continue;
-      this.scene.remove(rig.root);
-      rig.root.traverse(child => {
-        if (!(child instanceof THREE.Mesh)) return;
-        child.geometry.dispose();
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        for (const material of materials) {
-          if (!Object.values(this.materials).includes(material as never)) material.dispose();
-        }
-      });
+      this.disposeRig(rig);
       this.unitModels.delete(id);
+      this.unitModelIdentities.delete(id);
     }
   }
 
+  private disposeRig(rig: UnitRig): void {
+    this.scene.remove(rig.root);
+    rig.root.traverse(child => {
+      if (!(child instanceof THREE.Mesh)) return;
+      child.geometry.dispose();
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      for (const material of materials) {
+        if (!Object.values(this.materials).includes(material as never)) material.dispose();
+      }
+    });
+  }
 }

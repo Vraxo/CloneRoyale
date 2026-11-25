@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Projectile } from "../../game/types/Projectile";
 import type { BattleMaterials } from "./battleUnitFactory";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
+import { projectileRenderIdentity } from "./renderIdentity";
 
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
@@ -19,6 +20,7 @@ interface ProjectileModel extends THREE.Group {
 
 export class BattleProjectileRenderer {
   private readonly projectileModels = new Map<number, ProjectileModel>();
+  private readonly projectileModelIdentities = new Map<number, string>();
 
   public constructor(
     private readonly scene: THREE.Scene,
@@ -29,7 +31,14 @@ export class BattleProjectileRenderer {
     const active = new Set<number>();
     for (const projectile of projectiles) {
       active.add(projectile.id);
+      const identity = projectileRenderIdentity(projectile);
       let model = this.projectileModels.get(projectile.id);
+      if (model && this.projectileModelIdentities.get(projectile.id) !== identity) {
+        this.disposeModel(model);
+        this.projectileModels.delete(projectile.id);
+        this.projectileModelIdentities.delete(projectile.id);
+        model = undefined;
+      }
       if (!model) {
         model = new THREE.Group() as ProjectileModel;
         if (projectile.style === "fireball") {
@@ -100,6 +109,7 @@ export class BattleProjectileRenderer {
         }
         this.scene.add(model);
         this.projectileModels.set(projectile.id, model);
+        this.projectileModelIdentities.set(projectile.id, identity);
       }
       model.position.set(projectile.x - HALF_WIDTH,
         projectile.style === "fireball" ? 43 : projectile.style === "fire" ? 47 : projectile.style === "cannon" ? 29 : 24,
@@ -190,19 +200,24 @@ export class BattleProjectileRenderer {
     return { aura, core, flames, trail };
   }
 
+  private disposeModel(model: ProjectileModel): void {
+    this.scene.remove(model);
+    model.traverse(child => {
+      if (!(child instanceof THREE.Mesh)) return;
+      child.geometry.dispose();
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      for (const material of materials) {
+        if (!Object.values(this.materials).includes(material as never)) material.dispose();
+      }
+    });
+  }
+
   private removeMissing(active: Set<number>): void {
     for (const [id, model] of this.projectileModels) {
       if (active.has(id)) continue;
-      this.scene.remove(model);
-      model.traverse(child => {
-        if (!(child instanceof THREE.Mesh)) return;
-        child.geometry.dispose();
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        for (const material of materials) {
-          if (!Object.values(this.materials).includes(material as never)) material.dispose();
-        }
-      });
+      this.disposeModel(model);
       this.projectileModels.delete(id);
+      this.projectileModelIdentities.delete(id);
     }
   }
 }
