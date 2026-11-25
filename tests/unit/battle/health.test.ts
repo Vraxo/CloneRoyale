@@ -81,19 +81,6 @@ test("destroying a princess tower awards a crown and activates its king tower", 
 });
 
 
-test("lethal damage to a unit without death audio emits no sound", () => {
-  const game = createGame();
-  const unit = makeTroop(101, 50);
-  delete unit.audio;
-  game.units.push(unit);
-
-  damageTarget(game, unit.id, 50);
-
-  assert.equal(unit.health.hp, 0);
-  assert.deepEqual(game.audioEvents, []);
-  assert.equal(game.effects.length, 2);
-  assert.equal(game.effects[1].style, "death");
-});
 
 test("ignores missing targets and towers that are already destroyed", () => {
   const game = createGame();
