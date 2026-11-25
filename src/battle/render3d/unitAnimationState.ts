@@ -1,5 +1,4 @@
 import type { GameEvent } from "../../game/types";
-import type { Unit } from "../../game/types/Unit";
 
 const ATTACK_ANIMATION_SECONDS = 0.32;
 const FULL_TURN = Math.PI * 2;
@@ -15,7 +14,7 @@ export class UnitAnimationState {
     }
   }
 
-  public sync(units: readonly Unit[], time: number): void {
+  public sync(units: readonly { id: number }[], time: number): void {
     const activeIds = new Set(units.map(unit => unit.id));
     for (const [unitId, endTime] of this.attackEndsAt) {
       if (!activeIds.has(unitId) || endTime <= time) this.attackEndsAt.delete(unitId);

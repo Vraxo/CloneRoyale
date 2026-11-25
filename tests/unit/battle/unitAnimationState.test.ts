@@ -38,7 +38,7 @@ test("drops attack state when a unit disappears or its animation expires", () =>
     { type: "unit-attacked", unitId: 2, unitType: "archer", side: "red" }
   ], 1);
 
-  animation.sync([{ id: 1 } as never], 1.1);
+  animation.sync([{ id: 1 }], 1.1);
   assert.ok(animation.attackRemaining(1, 1.1) > 0);
   assert.equal(animation.attackRemaining(2, 1.1), 0);
 
