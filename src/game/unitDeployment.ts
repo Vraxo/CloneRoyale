@@ -1,8 +1,7 @@
 import type { GameState, Unit } from "./types";
-import { getUnitAudioEvent } from "./unitAudio";
 
-type DeployingUnit = Pick<Unit, "deployment" | "type" | "transform" | "collision" | "side">;
-type DeploymentState = Pick<GameState, "nextId" | "effects" | "audioEvents">;
+type DeployingUnit = Pick<Unit, "id" | "deployment" | "type" | "transform" | "collision" | "side">;
+type DeploymentState = Pick<GameState, "nextId" | "effects" | "simulationEvents">;
 
 export function updateUnitDeployment(
   state: DeploymentState,
@@ -14,8 +13,7 @@ export function updateUnitDeployment(
     const remaining = Math.max(0, appearanceDelay - dt);
     unit.deployment.appearanceDelay = remaining;
     if (remaining <= 0) {
-      const deploySound = getUnitAudioEvent(unit.type, "deploy");
-      if (deploySound) state.audioEvents.push(deploySound);
+      state.simulationEvents.push({ type: "unit-deployed", unitId: unit.id, unitType: unit.type, side: unit.side });
 
       state.effects.push({
         id: state.nextId++,

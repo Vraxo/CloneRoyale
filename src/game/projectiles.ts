@@ -63,7 +63,7 @@ export function updateProjectiles(state: GameState, dt: number): void {
     if (progress < 1) continue;
 
     if (projectile.splashRadius > 0) {
-      if (projectile.style === "fireball") state.audioEvents.push("fireball-explosion");
+      if (projectile.style === "fireball") state.simulationEvents.push({ type: "projectile-exploded", projectileStyle: "fireball", side: projectile.side });
       applySplash(state, projectile, projectile.targetX, projectile.targetY);
       state.effects.push({
         id: state.nextId++,
@@ -94,9 +94,9 @@ export function updateProjectiles(state: GameState, dt: number): void {
       const towerTarget = state.towers.find((tower) => tower.id === projectile.targetId);
 
       if (unitTarget && unitTarget.health.hp > projectile.damage) {
-        state.audioEvents.push("projectile-impact");
+        state.simulationEvents.push({ type: "projectile-hit", targetKind: "unit", side: projectile.side });
       } else if (towerTarget && towerTarget.hp > projectile.damage) {
-        state.audioEvents.push("tower-hit");
+        state.simulationEvents.push({ type: "projectile-hit", targetKind: "tower", side: projectile.side });
       }
 
       damageTarget(state, projectile.targetId, projectile.damage);

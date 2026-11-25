@@ -117,7 +117,7 @@ export function playCard(
     const x = targetX ?? defaultTower?.x ?? LANE_X[lane];
     const y = targetY ?? defaultTower?.y ?? (side === "blue" ? 180 : 780);
     const { damage, radius, projectile, stunDuration } = card.effect;
-    if (card.audio?.launch) state.audioEvents.push(card.audio.launch);
+    state.simulationEvents.push({ type: "spell-cast", cardId: card.id, side });
 
     if (projectile) {
       addProjectile(

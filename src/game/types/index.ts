@@ -1,4 +1,4 @@
-export type { AudioEvent } from "./AudioEvent";
+export type { GameEvent } from "./GameEvent";
 export type { Side } from "./Side";
 export type { Lane } from "./Lane";
 export type { CardId } from "./CardId";

@@ -37,6 +37,14 @@ function makeTroop(
   };
 }
 
+function hasGameEvent(game: { simulationEvents: unknown[] }, type: string, details: Record<string, unknown> = {}): boolean {
+  return game.simulationEvents.some((value) => {
+    if (!value || typeof value !== "object") return false;
+    const event = value as Record<string, unknown>;
+    return event.type === type && Object.entries(details).every(([key, expected]) => event[key] === expected);
+  });
+}
+
 test("projectiles travel over their duration and deal damage only on impact", () => {
   const game = createGame();
   const target = makeTroop(100, "red", 100, 500);
@@ -127,6 +135,6 @@ test("direct projectiles emit tower-hit audio when a tower survives the impact",
   updateProjectiles(game, 0.12);
 
   assert.equal(tower.hp, originalHp - 100);
-  assert.ok(game.audioEvents.includes("tower-hit"));
-  assert.equal(game.audioEvents.includes("projectile-impact"), false);
+  assert.ok(hasGameEvent(game, "projectile-hit", { targetKind: "tower" }));
+  assert.equal(hasGameEvent(game, "projectile-hit", { targetKind: "unit" }), false);
 });

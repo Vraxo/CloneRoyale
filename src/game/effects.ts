@@ -12,7 +12,7 @@ export function updateEffects(state: GameState, dt: number): void {
 
     for (const volleyTime of ARROWS_VOLLEY_TIMES) {
       if (previousAge <= volleyTime && effect.age > volleyTime) {
-        state.audioEvents.push("arrows-impact");
+        state.simulationEvents.push({ type: "projectile-volley-landed", spell: "arrows", volleyIndex: ARROWS_VOLLEY_TIMES.indexOf(volleyTime) as 0 | 1 | 2 });
       }
     }
   }

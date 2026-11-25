@@ -82,7 +82,7 @@ Browser storage, network transport, account persistence, browser APIs and server
 
 These are acknowledged seams in the current implementation, not reasons for a broad rewrite:
 
-1. **Presentation data in game state.** `UnitPresentation` currently carries animation cues, and units carry audio cue metadata. Keep these as contained compatibility seams; do not add renderer objects, sound players or asset paths to the core. A future change should separate semantic simulation signals from their visual and audio interpretation.
+1. **Presentation interpretation of simulation events.** The core emits typed `GameEvent` facts without sound identifiers or asset paths. `src/audio/gameAudio.ts` translates those facts into audio cues, while `src/audio/soundEffects.ts` owns playback. Keep visual and audio interpretation outside the core; `UnitPresentation` remains a contained animation-state seam.
 2. **Battle orchestration.** `BattleController` remains the browser battle coordinator and owns some match lifecycle state. Keep it as an orchestration point; extract only cohesive responsibilities with independent ownership, not forwarding-only manager classes.
 3. **Host scheduling.** Browser, server and headless hosts have separate scheduling loops. They already share the game step and fixed simulation interval. Consolidate only shared policy, not host-specific timing.
 4. **Boundary enforcement.** `npm run test:architecture` checks that the game core and card definitions import only from their allowed domain roots and do not reference browser, rendering, network or host-runtime globals. Keep this check targeted rather than growing it into a general architecture framework.

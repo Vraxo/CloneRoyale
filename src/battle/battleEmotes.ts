@@ -1,5 +1,6 @@
 import type { BattleController } from "../app/battleController";
-import type { AudioEvent, Side } from "../game/types";
+import type { AudioEvent } from "../audio/AudioEvent";
+import type { Side } from "../game/types";
 
 const BATTLE_EMOTES = [
   { label: "Good game!" },

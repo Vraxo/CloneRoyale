@@ -1,5 +1,6 @@
 import { createBattleMusic, type BattleMusic } from "../audio/battleMusic";
 import { createSoundEffects, type SoundEffects } from "../audio/soundEffects";
+import { playGameEvents } from "../audio/gameAudio";
 import { createGame, SIMULATION_STEP, stepGame } from "../game/simulation";
 import { createGameHistory } from "../game/history";
 import { isBattleReplay, type BattleReplay } from "../game/replay";
@@ -164,7 +165,7 @@ export class BattleController {
     const replayState = this.replayPlayback.seek(tick);
     if (!replayState) return;
     this.game = replayState;
-    this.game.audioEvents = [];
+    this.game.simulationEvents = [];
     this.simulation.reset();
     this.music.seek(this.game.time, this.game.phase);
     this.renderer.render(this.game);
@@ -342,8 +343,8 @@ export class BattleController {
     if (this.replayPlayback.isActive) {
       this.game = this.replayPlayback.step() ?? this.game;
       this.music.update(this.game.time, this.game.phase);
-      for (const event of this.game.audioEvents) this.soundEffects.play(event);
-      this.game.audioEvents = [];
+      playGameEvents(this.game.simulationEvents, this.soundEffects);
+      this.game.simulationEvents = [];
       if (this.replayPlayback.isFinished) {
         this.paused = true;
         this.music.setPaused(true);
@@ -355,8 +356,8 @@ export class BattleController {
     if (this.game.time === previousTime) return;
 
     this.music.update(this.game.time, this.game.phase);
-    for (const event of this.game.audioEvents) this.soundEffects.play(event);
-    this.game.audioEvents = [];
+    playGameEvents(this.game.simulationEvents, this.soundEffects);
+    this.game.simulationEvents = [];
     this.history?.record(this.game);
 
     if (this.game.gameOver) {

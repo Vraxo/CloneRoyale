@@ -1,9 +1,8 @@
 import type { GameState, Side, Tower, Unit } from "./types";
 import { addProjectile } from "./projectiles";
-import { getUnitAudioEvent } from "./unitAudio";
 
 type AttackTarget = Pick<Unit, "id" | "transform"> | Pick<Tower, "id" | "x" | "y">;
-type AttackingUnit = Pick<Unit, "side" | "type" | "transform" | "combat" | "presentation">;
+type AttackingUnit = Pick<Unit, "id" | "side" | "type" | "transform" | "combat" | "presentation">;
 
 function positionOf(target: AttackTarget): { x: number; y: number } {
   return "transform" in target ? target.transform : target;
@@ -27,8 +26,7 @@ export function attackUnit(
 ): void {
   unit.combat.attackCooldown = unit.combat.attackInterval;
   unit.presentation.attackAnim = 0.32;
-  const attackSound = getUnitAudioEvent(unit.type, "attack");
-  if (attackSound) state.audioEvents.push(attackSound);
+  state.simulationEvents.push({ type: "unit-attacked", unitId: unit.id, unitType: unit.type, side: unit.side });
 
   if (unit.combat.attack.type === "melee") {
     const targetPosition = positionOf(target);
@@ -41,8 +39,7 @@ export function attackUnit(
       splashRadius: unit.combat.splashRadius,
       effectStyle: unit.type === "valkyrie" ? "spin" : unit.type === "giant" ? "blunt" : "slash"
     });
-    const hitSound = getUnitAudioEvent(unit.type, "hit");
-    if (hitSound) state.audioEvents.push(hitSound);
+    state.simulationEvents.push({ type: "unit-attack-impact", unitId: unit.id, unitType: unit.type, side: unit.side });
     return;
   }
 

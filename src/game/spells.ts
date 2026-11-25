@@ -30,7 +30,7 @@ export function resolveZap(
     }
   }
 
-  state.audioEvents.push("zap-impact");
+  state.simulationEvents.push({ type: "spell-resolved", spell: "zap", side });
   state.effects.push({
     id: state.nextId++,
     x,

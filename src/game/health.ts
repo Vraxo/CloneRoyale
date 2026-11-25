@@ -1,6 +1,5 @@
 import type { GameState } from "./types";
 import { addEvent } from "./state";
-import { getUnitAudioEvent } from "./unitAudio";
 
 export function damageTarget(state: GameState, targetId: number, damage: number): void {
   const unit = state.units.find((candidate) => candidate.id === targetId);
@@ -8,8 +7,7 @@ export function damageTarget(state: GameState, targetId: number, damage: number)
     const wasAlive = unit.health.hp > 0;
     unit.health.hp -= damage;
     if (wasAlive && unit.health.hp <= 0) {
-      const deathSound = getUnitAudioEvent(unit.type, "death");
-      if (deathSound) state.audioEvents.push(deathSound);
+      state.simulationEvents.push({ type: "unit-died", unitId: unit.id, unitType: unit.type, side: unit.side });
     }
     unit.presentation.hitAnim = Math.max(unit.presentation.hitAnim ?? 0, 0.16);
     state.effects.push({
@@ -66,23 +64,23 @@ export function damageTarget(state: GameState, targetId: number, damage: number)
 
   if (tower.kind === "king" && !tower.activated) {
     tower.activated = true;
-    state.audioEvents.push("king-activation");
+    state.simulationEvents.push({ type: "tower-activated", towerId: tower.id, side: tower.side });
   }
 
   if (tower.hp === 0) {
     addEvent(state, `${tower.side === "blue" ? "Blue" : "Red"} ${tower.kind} tower destroyed!`);
 
     if (tower.kind === "princess") {
-      state.audioEvents.push("tower-destroyed", "crown-earned");
+      state.simulationEvents.push({ type: "tower-destroyed", towerId: tower.id, towerKind: "princess", side: tower.side });
       const king = state.towers.find((candidate) =>
         candidate.side === tower.side && candidate.kind === "king"
       );
       if (king && !king.activated) {
         king.activated = true;
-        state.audioEvents.push("king-activation");
+        state.simulationEvents.push({ type: "tower-activated", towerId: king.id, side: king.side });
       }
     } else {
-      state.audioEvents.push("king-tower-destroyed");
+      state.simulationEvents.push({ type: "tower-destroyed", towerId: tower.id, towerKind: "king", side: tower.side });
     }
   }
 }

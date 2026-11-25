@@ -42,7 +42,7 @@ export interface UnitMovement {
   isAir: boolean;
   formationSlot?: -1 | 1;
   isMoving?: boolean;
-  footstepCooldown?: number;
+  stepCooldown?: number;
 }
 
 export interface UnitCombat {

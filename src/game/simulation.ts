@@ -73,7 +73,7 @@ export function createGame(seed = 20261115): GameState {
     nextId: 1,
     seed: safeSeed === 0 ? 1 : safeSeed,
     events: ["Both commanders are ready."],
-    audioEvents: []
+    simulationEvents: []
   };
 
   addTower(state, "red", "princess", "left", LANE_X.left, PRINCESS_TOWER_Y);
@@ -96,14 +96,13 @@ function finishGame(state: GameState, winner: Side | "draw", message: string): v
   state.gameOver = true;
   state.phase = "finished";
   state.winner = winner;
-  if (winner === "draw") state.audioEvents.push("match-draw");
-  else state.audioEvents.push(winner === "blue" ? "match-victory" : "match-defeat");
+  state.simulationEvents.push({ type: "match-ended", winner });
   addEvent(state, message);
 }
 
 function beginOvertime(state: GameState): void {
   state.phase = "overtime";
-  state.audioEvents.push("overtime-start");
+  state.simulationEvents.push({ type: "match-phase-changed", phase: "overtime" });
   state.overtimeStartCrowns = {
     blue: crownCount(state, "blue"),
     red: crownCount(state, "red")
@@ -113,6 +112,7 @@ function beginOvertime(state: GameState): void {
 
 function beginTiebreaker(state: GameState): void {
   state.phase = "tiebreaker";
+  state.simulationEvents.push({ type: "match-phase-changed", phase: "tiebreaker" });
   state.units = [];
   state.projectiles = [];
   state.effects = [];
@@ -213,7 +213,7 @@ function emitCountdownEvents(
   for (let seconds = 10; seconds >= 1; seconds -= 1) {
     const triggerTime = endTime - seconds;
     if (previousTime < triggerTime && currentTime >= triggerTime) {
-      state.audioEvents.push(`countdown-${seconds}` as import("./types").AudioEvent);
+      state.simulationEvents.push({ type: "countdown-started", seconds: seconds as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 });
     }
   }
 }
@@ -226,7 +226,7 @@ export function stepGame(
 ): void {
   if (state.gameOver) return;
 
-  state.audioEvents = [];
+  state.simulationEvents = [];
   const previousTime = state.time;
   state.time += dt;
 
@@ -245,13 +245,13 @@ export function stepGame(
     previousTime < MATCH_RULES.doubleElixirStartsAt
     && state.time >= MATCH_RULES.doubleElixirStartsAt
   ) {
-    state.audioEvents.push("double-elixir");
+    state.simulationEvents.push({ type: "elixir-boost-started", multiplier: 2 });
   }
 
   const tripleElixirStartsAt =
     MATCH_RULES.regulationSeconds + MATCH_RULES.overtimeTripleElixirStartsAt;
   if (previousTime < tripleElixirStartsAt && state.time >= tripleElixirStartsAt) {
-    state.audioEvents.push("triple-elixir");
+    state.simulationEvents.push({ type: "elixir-boost-started", multiplier: 3 });
   }
 
   if (state.phase === "tiebreaker") {

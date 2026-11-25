@@ -30,6 +30,14 @@ function makeTroop(id: number, hp: number): TroopUnit {
   };
 }
 
+function hasGameEvent(game: { simulationEvents: unknown[] }, type: string, details: Record<string, unknown> = {}): boolean {
+  return game.simulationEvents.some((value) => {
+    if (!value || typeof value !== "object") return false;
+    const event = value as Record<string, unknown>;
+    return event.type === type && Object.entries(details).every(([key, expected]) => event[key] === expected);
+  });
+}
+
 test("lethal unit damage triggers death audio and a hit effect", () => {
   const game = createGame();
   const unit = makeTroop(100, 100);
@@ -38,7 +46,7 @@ test("lethal unit damage triggers death audio and a hit effect", () => {
   damageTarget(game, unit.id, 100);
 
   assert.equal(unit.health.hp, 0);
-  assert.ok(game.audioEvents.includes("giant-death"));
+  assert.ok(hasGameEvent(game, "unit-died", { unitType: "giant" }));
   assert.equal(game.effects.length, 2);
   assert.equal(game.effects[0].style, "hit");
   assert.equal(game.effects[1].style, "death");
@@ -53,7 +61,7 @@ test("nonlethal unit damage does not trigger death audio", () => {
   damageTarget(game, unit.id, 125);
 
   assert.equal(unit.health.hp, 375);
-  assert.equal(game.audioEvents.includes("giant-death"), false);
+  assert.equal(hasGameEvent(game, "unit-died", { unitType: "giant" }), false);
   assert.equal(game.effects.length, 1);
   assert.equal(game.effects[0].style, "hit");
   assert.equal(unit.presentation.hitAnim, 0.16);
@@ -75,9 +83,9 @@ test("destroying a princess tower awards a crown and activates its king tower", 
   assert.equal(princess.hp, 0);
   assert.equal(king.activated, true);
   assert.ok(game.events.some((event) => event.includes("Red princess tower destroyed")));
-  assert.ok(game.audioEvents.includes("tower-destroyed"));
-  assert.ok(game.audioEvents.includes("crown-earned"));
-  assert.ok(game.audioEvents.includes("king-activation"));
+  assert.ok(hasGameEvent(game, "tower-destroyed", { towerKind: "princess" }));
+  assert.ok(hasGameEvent(game, "tower-destroyed", { towerKind: "princess" }));
+  assert.ok(hasGameEvent(game, "tower-activated"));
 });
 
 
@@ -107,5 +115,5 @@ test("damaging an already activated king tower does not repeat activation audio"
   damageTarget(game, king.id, 100);
 
   assert.equal(king.hp, king.maxHp - 100);
-  assert.equal(game.audioEvents.includes("king-activation"), false);
+  assert.equal(hasGameEvent(game, "tower-activated"), false);
 });

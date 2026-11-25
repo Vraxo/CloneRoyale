@@ -13,5 +13,4 @@ export const FIREBALL_CARD: SpellCardDefinition = {
       duration: 0.55
     }
   },
-  audio: { launch: "fireball-launch" }
 };

@@ -1,4 +1,4 @@
-import type { AudioEvent } from "../game/types";
+import type { AudioEvent } from "./AudioEvent";
 
 export interface SoundEffects {
   play(event: AudioEvent): void;

@@ -10,7 +10,4 @@ export const ZAP_CARD: SpellCardDefinition = {
     radius: 92,
     stunDuration: 0.5
   },
-  audio: {
-    launch: "zap-cast"
-  }
 };

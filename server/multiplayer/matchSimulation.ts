@@ -50,7 +50,7 @@ export function createMatchSimulation(options: MatchSimulationOptions) {
           });
       }
 
-      state.audioEvents = [];
+      state.simulationEvents = [];
     }
   }
 
