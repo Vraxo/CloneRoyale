@@ -113,12 +113,18 @@ export class BattleScene {
   public async prepare(): Promise<void> {
     this.resize();
 
-    const unitTypes = [...new Set(
-      Object.values(CARDS).flatMap(card =>
-        card.category === "spell" ? [] : [card.unit.identity.type]
-      )
-    )];
-    const preparationModels = this.unitRenderer.createPreparationModels(unitTypes);
+    const unitModels = Object.values(CARDS).flatMap(card =>
+      card.category === "spell"
+        ? []
+        : [{
+            type: card.unit.identity.type,
+            kind: card.category === "building" ? "building" as const : "troop" as const
+          }]
+    );
+    const uniqueModels = [...new Map(
+      unitModels.map(model => [model.type, model])
+    ).values()];
+    const preparationModels = this.unitRenderer.createPreparationModels(uniqueModels);
 
     try {
       await this.renderer.compileAsync(this.scene, this.camera);
