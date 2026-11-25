@@ -58,6 +58,7 @@ export class BattleScene {
   private readonly resizeObserver: ResizeObserver;
   private frame = 0;
   private active = false;
+  private preparation: Promise<void> | null = null;
 
   public constructor(private readonly host: HTMLElement) {
     this.canvas.className = "three-battle-canvas";
@@ -110,7 +111,17 @@ export class BattleScene {
     this.resize();
   }
 
-  public async prepare(): Promise<void> {
+  public prepare(): Promise<void> {
+    if (this.preparation) return this.preparation;
+
+    this.preparation = this.prepareScene().catch(error => {
+      this.preparation = null;
+      throw error;
+    });
+    return this.preparation;
+  }
+
+  private async prepareScene(): Promise<void> {
     this.resize();
 
     const unitModels = Object.values(CARDS).flatMap(card =>
