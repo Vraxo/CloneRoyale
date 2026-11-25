@@ -31,6 +31,7 @@ const urls = ["/", ...files.map(file => file.path)];
 
 const worker = `const CACHE_NAME = ${JSON.stringify(cacheName)};
 const PRECACHE_URLS = ${JSON.stringify(urls)};
+let updateStaged = false;
 
 async function notifyClients(message) {
   const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
@@ -88,6 +89,7 @@ async function stageUpdate() {
       if (!response.ok) throw new Error("Could not stage " + url + " (" + response.status + ").");
       await cache.put(url, response);
     }
+    updateStaged = true;
   } catch (error) {
     await caches.delete(CACHE_NAME);
     throw error;
@@ -102,8 +104,10 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    const previousNames = (await caches.keys()).filter(name => name.startsWith("clone-royale-") && name !== CACHE_NAME);
-    await Promise.all(previousNames.map(name => caches.delete(name)));
+    if (updateStaged) {
+      const previousNames = (await caches.keys()).filter(name => name.startsWith("clone-royale-") && name !== CACHE_NAME);
+      await Promise.all(previousNames.map(name => caches.delete(name)));
+    }
     await self.clients.claim();
   })());
 });
