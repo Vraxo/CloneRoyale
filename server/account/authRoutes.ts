@@ -16,6 +16,8 @@ interface AuthAttempt {
 const SESSION_COOKIE = "clone_royale_session";
 const AUTH_WINDOW_MS = 15 * 60 * 1000;
 const AUTH_ATTEMPT_LIMIT = 10;
+const MAX_AUTH_RATE_LIMIT_ENTRIES = 5000;
+const TRUSTED_PROXIES = new Set((process.env.CLONEROYALE_TRUSTED_PROXIES ?? "").split(",").map(address => address.trim()).filter(Boolean));
 
 function readSessionCookie(request: IncomingMessage): string {
   const cookies = request.headers.cookie?.split(";") ?? [];
@@ -44,50 +46,49 @@ function createSessionCookie(token: string, maxAge: number): string {
   ].join("; ");
 }
 
+function getClientAddress(request: IncomingMessage): string {
+  const remoteAddress = request.socket.remoteAddress ?? "unknown";
+  if (!TRUSTED_PROXIES.has(remoteAddress)) return remoteAddress;
+  const forwarded = request.headers["x-forwarded-for"];
+  if (typeof forwarded !== "string") return remoteAddress;
+  const chain = [...forwarded.split(",").map(address => address.trim()).filter(Boolean), remoteAddress];
+  let index = chain.length - 1;
+  while (index > 0) {
+    const candidate = chain[index];
+    if (!candidate || !TRUSTED_PROXIES.has(candidate)) break;
+    index -= 1;
+  }
+  return chain[index] ?? remoteAddress;
+}
+
 function createAuthRateLimiter() {
   const attempts = new Map<string, AuthAttempt>();
-
-  return function allowAttempt(
-    request: IncomingMessage,
-    response: ServerResponse
-  ): boolean {
+  let requestsSinceCleanup = 0;
+  return function allowAttempt(request: IncomingMessage, response: ServerResponse): boolean {
     const now = Date.now();
-    const address = request.socket.remoteAddress ?? "unknown";
+    const address = getClientAddress(request);
+    requestsSinceCleanup += 1;
+    if (requestsSinceCleanup >= 64 || attempts.size >= MAX_AUTH_RATE_LIMIT_ENTRIES) {
+      for (const [key, value] of attempts) {
+        if (value.resetAt <= now) attempts.delete(key);
+      }
+      requestsSinceCleanup = 0;
+    }
     let attempt = attempts.get(address);
-
-    if (!attempt || attempt.resetAt <= now) {
-      attempt = {
-        count: 0,
-        resetAt: now + AUTH_WINDOW_MS
-      };
+    if (!attempt) {
+      if (attempts.size >= MAX_AUTH_RATE_LIMIT_ENTRIES) {
+        sendJson(response, 429, { error: "Authentication is temporarily busy. Please try again later." }, { "retry-after": "60" });
+        return false;
+      }
+      attempt = { count: 0, resetAt: now + AUTH_WINDOW_MS };
       attempts.set(address, attempt);
     }
-
     if (attempt.count >= AUTH_ATTEMPT_LIMIT) {
-      const retryAfter = Math.max(
-        1,
-        Math.ceil((attempt.resetAt - now) / 1000)
-      );
-
-      sendJson(
-        response,
-        429,
-        { error: "Too many authentication attempts. Please try again later." },
-        { "retry-after": String(retryAfter) }
-      );
+      const retryAfter = Math.max(1, Math.ceil((attempt.resetAt - now) / 1000));
+      sendJson(response, 429, { error: "Too many authentication attempts. Please try again later." }, { "retry-after": String(retryAfter) });
       return false;
     }
-
     attempt.count += 1;
-
-    if (attempts.size > 5000) {
-      for (const [key, value] of attempts) {
-        if (value.resetAt <= now) {
-          attempts.delete(key);
-        }
-      }
-    }
-
     return true;
   };
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createAccountStore } from "../dist-server/services.js";
@@ -47,6 +47,11 @@ try {
     restartedStore.createAccount("ConcurrentTwo", "another sufficiently long password")
   ]);
   assert.equal(new Set(concurrent.map(item => item.id)).size, 2);
+
+  const corrupted = JSON.parse(await readFile(databasePath, "utf8"));
+  corrupted.accounts[0].passwordHash = "not-a-valid-hash";
+  await writeFile(databasePath, JSON.stringify(corrupted));
+  await assert.rejects(restartedStore.authenticate("Knight_Main", "correct horse battery staple"), /invalid format/i);
 
   console.log("Account foundation tests passed: validation, case-insensitive usernames, password hashing, authentication, persistence, session creation, lookup, revocation, expiry, and concurrent writes.");
 } finally {
