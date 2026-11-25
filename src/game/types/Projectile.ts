@@ -12,5 +12,6 @@ export interface Projectile {
   duration: number;
   damage: number;
   splashRadius: number;
+  towerDamageMultiplier: number;
   style: "arrow" | "fire" | "cannon" | "fireball" | "arrows";
 }

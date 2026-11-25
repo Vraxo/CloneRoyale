@@ -12,7 +12,8 @@ export function addProjectile(
   damage: number,
   splashRadius: number,
   style: Projectile["style"],
-  duration: number
+  duration: number,
+  towerDamageMultiplier = 1
 ): void {
   state.projectiles.push({
     id: state.nextId++,
@@ -26,13 +27,12 @@ export function addProjectile(
     duration: Math.max(0.12, duration),
     damage,
     splashRadius,
+    towerDamageMultiplier,
     style
   });
 }
 
 function applySplash(state: GameState, projectile: Projectile, x: number, y: number): void {
-  const spell = projectile.style === "fireball" || projectile.style === "arrows";
-
   for (const unit of state.units) {
     if (unit.side === projectile.side || unit.health.hp <= 0) continue;
     if ((unit.deployment.appearanceDelay) > 0) continue;
@@ -44,7 +44,7 @@ function applySplash(state: GameState, projectile: Projectile, x: number, y: num
   for (const tower of state.towers) {
     if (tower.side === projectile.side || tower.hp <= 0) continue;
     if (Math.hypot(tower.x - x, tower.y - y) <= projectile.splashRadius + tower.radius) {
-      damageTarget(state, tower.id, spell ? Math.round(projectile.damage * 0.28) : projectile.damage);
+      damageTarget(state, tower.id, Math.round(projectile.damage * projectile.towerDamageMultiplier));
     }
   }
 }

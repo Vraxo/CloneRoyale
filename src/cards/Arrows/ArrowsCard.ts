@@ -7,6 +7,7 @@ export const ARROWS_CARD: SpellCardDefinition = {
   category: "spell",
   effect: {
     damage: 132,
+    towerDamageMultiplier: 0.28,
     radius: 132,
     projectile: {
       style: "arrows",

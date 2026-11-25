@@ -8,7 +8,8 @@ export function resolveZap(
   y: number,
   damage: number,
   radius: number,
-  stunDuration: number
+  stunDuration: number,
+  towerDamageMultiplier: number
 ): void {
   for (const unit of state.units) {
     if (unit.side === side || unit.health.hp <= 0 || unit.deployment.appearanceDelay > 0) continue;
@@ -24,7 +25,7 @@ export function resolveZap(
     if (tower.side === side || tower.hp <= 0) continue;
     if (Math.hypot(tower.x - x, tower.y - y) > radius + tower.radius) continue;
 
-    damageTarget(state, tower.id, Math.round(damage * 0.28));
+    damageTarget(state, tower.id, Math.round(damage * towerDamageMultiplier));
     if (tower.hp > 0) {
       tower.stunRemaining = Math.max(tower.stunRemaining ?? 0, stunDuration);
     }

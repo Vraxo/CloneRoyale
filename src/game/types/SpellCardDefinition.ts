@@ -5,6 +5,7 @@ export interface SpellCardDefinition extends CardDefinitionBase {
   effect: {
     damage: number;
     radius: number;
+    towerDamageMultiplier: number;
     projectile?: {
       style: "fireball" | "arrows";
       duration: number;

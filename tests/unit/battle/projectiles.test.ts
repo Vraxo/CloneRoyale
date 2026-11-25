@@ -124,6 +124,21 @@ test("non-spell splash projectiles deal full damage to enemy towers", () => {
 });
 
 
+test("spell splash projectiles apply their explicit tower damage multiplier", () => {
+  const game = createGame();
+  const tower = game.towers.find((candidate) =>
+    candidate.side === "red" && candidate.kind === "princess" && candidate.lane === "left"
+  );
+  assert.ok(tower);
+  const originalHp = tower.hp;
+
+  addProjectile(game, "blue", tower.x, tower.y - 100, null, tower.x, tower.y, 325, 92, "fireball", 0.12, 0.28);
+  updateProjectiles(game, 0.12);
+
+  assert.equal(tower.hp, originalHp - Math.round(325 * 0.28));
+});
+
+
 test("direct projectiles emit tower-hit audio when a tower survives the impact", () => {
   const game = createGame();
   const tower = game.towers.find((candidate) =>

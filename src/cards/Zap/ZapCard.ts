@@ -8,6 +8,7 @@ export const ZAP_CARD: SpellCardDefinition = {
   effect: {
     damage: 100,
     radius: 92,
+    towerDamageMultiplier: 0.28,
     stunDuration: 0.5
   },
 };

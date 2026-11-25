@@ -114,7 +114,7 @@ export function playCard(
       ?? enemyTowers.find((tower) => tower.kind === "king");
     const x = targetX ?? defaultTower?.x ?? LANE_X[lane];
     const y = targetY ?? defaultTower?.y ?? (side === "blue" ? 180 : 780);
-    const { damage, radius, projectile, stunDuration } = card.effect;
+    const { damage, radius, projectile, stunDuration, towerDamageMultiplier } = card.effect;
     state.simulationEvents.push({ type: "spell-cast", cardId: card.id, side });
 
     if (projectile) {
@@ -129,10 +129,11 @@ export function playCard(
         damage,
         radius,
         projectile.style,
-        projectile.duration
+        projectile.duration,
+        towerDamageMultiplier
       );
     } else if (stunDuration !== undefined) {
-      resolveZap(state, side, x, y, damage, radius, stunDuration);
+      resolveZap(state, side, x, y, damage, radius, stunDuration, towerDamageMultiplier);
     }
   } else {
     spawnCard(state, side, card, lane, placement);
