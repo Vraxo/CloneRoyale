@@ -9,7 +9,7 @@ export function initializeUpdateManager(): void {
   let applyingUpdate = false;
 
   function showUpdate(): void {
-    updatePanel.hidden = false;
+    updatePanel!.hidden = false;
   }
 
   function checkWaitingWorker(): void {
