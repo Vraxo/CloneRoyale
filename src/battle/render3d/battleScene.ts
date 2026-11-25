@@ -8,6 +8,7 @@ import type { CardId, GameEvent, ReadonlyGameState, Side } from "../../game/type
 import { cardById } from "../../game/cards";
 import { FIELD_HEIGHT, FIELD_WIDTH, directionFor } from "../../game/state";
 import { getFormationOffsets } from "../../game/formation";
+import { spellPreviewColor } from "./projectilePresentation";
 
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
@@ -122,7 +123,7 @@ export class BattleScene {
     if (card.category === "spell") {
       const ring = new THREE.Mesh(
         new THREE.CircleGeometry(card.effect.radius, 48),
-        new THREE.MeshBasicMaterial({ color: card.preview?.style === "arrows" ? "#e5c47f" : "#ff8b3d", transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: spellPreviewColor(card.id), transparent: true, opacity: 0.22, side: THREE.DoubleSide })
       );
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(point.x - HALF_WIDTH, 9, point.y - HALF_HEIGHT);

@@ -45,7 +45,7 @@ Own game rules and data: state, cards, deployment, movement, combat, targeting, 
 - Keep this code independent of browser APIs, DOM, Three.js, Web Audio, WebSocket, filesystem and server services.
 - Keep gameplay decisions here. Input and presentation may request or display an outcome; they must not calculate the rules themselves.
 - Simulation decisions must use the simulation's seeded random state.
-- Keep card definitions declarative. Add card-specific logic only when a mechanic genuinely differs from the generic systems.
+- Keep card definitions declarative and limited to gameplay data: cost, deployment, unit stats, targeting, and spell effects. Projectile appearance and spell-preview styling belong in the battle presentation layer, keyed from semantic source identity. Add card-specific logic only when a mechanic genuinely differs from the generic systems.
 - Keep replay serialization and playback mechanics here; keep replay browsing, sharing and browser persistence outside the core.
 
 ### Hosts and application coordination
@@ -60,7 +60,7 @@ The browser application, multiplayer server and headless runner are different ho
 ### Presentation — `src/battle/render/`, `src/battle/render3d/`, and `src/audio/`
 
 - Renderers consume game state and own visual resources, transforms, animation playback and cleanup.
-- Keep gameplay damage rules explicit in simulation state and card definitions; do not infer them from projectile visual styles.
+- Keep gameplay damage rules explicit in simulation state and card definitions; do not infer them from projectile visuals. Projectiles retain semantic source identity (unit, spell, or tower), while `src/battle/render3d/projectilePresentation.ts` maps that identity to renderer-specific models and preview colors.
 - Derive presentation-only values from simulation facts in the renderer. For example, projectile travel positions are interpolated from start/target coordinates and elapsed simulation time; they are not stored as duplicate game state.
 - Presentation may interpret simulation output, but must not decide damage, targeting, movement outcomes, deployment validity or match results.
 - Keep Three.js types and objects out of the game core.

@@ -43,7 +43,7 @@ export function updateTowers(state: GameState, dt: number): void {
       target.transform.y,
       tower.damage,
       0,
-      "arrow",
+      { kind: "tower", towerKind: tower.kind },
       nearestDistance / 480
     );
   }

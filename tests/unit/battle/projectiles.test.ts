@@ -50,7 +50,7 @@ test("projectiles travel over their duration and deal damage only on impact", ()
   const target = makeTroop(100, "red", 100, 500);
   game.units.push(target);
 
-  addProjectile(game, "blue", 0, 500, target.id, 100, 500, 125, 0, "arrow", 0.2);
+  addProjectile(game, "blue", 0, 500, target.id, 100, 500, 125, 0, { kind: "unit", unitType: "archer" }, 0.2);
 
   updateProjectiles(game, 0.1);
 
@@ -80,7 +80,7 @@ test("splash damage respects radius and excludes allies, defeated, and deploying
   });
   game.units.push(edgeTarget, outsideTarget, ally, defeated, appearing);
 
-  addProjectile(game, "blue", 100, 500, null, 100, 500, 100, 20, "fireball", 0.12, 0.28);
+  addProjectile(game, "blue", 100, 500, null, 100, 500, 100, 20, { kind: "spell", cardId: "fireball" }, 0.12, 0.28);
   updateProjectiles(game, 0.12);
 
   assert.equal(edgeTarget.health.hp, 400);
@@ -93,7 +93,7 @@ test("splash damage respects radius and excludes allies, defeated, and deploying
 test("projectile duration has a minimum of 0.12 seconds", () => {
   const game = createGame();
 
-  addProjectile(game, "blue", 0, 0, null, 100, 0, 100, 0, "arrow", 0.01);
+  addProjectile(game, "blue", 0, 0, null, 100, 0, 100, 0, { kind: "unit", unitType: "archer" }, 0.01);
 
   assert.equal(game.projectiles[0].duration, 0.12);
 });
@@ -116,7 +116,7 @@ test("non-spell splash projectiles deal full damage to enemy towers", () => {
     tower.y,
     100,
     1,
-    "fire",
+    { kind: "unit", unitType: "baby-dragon" },
     0.12
   );
   updateProjectiles(game, 0.12);
@@ -133,7 +133,7 @@ test("spell splash projectiles apply their explicit tower damage multiplier", ()
   assert.ok(tower);
   const originalHp = tower.hp;
 
-  addProjectile(game, "blue", tower.x, tower.y - 100, null, tower.x, tower.y, 325, 92, "fireball", 0.12, 0.28);
+  addProjectile(game, "blue", tower.x, tower.y - 100, null, tower.x, tower.y, 325, 92, { kind: "spell", cardId: "fireball" }, 0.12, 0.28);
   updateProjectiles(game, 0.12);
 
   assert.equal(tower.hp, originalHp - Math.round(325 * 0.28));
@@ -148,7 +148,7 @@ test("direct projectiles emit tower-hit audio when a tower survives the impact",
   assert.ok(tower);
   const originalHp = tower.hp;
 
-  addProjectile(game, "blue", 100, tower.y, tower.id, tower.x, tower.y, 100, 0, "arrow", 0.12);
+  addProjectile(game, "blue", 100, tower.y, tower.id, tower.x, tower.y, 100, 0, { kind: "unit", unitType: "archer" }, 0.12);
   updateProjectiles(game, 0.12);
 
   assert.equal(tower.hp, originalHp - 100);
@@ -159,7 +159,7 @@ test("direct projectiles emit tower-hit audio when a tower survives the impact",
 test("arrow volley audio events use simulation time, not visual effect age", () => {
   const game = createGame();
   game.time = 1;
-  addProjectile(game, "blue", 100, 500, null, 100, 500, 100, 55, "arrows", 0.12);
+  addProjectile(game, "blue", 100, 500, null, 100, 500, 100, 55, { kind: "spell", cardId: "arrows" }, 0.12);
   updateProjectiles(game, 0.12);
 
   assert.equal(game.effects[0].style, "arrows");

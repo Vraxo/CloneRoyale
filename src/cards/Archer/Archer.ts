@@ -11,7 +11,6 @@ export const ARCHER: MovableUnitDefinition = {
     attackInterval: 1.15,
     attack: {
       type: "projectile",
-      style: "arrow",
       speed: 430
     },
     splashRadius: 0

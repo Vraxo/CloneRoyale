@@ -10,7 +10,6 @@ export const FIREBALL_CARD: SpellCardDefinition = {
     towerDamageMultiplier: 0.28,
     radius: 92,
     projectile: {
-      style: "fireball",
       duration: 0.55
     }
   },

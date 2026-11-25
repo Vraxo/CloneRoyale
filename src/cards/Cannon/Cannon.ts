@@ -10,7 +10,6 @@ export const CANNON: StationaryUnitDefinition = {
     attackInterval: 1.05,
     attack: {
       type: "projectile",
-      style: "cannon",
       speed: 430
     },
     splashRadius: 0
