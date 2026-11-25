@@ -59,6 +59,7 @@ The browser application, multiplayer server and headless runner are different ho
 
 ### Presentation — `src/battle/render/`, `src/battle/render3d/`, and `src/audio/`
 
+- `BattleArena` owns state-driven tower models. `BattleArenaGround` builds the tiled field, lane paths, river and bridges; `BattleArenaEnvironment` owns the castle perimeter, spectator dressing and landscaping. Keep static arena construction separate from per-frame state synchronization.
 - Renderers consume game state and own visual resources, transforms, animation playback and cleanup.
 - Keep gameplay damage rules explicit in simulation state and card definitions; do not infer them from projectile visuals. Projectiles retain semantic source identity (unit, spell, or tower), while `src/battle/render3d/projectilePresentation.ts` maps that identity to renderer-specific models and preview colors.
 - Derive presentation-only values from simulation facts in the renderer. For example, projectile travel positions are interpolated from start/target coordinates and elapsed simulation time; they are not stored as duplicate game state.
