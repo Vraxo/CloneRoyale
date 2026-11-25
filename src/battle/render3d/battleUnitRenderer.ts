@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { GameEvent } from "../../game/types";
-import type { Unit, UnitType } from "../../game/types/Unit";
+import type { Unit } from "../../game/types/Unit";
 import type { BattleMaterials, UnitModelDescriptor, UnitRig } from "./battleUnitFactory";
 import { BattleUnitFactory } from "./battleUnitFactory";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
