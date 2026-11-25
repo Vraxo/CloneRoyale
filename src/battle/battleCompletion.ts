@@ -2,7 +2,7 @@ import type { BattleMusic } from "../audio/battleMusic";
 import type { ReplayRecordingSession } from "../game/replayRecording";
 import type { BattleReplay } from "../game/replay";
 import type { GameState } from "../game/types";
-import { saveBattleReplay } from "../game/replayStorage";
+import { saveBattleReplay } from "../replays/replayStorage";
 import type { ArenaRenderer } from "./render/arenaRenderer";
 
 interface BattleCompletionOptions {
