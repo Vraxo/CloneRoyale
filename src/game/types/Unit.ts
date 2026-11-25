@@ -70,12 +70,6 @@ export interface UnitDeployment {
   remaining: number;
 }
 
-export interface UnitPresentation {
-  animationOffset: number;
-  attackAnim: number;
-  hitAnim?: number;
-}
-
 interface UnitBase extends UnitIdentity {
   transform: UnitTransform;
   combat: UnitCombat;
@@ -85,7 +79,6 @@ interface UnitBase extends UnitIdentity {
   health: UnitHealth;
   deployment: UnitDeployment;
   stunRemaining?: number;
-  presentation: UnitPresentation;
 }
 
 export interface TroopUnit extends UnitBase {

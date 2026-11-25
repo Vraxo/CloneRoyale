@@ -1,9 +1,11 @@
 import * as THREE from "three";
+import type { GameEvent } from "../../game/types";
 import type { Unit } from "../../game/types/Unit";
 import type { BattleMaterials, UnitRig } from "./battleUnitFactory";
 import { BattleUnitFactory } from "./battleUnitFactory";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
 import { unitRenderIdentity } from "./renderIdentity";
+import { UnitAnimationState } from "./unitAnimationState";
 
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
@@ -11,6 +13,7 @@ const HALF_HEIGHT = FIELD_HEIGHT / 2;
 export class BattleUnitRenderer {
   private readonly unitModels = new Map<number, UnitRig>();
   private readonly unitModelIdentities = new Map<number, string>();
+  private readonly animations = new UnitAnimationState();
 
   public constructor(
     private readonly scene: THREE.Scene,
@@ -18,7 +21,16 @@ export class BattleUnitRenderer {
     private readonly materials: BattleMaterials
   ) {}
 
+  public consumeEvents(events: readonly GameEvent[], time: number): void {
+    this.animations.consume(events, time);
+  }
+
+  public resetAnimations(): void {
+    this.animations.reset();
+  }
+
   public sync(units: readonly Unit[], time: number): void {
+    this.animations.sync(units, time);
     const active = new Set<number>();
     for (const unit of units) {
       active.add(unit.id);
@@ -40,26 +52,28 @@ export class BattleUnitRenderer {
       const root = rig.root;
       const moving = unit.kind === "troop" && unit.movement.isMoving;
       const airborne = unit.kind === "troop" && unit.movement.isAir;
-      const phase = time * (moving ? 11 : 2.2) + unit.presentation.animationOffset;
+      const animationOffset = this.animations.animationOffset(unit.id);
+      const attackAnim = this.animations.attackRemaining(unit.id, time);
+      const phase = time * (moving ? 11 : 2.2) + animationOffset;
       const stride = moving ? Math.sin(phase) * 0.62 : Math.sin(phase) * 0.025;
-      const attackProgress = unit.presentation.attackAnim > 0
-        ? 1 - unit.presentation.attackAnim / 0.32
+      const attackProgress = attackAnim > 0
+        ? 1 - attackAnim / 0.32
         : 0;
       // Simulation damage is applied on this tick, so the weapon begins at its contact pose
       // and follows through during the remaining animation instead of swinging after damage.
-      const attackSwing = unit.presentation.attackAnim > 0
+      const attackSwing = attackAnim > 0
         ? Math.pow(Math.max(0, 1 - attackProgress), 0.72) * 1.1
         : 0;
 
       root.position.set(
         unit.transform.x - HALF_WIDTH,
-        airborne ? 39 + Math.sin(time * 5 + unit.presentation.animationOffset) * 4 : 5,
+        airborne ? 39 + Math.sin(time * 5 + animationOffset) * 4 : 5,
         unit.transform.y - HALF_HEIGHT
       );
-      const spinProgress = unit.presentation.attackAnim > 0
-        ? 1 - unit.presentation.attackAnim / 0.32
+      const spinProgress = attackAnim > 0
+        ? 1 - attackAnim / 0.32
         : 0;
-      const spin = unit.type === "valkyrie" && unit.presentation.attackAnim > 0
+      const spin = unit.type === "valkyrie" && attackAnim > 0
         ? (0.25 + spinProgress * 0.75) * Math.PI * 2
         : 0;
       // Simulation facing is an angle in the game XY plane; convert its direction
@@ -94,13 +108,13 @@ export class BattleUnitRenderer {
       }
 
       if (unit.type === "baby-dragon") {
-        const flap = Math.sin(time * 10 + unit.presentation.animationOffset) * 0.48;
+        const flap = Math.sin(time * 10 + animationOffset) * 0.48;
         rig.wings.forEach((wing, index) => {
           wing.rotation.z = (index === 0 ? -1 : 1) * (0.18 + flap);
           wing.rotation.x = Math.sin(time * 5 + index) * 0.12;
         });
         if (rig.weapon) {
-          const firing = unit.presentation.attackAnim > 0;
+          const firing = attackAnim > 0;
           rig.weapon.visible = firing;
           if (firing) {
             const pulse = 0.78 + attackSwing * 0.32 + Math.sin(time * 48) * 0.06;
@@ -111,13 +125,13 @@ export class BattleUnitRenderer {
       }
 
       if (unit.type === "cannon" && rig.weapon) {
-        const firing = unit.presentation.attackAnim > 0;
+        const firing = attackAnim > 0;
         const recoil = firing
           ? (1 - attackProgress) * Math.exp(-attackProgress * 7.5)
           : 0;
         rig.weapon.position.z = -5 + recoil * 7;
         rig.weapon.rotation.x = -recoil * 0.075;
-        rig.weapon.rotation.y = Math.sin(time * 1.5 + unit.presentation.animationOffset) * 0.04;
+        rig.weapon.rotation.y = Math.sin(time * 1.5 + animationOffset) * 0.04;
 
         if (rig.muzzleFlash) {
           const flashProgress = Math.min(1, attackProgress / 0.24);

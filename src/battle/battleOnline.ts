@@ -45,6 +45,7 @@ export class BattleOnline {
     this.onlineClient = client;
     this.playerSide = side;
     this.options.setGame(state);
+    this.options.renderer.resetAnimations();
     this.options.setHistoryDisabled();
     this.options.setSelectedCard(null);
     this.options.setPaused(false);
@@ -70,6 +71,7 @@ export class BattleOnline {
     const previousGameOver = this.previousGameOver;
     this.options.setGame(state);
     this.options.music.update(state.time, state.phase);
+    this.options.renderer.consumeEvents(state.simulationEvents, state.time);
 
     playGameEvents(state.simulationEvents, this.options.soundEffects);
 

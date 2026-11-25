@@ -39,6 +39,8 @@ function spawnCard(
     const x = centerX + formation[index].x;
     const y = baseY + formation[index].y;
     const deploymentDuration = baseDeployTime + index * staggerInterval;
+    // Preserve the established gameplay RNG sequence after removing the visual animation seed.
+    nextRandom(state);
 
     const unit = {
       id: state.nextId++,
@@ -71,10 +73,6 @@ function spawnCard(
         duration: deploymentDuration,
         remaining: deploymentDuration
       },
-      presentation: {
-        animationOffset: nextRandom(state) * Math.PI * 2,
-        attackAnim: 0
-      }
     };
 
     if (card.category === "building") {

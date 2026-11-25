@@ -150,6 +150,7 @@ export class BattleController {
     if (!replayState) return false;
     document.body.dataset.replaying = "true";
     this.game = replayState;
+    this.renderer.resetAnimations();
     this.selectedCard = null;
     this.paused = false;
     this.simulation.setSpeed(1);
@@ -165,6 +166,7 @@ export class BattleController {
     const replayState = this.replayPlayback.seek(tick);
     if (!replayState) return;
     this.game = replayState;
+    this.renderer.resetAnimations();
     this.game.simulationEvents = [];
     this.simulation.reset();
     this.music.seek(this.game.time, this.game.phase);
@@ -176,6 +178,7 @@ export class BattleController {
     const liveState = this.replayPlayback.exit();
     if (!liveState) return;
     this.game = liveState;
+    this.renderer.resetAnimations();
     this.music.stop();
     document.body.dataset.replaying = "false";
     this.paused = true;
@@ -241,6 +244,7 @@ export class BattleController {
     this.soundEffects.stopAll();
     this.battleSeed = (Date.now() ^ Math.floor(performance.now() * 1000)) >>> 0;
     this.game = createGame(this.battleSeed);
+    this.renderer.resetAnimations();
     this.applyPlayerDeck();
     this.replayRecording.reset(this.battleSeed, this.playerDeck);
     this.lastReplay = null;
@@ -285,6 +289,7 @@ export class BattleController {
     const previousState = this.history?.stepBack() ?? null;
     if (!previousState) return;
     this.game = previousState;
+    this.renderer.resetAnimations();
     this.selectedCard = null;
     this.actions.reset();
     this.soundEffects.stopAll();
@@ -342,6 +347,7 @@ export class BattleController {
     if (this.game.gameOver) return;
     if (this.replayPlayback.isActive) {
       this.game = this.replayPlayback.step() ?? this.game;
+      this.renderer.consumeEvents(this.game.simulationEvents, this.game.time);
       this.music.update(this.game.time, this.game.phase);
       playGameEvents(this.game.simulationEvents, this.soundEffects);
       this.game.simulationEvents = [];
@@ -355,6 +361,7 @@ export class BattleController {
     stepGame(this.game, SIMULATION_STEP, "red");
     if (this.game.time === previousTime) return;
 
+    this.renderer.consumeEvents(this.game.simulationEvents, this.game.time);
     this.music.update(this.game.time, this.game.phase);
     playGameEvents(this.game.simulationEvents, this.soundEffects);
     this.game.simulationEvents = [];
