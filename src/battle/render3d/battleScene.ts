@@ -30,17 +30,17 @@ export class BattleScene {
   private readonly raycaster = new THREE.Raycaster();
   private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -8);
   private readonly materials = {
-    grass: new THREE.MeshStandardMaterial({ color: "#779b57", roughness: 1 }),
-    grassLight: new THREE.MeshStandardMaterial({ color: "#8eaa68", roughness: 1 }),
-    earth: new THREE.MeshStandardMaterial({ color: "#6b573e", roughness: 1 }),
-    stone: new THREE.MeshStandardMaterial({ color: "#b6a27c", roughness: 0.9 }),
-    stoneDark: new THREE.MeshStandardMaterial({ color: "#645b48", roughness: 1 }),
-    water: new THREE.MeshStandardMaterial({ color: "#3c91a0", roughness: 0.28, metalness: 0.08 }),
-    wood: new THREE.MeshStandardMaterial({ color: "#946b43", roughness: 0.88 }),
-    blue: new THREE.MeshStandardMaterial({ color: "#438bc4", roughness: 0.65 }),
-    red: new THREE.MeshStandardMaterial({ color: "#c85e50", roughness: 0.65 }),
-    gold: new THREE.MeshStandardMaterial({ color: "#e6c477", metalness: 0.25, roughness: 0.45 }),
-    dark: new THREE.MeshStandardMaterial({ color: "#39423a", roughness: 0.92 }),
+    grass: new THREE.MeshStandardMaterial({ color: "#7faf50", roughness: 1 }),
+    grassLight: new THREE.MeshStandardMaterial({ color: "#94be69", roughness: 1 }),
+    earth: new THREE.MeshStandardMaterial({ color: "#8b6845", roughness: 0.96 }),
+    stone: new THREE.MeshStandardMaterial({ color: "#c8b997", roughness: 0.92 }),
+    stoneDark: new THREE.MeshStandardMaterial({ color: "#6c6658", roughness: 1 }),
+    water: new THREE.MeshStandardMaterial({ color: "#36b4ce", roughness: 0.24, metalness: 0.06 }),
+    wood: new THREE.MeshStandardMaterial({ color: "#926039", roughness: 0.9 }),
+    blue: new THREE.MeshStandardMaterial({ color: "#4f9ad0", roughness: 0.72 }),
+    red: new THREE.MeshStandardMaterial({ color: "#d65a48", roughness: 0.72 }),
+    gold: new THREE.MeshStandardMaterial({ color: "#edc76d", metalness: 0.18, roughness: 0.55 }),
+    dark: new THREE.MeshStandardMaterial({ color: "#4d5146", roughness: 0.96 }),
     skin: new THREE.MeshStandardMaterial({ color: "#d9b58a", roughness: 0.86 }),
     metal: new THREE.MeshStandardMaterial({ color: "#aeb8bb", metalness: 0.62, roughness: 0.38 }),
     dragon: new THREE.MeshStandardMaterial({ color: "#6b9e69", roughness: 0.76 }),
@@ -75,11 +75,11 @@ export class BattleScene {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
-    this.scene.background = new THREE.Color("#172c35");
-    this.scene.fog = new THREE.Fog("#172c35", 1350, 2500);
-    this.scene.add(new THREE.HemisphereLight("#dcecff", "#56613e", 2));
-    const sun = new THREE.DirectionalLight("#fff0d2", 3.1);
+    this.renderer.toneMappingExposure = 1.04;
+    this.scene.background = new THREE.Color("#b8d8d5");
+    this.scene.fog = new THREE.Fog("#b8d8d5", 1450, 2850);
+    this.scene.add(new THREE.HemisphereLight("#f0f8ff", "#617849", 1.55));
+    const sun = new THREE.DirectionalLight("#fff0d7", 2.75);
     sun.position.set(-430, 850, 500);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -87,9 +87,11 @@ export class BattleScene {
     sun.shadow.camera.right = 430;
     sun.shadow.camera.top = 620;
     sun.shadow.camera.bottom = -620;
-    sun.shadow.normalBias = 0.035;
+    sun.shadow.normalBias = 0.028;
+    sun.shadow.bias = -0.00012;
+    sun.shadow.radius = 4;
     this.scene.add(sun);
-    const fill = new THREE.DirectionalLight("#9ac9ff", 1.05);
+    const fill = new THREE.DirectionalLight("#a9d6f5", 0.7);
     fill.position.set(420, 380, -520);
     this.scene.add(fill);
     this.arena = new BattleArena(this.scene, this.materials);
