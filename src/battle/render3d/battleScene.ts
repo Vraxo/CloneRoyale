@@ -14,6 +14,12 @@ const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
 const CAMERA_DISTANCE = 1680;
 const CAMERA_TILT = THREE.MathUtils.degToRad(80);
+const isMobileDevice = window.matchMedia("(max-width: 760px)").matches
+  || (window.innerWidth <= 1024 && window.matchMedia("(pointer: coarse)").matches);
+const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+const isLowEndMobile = isMobileDevice
+  && ((deviceMemory !== undefined && deviceMemory <= 4)
+    || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4));
 export class BattleScene {
   public readonly canvas = document.createElement("canvas");
   private readonly scene = new THREE.Scene();
@@ -21,7 +27,7 @@ export class BattleScene {
   private readonly camera = new THREE.PerspectiveCamera(34, FIELD_WIDTH / FIELD_HEIGHT, 1, 2600);
   private readonly renderer = new THREE.WebGLRenderer({
     canvas: this.canvas,
-    antialias: true,
+    antialias: !isLowEndMobile,
     alpha: true,
     powerPreference: "high-performance"
   });
@@ -51,6 +57,7 @@ export class BattleScene {
   private readonly unitRenderer = new BattleUnitRenderer(this.scene, this.unitFactory, this.materials);
   private readonly resizeObserver: ResizeObserver;
   private frame = 0;
+  private active = false;
 
   public constructor(private readonly host: HTMLElement) {
     this.canvas.className = "three-battle-canvas";
@@ -70,7 +77,8 @@ export class BattleScene {
       Math.cos(CAMERA_TILT) * CAMERA_DISTANCE
     );
     this.camera.lookAt(0, 0, 0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const maxPixelRatio = isLowEndMobile ? 1 : isMobileDevice ? 1.25 : 2;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -82,14 +90,15 @@ export class BattleScene {
     const sun = new THREE.DirectionalLight("#fff0d7", 2.75);
     sun.position.set(-430, 850, 500);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    const shadowMapSize = isLowEndMobile ? 512 : isMobileDevice ? 1024 : 2048;
+    sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
     sun.shadow.camera.left = -430;
     sun.shadow.camera.right = 430;
     sun.shadow.camera.top = 620;
     sun.shadow.camera.bottom = -620;
     sun.shadow.normalBias = 0.028;
     sun.shadow.bias = -0.00012;
-    sun.shadow.radius = 4;
+    sun.shadow.radius = isMobileDevice ? 2 : 4;
     this.scene.add(sun);
     const fill = new THREE.DirectionalLight("#a9d6f5", 0.7);
     fill.position.set(420, 380, -520);
@@ -99,7 +108,20 @@ export class BattleScene {
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(host);
     this.resize();
-    this.animate();
+  }
+
+  public setActive(active: boolean): void {
+    if (this.active === active) return;
+    this.active = active;
+
+    if (!active) {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      return;
+    }
+
+    this.resize();
+    this.frame = requestAnimationFrame(this.animate);
   }
 
   public screenToWorld(clientX: number, clientY: number): { x: number; y: number } | null {
@@ -173,7 +195,9 @@ export class BattleScene {
   }
 
   public destroy(): void {
+    this.active = false;
     cancelAnimationFrame(this.frame);
+    this.frame = 0;
     this.resizeObserver.disconnect();
     this.renderer.dispose();
     this.scene.traverse(object => {
@@ -196,7 +220,12 @@ export class BattleScene {
   }
 
   private animate = (): void => {
-    this.frame = requestAnimationFrame(this.animate);
+    if (!this.active) {
+      this.frame = 0;
+      return;
+    }
+
     this.renderer.render(this.scene, this.camera);
+    this.frame = requestAnimationFrame(this.animate);
   };
 }
