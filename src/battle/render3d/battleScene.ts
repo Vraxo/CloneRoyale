@@ -5,7 +5,7 @@ import { BattleUnitRenderer } from "./battleUnitRenderer";
 import { BattleProjectileRenderer } from "./battleProjectileRenderer";
 import { BattleArena } from "./battleArena";
 import type { CardId, GameEvent, ReadonlyGameState, Side } from "../../game/types";
-import { cardById } from "../../game/cards";
+import { CARDS, cardById } from "../../game/cards";
 import { FIELD_HEIGHT, FIELD_WIDTH, directionFor } from "../../game/state";
 import { getFormationOffsets } from "../../game/formation";
 import { spellPreviewColor } from "./projectilePresentation";
@@ -112,7 +112,19 @@ export class BattleScene {
 
   public async prepare(): Promise<void> {
     this.resize();
-    await this.renderer.compileAsync(this.scene, this.camera);
+
+    const unitTypes = [...new Set(
+      Object.values(CARDS).flatMap(card =>
+        card.category === "spell" ? [] : [card.unit.identity.type]
+      )
+    )];
+    const preparationModels = this.unitRenderer.createPreparationModels(unitTypes);
+
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera);
+    } finally {
+      this.unitRenderer.disposePreparationModels(preparationModels);
+    }
   }
 
   public setActive(active: boolean): void {
