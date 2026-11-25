@@ -40,11 +40,12 @@ await renderer.initialize(host);
 const battleOverlay = new BattleOverlay(host);
 const battleHud = createBattleHud(battleOverlay);
 const battle = new BattleController(renderer, battleHud, developerMode);
+const setBattleLoopActive = startBattleLoop(battle);
 const menuAudio = createMenuAudio();
 const setGameMenuOpen = initializeGameMenu(menuAudio);
 let lobbyScreen: ReturnType<typeof initializeLobbyScreen> | null = null;
 function openLobby(): void { lobbyScreen?.openLobby(); }
-const navigation = createGameNavigation({ battle, menuAudio, setGameMenuOpen, openLobby });
+const navigation = createGameNavigation({ battle, menuAudio, setBattleLoopActive, setGameMenuOpen, openLobby });
 const { setGameScreen, startSoloBattle } = navigation;
 
 initializeDeckScreen(deck => battle.setPlayerDeck(deck), setGameMenuOpen);
@@ -55,7 +56,6 @@ menuAudio.startMusic();
 initializeAudioSettings(battle, menuAudio);
 
 bindBattleInput(battle);
-startBattleLoop(battle);
 battle.initialize();
 battle.setPaused(true);
 
