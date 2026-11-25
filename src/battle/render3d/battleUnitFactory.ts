@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import type { Unit } from "../../game/types";
 
+export type UnitModelDescriptor = Pick<Unit, "type" | "kind">;
+
 export interface BattleMaterials {
   blue: THREE.MeshStandardMaterial;
   red: THREE.MeshStandardMaterial;
@@ -57,12 +59,14 @@ export class BattleUnitFactory {
     return mesh;
   }
 
-  public create(unit: Unit): UnitRig {
+  public create(unit: UnitModelDescriptor & Pick<Unit, "side">): UnitRig {
     const root = new THREE.Group();
     const team = unit.side === "blue" ? this.materials.blue : this.materials.red;
-    const darkTeam = unit.side === "blue"
-      ? new THREE.MeshStandardMaterial({ color: "#28527b", roughness: 0.8 })
-      : new THREE.MeshStandardMaterial({ color: "#793b38", roughness: 0.8 });
+    const darkTeam = unit.type === "cannon" || unit.type === "baby-dragon"
+      ? this.materials.dark
+      : unit.side === "blue"
+        ? new THREE.MeshStandardMaterial({ color: "#28527b", roughness: 0.8 })
+        : new THREE.MeshStandardMaterial({ color: "#793b38", roughness: 0.8 });
     const skin = this.materials.skin;
     const leftLeg = new THREE.Group();
     const rightLeg = new THREE.Group();
@@ -222,7 +226,7 @@ export class BattleUnitFactory {
     
   }
 
-  private createTroop(unit: Unit, context: UnitBuildContext): UnitRig {
+  private createTroop(unit: UnitModelDescriptor, context: UnitBuildContext): UnitRig {
     const { root, team, darkTeam, skin, leftLeg, rightLeg, leftArm, rightArm, wings, isBuilding, capsule, sphere, makeSword } = context;
     let weapon: THREE.Group | null = null;
 const giant = unit.type === "giant";

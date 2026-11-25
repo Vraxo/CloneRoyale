@@ -5,7 +5,7 @@ import { BattleUnitRenderer } from "./battleUnitRenderer";
 import { BattleProjectileRenderer } from "./battleProjectileRenderer";
 import { BattleArena } from "./battleArena";
 import type { CardId, GameEvent, ReadonlyGameState, Side } from "../../game/types";
-import { cardById } from "../../game/cards";
+import { CARDS, cardById } from "../../game/cards";
 import { FIELD_HEIGHT, FIELD_WIDTH, directionFor } from "../../game/state";
 import { getFormationOffsets } from "../../game/formation";
 import { spellPreviewColor } from "./projectilePresentation";
@@ -58,6 +58,7 @@ export class BattleScene {
   private readonly resizeObserver: ResizeObserver;
   private frame = 0;
   private active = false;
+  private preparation: Promise<void> | null = null;
 
   public constructor(private readonly host: HTMLElement) {
     this.canvas.className = "three-battle-canvas";
@@ -110,9 +111,37 @@ export class BattleScene {
     this.resize();
   }
 
-  public async prepare(): Promise<void> {
+  public prepare(): Promise<void> {
+    if (this.preparation) return this.preparation;
+
+    this.preparation = this.prepareScene().catch(error => {
+      this.preparation = null;
+      throw error;
+    });
+    return this.preparation;
+  }
+
+  private async prepareScene(): Promise<void> {
     this.resize();
-    await this.renderer.compileAsync(this.scene, this.camera);
+
+    const unitModels = Object.values(CARDS).flatMap(card =>
+      card.category === "spell"
+        ? []
+        : [{
+            type: card.unit.identity.type,
+            kind: card.category === "building" ? "building" as const : "troop" as const
+          }]
+    );
+    const uniqueModels = [...new Map(
+      unitModels.map(model => [model.type, model])
+    ).values()];
+    const preparationModels = this.unitRenderer.createPreparationModels(uniqueModels);
+
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera);
+    } finally {
+      this.unitRenderer.disposePreparationModels(preparationModels);
+    }
   }
 
   public setActive(active: boolean): void {

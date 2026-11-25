@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { GameEvent } from "../../game/types";
 import type { Unit } from "../../game/types/Unit";
-import type { BattleMaterials, UnitRig } from "./battleUnitFactory";
+import type { BattleMaterials, UnitModelDescriptor, UnitRig } from "./battleUnitFactory";
 import { BattleUnitFactory } from "./battleUnitFactory";
 import { FIELD_HEIGHT, FIELD_WIDTH } from "../../game/state";
 import { unitRenderIdentity } from "./renderIdentity";
@@ -20,6 +20,24 @@ export class BattleUnitRenderer {
     private readonly unitFactory: BattleUnitFactory,
     private readonly materials: BattleMaterials
   ) {}
+
+  public createPreparationModels(models: readonly UnitModelDescriptor[]): UnitRig[] {
+    const rigs: UnitRig[] = [];
+
+    for (const model of models) {
+      for (const side of ["blue", "red"] as const) {
+        const rig = this.unitFactory.create({ ...model, side });
+        this.scene.add(rig.root);
+        rigs.push(rig);
+      }
+    }
+
+    return rigs;
+  }
+
+  public disposePreparationModels(rigs: readonly UnitRig[]): void {
+    for (const rig of rigs) this.disposeRig(rig);
+  }
 
   public consumeEvents(events: readonly GameEvent[], time: number): void {
     this.animations.consume(events, time);
