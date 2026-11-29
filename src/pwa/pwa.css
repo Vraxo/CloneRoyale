@@ -301,3 +301,41 @@ body[data-screen="battle"] .app-update { display: none; }
   .app-update { align-items: stretch; flex-direction: column; gap: 10px; }
   .app-update button { width: 100%; min-height: 42px; }
 }
+
+
+/* Keep installation guidance usable on narrow phone screens. */
+.install-help-panel {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.install-help-panel ol {
+  margin: 14px 0 0;
+}
+.install-help-panel li {
+  padding-left: 5px;
+}
+.cr-install-button:disabled {
+  opacity: .7;
+  cursor: wait;
+  transform: none;
+}
+@media (max-width: 640px) {
+  .install-help {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .install-help-panel {
+    width: 100%;
+    padding: 26px 22px 22px;
+    border-radius: 18px;
+  }
+  .install-help-panel h2 {
+    padding-right: 22px;
+    font-size: 23px;
+    line-height: 1.2;
+  }
+  .install-help-panel p, .install-help-panel li {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
