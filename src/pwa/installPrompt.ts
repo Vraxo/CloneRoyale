@@ -6,13 +6,13 @@ interface InstallPromptEvent extends Event {
 type InstallPlatform = "ios" | "android" | "desktop";
 
 export function initializeInstallPrompt(): void {
-  const installButton = document.querySelector<HTMLButtonElement>("#install-game");
+  const button = document.querySelector<HTMLButtonElement>("#install-game");
   const helpPanel = document.querySelector<HTMLElement>("#install-help");
   const closeButton = document.querySelector<HTMLButtonElement>("#close-install-help");
   const helpDescription = document.querySelector<HTMLElement>("#install-help-description");
   const helpSteps = document.querySelector<HTMLOListElement>("#install-help-steps");
   const helpNote = document.querySelector<HTMLElement>("#install-help-note");
-  if (!installButton) return;
+  if (!button) return;
 
   const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent)
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -43,7 +43,7 @@ export function initializeInstallPrompt(): void {
 
   function openHelp(): void {
     if (!helpPanel) return;
-    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : installButton;
+    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : button;
     if (platform === "ios") {
       if (helpDescription) helpDescription.textContent = "Install Clone Royale from Safari:";
       setSteps([
@@ -67,15 +67,15 @@ export function initializeInstallPrompt(): void {
   }
 
   function hideInstallButton(): void {
-    installButton.hidden = true;
+    button.hidden = true;
     deferredPrompt = null;
   }
 
   if (isStandalone()) hideInstallButton();
   else if (platform === "ios" || platform === "android") {
-    installButton.hidden = false;
-    installButton.textContent = platform === "ios" ? "＋ ADD TO HOME SCREEN" : "＋ INSTALL APP";
-    installButton.addEventListener("click", () => {
+    button.hidden = false;
+    button.textContent = platform === "ios" ? "＋ ADD TO HOME SCREEN" : "＋ INSTALL APP";
+    button.addEventListener("click", () => {
       if (deferredPrompt) void runNativePrompt();
       else openHelp();
     });
@@ -88,16 +88,16 @@ export function initializeInstallPrompt(): void {
       return;
     }
     deferredPrompt = null;
-    installButton.disabled = true;
+    button.disabled = true;
     try {
       await prompt.prompt();
       const choice = await prompt.userChoice;
-      if (choice.outcome === "accepted") installButton.hidden = true;
-      else installButton.hidden = false;
+      if (choice.outcome === "accepted") button.hidden = true;
+      else button.hidden = false;
     } catch {
-      installButton.hidden = false;
+      button.hidden = false;
     } finally {
-      installButton.disabled = false;
+      button.disabled = false;
     }
   }
 
@@ -116,8 +116,8 @@ export function initializeInstallPrompt(): void {
     event.preventDefault();
     deferredPrompt = event as InstallPromptEvent;
     if (!isStandalone()) {
-      installButton.hidden = false;
-      installButton.textContent = "＋ INSTALL APP";
+      button.hidden = false;
+      button.textContent = "＋ INSTALL APP";
     }
   });
 
