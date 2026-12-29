@@ -1,6 +1,7 @@
 import type { SoundEffects } from "../audio/soundEffects";
 import { playGameEvents } from "../audio/gameAudio";
 import { cardById } from "../game/cards";
+import { laneForPoint } from "../game/state";
 import { playCard } from "../game/deployment";
 import type { GameHistory } from "../game/history";
 import { canPlaceCard, snapToArenaTile } from "../game/placement";
@@ -110,7 +111,7 @@ export class BattleActions {
       return;
     }
 
-    const lane = point.x < 360 ? "left" : "right";
+    const lane = laneForPoint(point.x);
     if (!playCard(game, side, selectedCard, lane, point.x, point.y, point)) {
       soundEffects.play("ui-invalid");
       this.placementMessage = "That card can no longer be played.";

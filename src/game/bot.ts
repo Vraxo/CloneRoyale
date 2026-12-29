@@ -1,6 +1,6 @@
 import { cardById } from "./cards";
 import type { CardId, GameState, Lane, Side, Unit } from "./types";
-import { FIELD_WIDTH, LANE_X, otherSide } from "./state";
+import { laneForPoint, LANE_X, otherSide } from "./state";
 import { distanceBetween } from "./targets";
 
 export interface BotDecision {
@@ -12,10 +12,6 @@ export interface BotDecision {
 
 function isOnOwnHalf(unit: Unit, side: Side): boolean {
   return side === "blue" ? unit.transform.y > 480 : unit.transform.y < 480;
-}
-
-function laneForX(x: number): Lane {
-  return x < FIELD_WIDTH / 2 ? "left" : "right";
 }
 
 function bestEnemyCluster(enemies: Unit[], radius: number): { x: number; y: number; count: number; units: Unit[] } | null {
@@ -61,24 +57,24 @@ export function chooseBotAction(state: GameState, side: Side): BotDecision | nul
   const swarm = threats.filter((unit) => unit.cardId === "skeleton-army");
   const arrowsCluster = bestEnemyCluster(swarm, 150);
   if (affordable.has("arrows") && arrowsCluster && arrowsCluster.count >= 5) {
-    return { cardId: "arrows", lane: laneForX(arrowsCluster.x), targetX: arrowsCluster.x, targetY: arrowsCluster.y };
+    return { cardId: "arrows", lane: laneForPoint(arrowsCluster.x), targetX: arrowsCluster.x, targetY: arrowsCluster.y };
   }
 
   const zapCluster = bestEnemyCluster(threats, 92);
   if (affordable.has("zap") && zapCluster && zapCluster.count >= 2) {
-    return { cardId: "zap", lane: laneForX(zapCluster.x), targetX: zapCluster.x, targetY: zapCluster.y };
+    return { cardId: "zap", lane: laneForPoint(zapCluster.x), targetX: zapCluster.x, targetY: zapCluster.y };
   }
 
   const fireballCluster = bestEnemyCluster(threats, 92);
   if (affordable.has("fireball") && fireballCluster && fireballCluster.count >= 3) {
-    return { cardId: "fireball", lane: laneForX(fireballCluster.x), targetX: fireballCluster.x, targetY: fireballCluster.y };
+    return { cardId: "fireball", lane: laneForPoint(fireballCluster.x), targetX: fireballCluster.x, targetY: fireballCluster.y };
   }
 
   const valkyrieCluster = bestEnemyCluster(threats, 82);
   if (affordable.has("valkyrie") && valkyrieCluster && valkyrieCluster.count >= 3) {
     return {
       cardId: "valkyrie",
-      lane: laneForX(valkyrieCluster.x),
+      lane: laneForPoint(valkyrieCluster.x),
       targetX: valkyrieCluster.x,
       targetY: valkyrieCluster.y
     };
@@ -103,7 +99,7 @@ export function chooseBotAction(state: GameState, side: Side): BotDecision | nul
 
   if ((swarm.length >= 3 || threats.length >= 4) && affordable.has("baby-dragon")) {
     const cluster = bestEnemyCluster(threats, 130);
-    return { cardId: "baby-dragon", lane: cluster ? laneForX(cluster.x) : defaultLane };
+    return { cardId: "baby-dragon", lane: cluster ? laneForPoint(cluster.x) : defaultLane };
   }
 
   const friendlySplashNearby = ownTroops.some((unit) =>
@@ -146,7 +142,7 @@ export function chooseBotAction(state: GameState, side: Side): BotDecision | nul
 
   return {
     cardId,
-    lane: cluster ? laneForX(cluster.x) : defaultLane,
+    lane: cluster ? laneForPoint(cluster.x) : defaultLane,
     ...(cluster ? { targetX: cluster.x, targetY: cluster.y } : { targetX: LANE_X[defaultLane] })
   };
 }
