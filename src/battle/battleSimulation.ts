@@ -1,4 +1,5 @@
-const SIMULATION_STEP = 1 / 30;
+import { SIMULATION_STEP } from "../game/state";
+
 const MAX_FRAME_SECONDS = 0.1;
 
 export class BattleSimulationClock {

@@ -10,6 +10,12 @@ export const PRINCESS_TOWER_Y = 6.5 * ARENA_TILE_SIZE;
 export const LANE_X: Record<Lane, number> = { left: FIELD_WIDTH * 7 / 36, right: FIELD_WIDTH * 29 / 36 };
 export const MAX_ELIXIR = 10;
 export const MATCH_LENGTH = 180;
+export const SIMULATION_RATE = 30;
+export const SIMULATION_STEP = 1 / SIMULATION_RATE;
+
+export function ticksToSeconds(ticks: number): number {
+  return ticks / SIMULATION_RATE;
+}
 
 export function otherSide(side: Side): Side {
   return side === "blue" ? "red" : "blue";

@@ -1,4 +1,5 @@
 import { createGame, stepGame } from "../game/simulation";
+import { SIMULATION_STEP } from "../game/state";
 import type { GameState, ReadonlyGameState, Side } from "../game/types";
 
 export class SimulationRuntime {
@@ -25,7 +26,7 @@ export class SimulationRuntime {
     maxSteps = 60 * 60 * 30
   ): number {
     let steps = 0;
-    const stepSeconds = 1 / 30;
+    const stepSeconds = SIMULATION_STEP;
 
     while (!this.currentState.gameOver && steps < maxSteps) {
       this.step(stepSeconds, botSide);

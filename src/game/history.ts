@@ -1,7 +1,8 @@
 import type { GameState } from "./types";
+import { SIMULATION_STEP } from "./state";
 
 const HISTORY_SECONDS = 30;
-const MAX_HISTORY_STEPS = Math.ceil(HISTORY_SECONDS / (1 / 30));
+const MAX_HISTORY_STEPS = Math.ceil(HISTORY_SECONDS / SIMULATION_STEP);
 
 export interface GameHistory {
   canStepBack(): boolean;

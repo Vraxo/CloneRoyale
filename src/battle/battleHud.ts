@@ -1,3 +1,4 @@
+import { ticksToSeconds } from "../game/state";
 import type { CardId, ReadonlyGameState, Side } from "../game/types";
 import { formatBattleEvent } from "./battleEventFeed";
 import type { BattleOverlay } from "./render/battleOverlay";
@@ -135,7 +136,7 @@ function updateReplayControls(replayTick: number, replayDuration: number, paused
       const safe = Math.max(0, Math.floor(seconds));
       return String(Math.floor(safe / 60)).padStart(2, "0") + ":" + String(safe % 60).padStart(2, "0");
     };
-    replayTime.textContent = format(replayTick / 30) + " / " + format(replayDuration / 30);
+    replayTime.textContent = format(ticksToSeconds(replayTick)) + " / " + format(ticksToSeconds(replayDuration));
   }
   const replayPlayButton = document.getElementById("replay-play");
   if (replayPlayButton && document.body.dataset.replaying === "true") {

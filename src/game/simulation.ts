@@ -14,6 +14,7 @@ import {
   LANE_X,
   MAX_ELIXIR,
   PRINCESS_TOWER_Y,
+  SIMULATION_STEP,
   nextRandom
 } from "./state";
 import type { GameState, Side, SideState, Tower } from "./types";
@@ -297,4 +298,4 @@ export function stepGame(
   checkGameEnd(state);
 }
 
-export const SIMULATION_STEP = 1 / 30;
+export { SIMULATION_STEP } from "./state";

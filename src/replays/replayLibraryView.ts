@@ -1,4 +1,5 @@
 import type { BattleReplay } from "../game/replay";
+import { ticksToSeconds } from "../game/state";
 import type { PublicReplaySummary } from "./replayLibraryApi";
 
 export type ReplayAction = { label: string; run: () => void | Promise<void> };
@@ -57,7 +58,7 @@ export function describeLocalReplay(replay: BattleReplay): string {
   const players = replay.players ? replay.players.blue + " vs " + replay.players.red
     : replay.mode === "online" ? "Multiplayer match" : "Solo match";
   return players + " · " + replayResultLabel(replay.winner) + " · "
-    + formatReplayDuration(replay.durationTicks / 30) + " · " + new Date(replay.createdAt).toLocaleString();
+    + formatReplayDuration(ticksToSeconds(replay.durationTicks)) + " · " + new Date(replay.createdAt).toLocaleString();
 }
 
 export function describePublicReplay(replay: PublicReplaySummary): string {
