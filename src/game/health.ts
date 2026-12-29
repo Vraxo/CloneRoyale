@@ -1,5 +1,6 @@
 import type { GameState } from "./types";
 import { addEvent } from "./state";
+import { spawnEffect } from "./effects";
 
 export function damageTarget(state: GameState, targetId: number, damage: number): void {
   const unit = state.units.find((candidate) => candidate.id === targetId);
@@ -9,21 +10,17 @@ export function damageTarget(state: GameState, targetId: number, damage: number)
     if (wasAlive && unit.health.hp <= 0) {
       state.simulationEvents.push({ type: "unit-died", unitId: unit.id, unitType: unit.type, side: unit.side });
     }
-    state.effects.push({
-      id: state.nextId++,
+    spawnEffect(state, {
       x: unit.transform.x,
       y: unit.transform.y,
-      age: 0,
       lifetime: 0.22,
       radius: 11,
       style: "hit"
     });
     if (wasAlive && unit.health.hp <= 0) {
-      state.effects.push({
-        id: state.nextId++,
+      spawnEffect(state, {
         x: unit.transform.x,
         y: unit.transform.y,
-        age: 0,
         lifetime: 0.42,
         radius: 25,
         style: "death",
@@ -37,11 +34,9 @@ export function damageTarget(state: GameState, targetId: number, damage: number)
   if (!tower || tower.hp <= 0) return;
 
   tower.hp = Math.max(0, tower.hp - damage);
-  state.effects.push({
-    id: state.nextId++,
+  spawnEffect(state, {
     x: tower.x,
     y: tower.y,
-    age: 0,
     lifetime: 0.24,
     radius: 30,
     style: "hit",
@@ -49,11 +44,9 @@ export function damageTarget(state: GameState, targetId: number, damage: number)
   });
 
   if (tower.hp === 0) {
-    state.effects.push({
-      id: state.nextId++,
+    spawnEffect(state, {
       x: tower.x,
       y: tower.y,
-      age: 0,
       lifetime: 0.55,
       radius: 48,
       style: "death",

@@ -1,12 +1,12 @@
 import { CARDS } from "../game/cards";
+import { ARENA_TILE_SIZE } from "../game/state";
 import type { CardDefinition, CardId } from "../game/types";
 import { CardModelViewer } from "./cardModelViewer";
 
 type CardSource = "deck" | "collection";
-const TILE_SIZE = 30;
 
 function formatTiles(distance: number): string {
-  return (distance / TILE_SIZE).toFixed(1) + " tiles";
+  return (distance / ARENA_TILE_SIZE).toFixed(1) + " tiles";
 }
 
 function getCardDescription(card: CardDefinition): string {

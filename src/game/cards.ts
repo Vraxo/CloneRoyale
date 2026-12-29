@@ -11,6 +11,16 @@ import { SKELETON_ARMY_CARD } from "../cards/Skeleton/SkeletonArmyCard";
 import { ZAP_CARD } from "../cards/Zap/ZapCard";
 import { VALKYRIE_CARD } from "../cards/Valkyrie/ValkyrieCard";
 
+export const OPENING_HAND_SIZE = 4;
+
+/** Splits an 8-card deck into the opening hand and the draw pile. */
+export function dealOpeningHand(deck: readonly CardId[]): { hand: CardId[]; drawPile: CardId[] } {
+  return {
+    hand: deck.slice(0, OPENING_HAND_SIZE),
+    drawPile: deck.slice(OPENING_HAND_SIZE)
+  };
+}
+
 export const STARTER_DECK: CardId[] = [
   "giant",
   "archers",

@@ -1,6 +1,7 @@
 import type { CardId, ReadonlyGameState, Side } from "../../game/types";
 import { cardById } from "../../game/cards";
 import { MATCH_RULES } from "../../game/matchRules";
+import { formatClock } from "../../formatClock";
 
 const CARD_ART: Record<CardId, string> = {
   giant: "/cards/giant.png", archers: "/cards/archers.png", "mini-pekka": "/cards/mini-pekka.png",
@@ -13,8 +14,7 @@ function clockText(state: ReadonlyGameState): string {
   const remaining = state.phase === "regulation" ? MATCH_RULES.regulationSeconds - state.time
     : state.phase === "overtime" ? MATCH_RULES.regulationSeconds + MATCH_RULES.overtimeSeconds - state.time : 0;
   const value = Math.max(0, Math.ceil(remaining));
-  return state.phase === "tiebreaker" ? "TIE" :
-    String(Math.floor(value / 60)).padStart(2, "0") + ":" + String(value % 60).padStart(2, "0");
+  return state.phase === "tiebreaker" ? "TIE" : formatClock(value);
 }
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, parent: HTMLElement): HTMLElementTagNameMap[K] {

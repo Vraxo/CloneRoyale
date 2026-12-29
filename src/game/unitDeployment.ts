@@ -1,4 +1,5 @@
 import type { GameState, Unit } from "./types";
+import { spawnEffect } from "./effects";
 
 type DeployingUnit = Pick<Unit, "id" | "deployment" | "type" | "transform" | "collision" | "side">;
 type DeploymentState = Pick<GameState, "nextId" | "effects" | "simulationEvents">;
@@ -15,11 +16,9 @@ export function updateUnitDeployment(
     if (remaining <= 0) {
       state.simulationEvents.push({ type: "unit-deployed", unitId: unit.id, unitType: unit.type, side: unit.side });
 
-      state.effects.push({
-        id: state.nextId++,
+      spawnEffect(state, {
         x: unit.transform.x,
         y: unit.transform.y,
-        age: 0,
         lifetime: 0.62,
         radius: Math.max(22, unit.collision.radius * 2.2),
         style: "deployment",

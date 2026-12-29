@@ -1,5 +1,6 @@
 import type { GameState, Side, Tower, Unit } from "./types";
 import { addProjectile } from "./projectiles";
+import { distanceBetween } from "./targets";
 
 type AttackTarget = Pick<Unit, "id" | "transform"> | Pick<Tower, "id" | "x" | "y">;
 type AttackingUnit = Pick<Unit, "id" | "side" | "type" | "transform" | "combat">;
@@ -43,7 +44,7 @@ export function attackUnit(
   }
 
   const targetPosition = positionOf(target);
-  const distance = Math.hypot(targetPosition.x - unit.transform.x, targetPosition.y - unit.transform.y);
+  const distance = distanceBetween(targetPosition, unit.transform);
   addProjectile(
     state,
     unit.side,

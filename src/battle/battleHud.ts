@@ -1,3 +1,5 @@
+import { otherSide, ticksToSeconds } from "../game/state";
+import { formatClock } from "../formatClock";
 import type { CardId, ReadonlyGameState, Side } from "../game/types";
 import { formatBattleEvent } from "./battleEventFeed";
 import type { BattleOverlay } from "./render/battleOverlay";
@@ -78,7 +80,7 @@ function crownCount(game: ReadonlyGameState, side: Side): number {
 }
 
 function updateStatistics(elements: HudElements, game: ReadonlyGameState, playerSide: Side): void {
-  const opponentSide = playerSide === "blue" ? "red" : "blue";
+  const opponentSide = otherSide(playerSide);
   elements.blueUnitsLabel.textContent = game.units.filter((unit) => unit.side === playerSide).length.toString();
   elements.redUnitsLabel.textContent = game.units.filter((unit) => unit.side === opponentSide).length.toString();
   elements.blueTowersLabel.textContent = towerHealth(game, playerSide).toString();
@@ -121,7 +123,7 @@ function updateMatchResult(elements: HudElements, game: ReadonlyGameState, pause
   elements.resultTitle.textContent = game.winner === "draw"
     ? "Draw"
     : game.winner === playerSide ? "Victory" : "Defeat";
-  elements.resultSummary.textContent = "Crowns " + crownCount(game, playerSide) + " – " + crownCount(game, playerSide === "blue" ? "red" : "blue");
+  elements.resultSummary.textContent = "Crowns " + crownCount(game, playerSide) + " – " + crownCount(game, otherSide(playerSide));
   const online = document.body.dataset.online === "true";
   elements.playAgainButton.textContent = online ? "Rematch" : "Play again";
   elements.leaveResultButton.hidden = !online;
@@ -131,11 +133,7 @@ function updateMatchResult(elements: HudElements, game: ReadonlyGameState, pause
 function updateReplayControls(replayTick: number, replayDuration: number, paused: boolean): void {
   const replayTime = document.getElementById("replay-time");
   if (replayTime) {
-    const format = (seconds: number): string => {
-      const safe = Math.max(0, Math.floor(seconds));
-      return String(Math.floor(safe / 60)).padStart(2, "0") + ":" + String(safe % 60).padStart(2, "0");
-    };
-    replayTime.textContent = format(replayTick / 30) + " / " + format(replayDuration / 30);
+    replayTime.textContent = formatClock(ticksToSeconds(replayTick)) + " / " + formatClock(ticksToSeconds(replayDuration));
   }
   const replayPlayButton = document.getElementById("replay-play");
   if (replayPlayButton && document.body.dataset.replaying === "true") {

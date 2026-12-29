@@ -7,7 +7,7 @@ import { isBattleReplay, type BattleReplay } from "../game/replay";
 import { ReplayRecordingSession } from "../game/replayRecording";
 import { ReplayPlaybackSession } from "../game/replayPlayback";
 import { saveBattleReplay, saveReplayShareToken } from "../replays/replayStorage";
-import { STARTER_DECK } from "../game/cards";
+import { dealOpeningHand, STARTER_DECK } from "../game/cards";
 import type { CardId, GameState, ReadonlyGameState, Side } from "../game/types";
 import type { ArenaRenderer } from "../battle/render/arenaRenderer";
 import type { OnlineClient } from "../multiplayer/onlineClient";
@@ -121,8 +121,9 @@ export class BattleController {
 
   private applyPlayerDeck(): void {
     const player = this.game.sides.blue;
-    player.hand = this.playerDeck.slice(0, 4);
-    player.drawPile = this.playerDeck.slice(4);
+    const { hand, drawPile } = dealOpeningHand(this.playerDeck);
+    player.hand = hand;
+    player.drawPile = drawPile;
   }
 
   public get state(): ReadonlyGameState {

@@ -1,7 +1,16 @@
 import { playCard } from "./deployment";
-import { CARDS } from "./cards";
+import { CARDS, dealOpeningHand } from "./cards";
 import { createGame, SIMULATION_STEP, stepGame } from "./simulation";
+import { laneForPoint } from "./state";
 import type { CardId, GameState, Lane, Side } from "./types";
+
+const LEGACY_LANE_SPLIT_X = 360;
+
+/** Version 1 replays were recorded with the legacy split and must keep it to play back identically. */
+function replayLane(version: BattleReplay["version"], x: number): Lane {
+  if (version === 1) return x < LEGACY_LANE_SPLIT_X ? "left" : "right";
+  return laneForPoint(x);
+}
 
 export interface ReplayAction {
   tick: number;
@@ -12,7 +21,8 @@ export interface ReplayAction {
 }
 
 export interface BattleReplay {
-  version: 1;
+  /** 1: lanes were split at x=360 (legacy). 2: lanes split at the bridge midline. */
+  version: 1 | 2;
   id: string;
   createdAt: number;
   seed: number;
@@ -46,7 +56,7 @@ export class ReplayRecorder {
 
   public finish(state: GameState): BattleReplay {
     return {
-      version: 1,
+      version: 2,
       id: this.id,
       createdAt: Date.now(),
       seed: this.seed,
@@ -79,7 +89,7 @@ export class ReplayPlayer {
     while (this.actionIndex < this.replay.actions.length
       && this.replay.actions[this.actionIndex].tick <= this.currentTick) {
       const action = this.replay.actions[this.actionIndex++];
-      const lane: Lane = action.x < 360 ? "left" : "right";
+      const lane = replayLane(this.replay.version, action.x);
       playCard(this.currentState, action.side, action.cardId, lane, action.x, action.y, {
         x: action.x,
         y: action.y
@@ -104,8 +114,9 @@ export class ReplayPlayer {
 
   private createInitialState(): GameState {
     const state = createGame(this.replay.seed);
-    state.sides.blue.hand = this.replay.deck.slice(0, 4);
-    state.sides.blue.drawPile = this.replay.deck.slice(4);
+    const { hand, drawPile } = dealOpeningHand(this.replay.deck);
+    state.sides.blue.hand = hand;
+    state.sides.blue.drawPile = drawPile;
     return state;
   }
 }
@@ -113,7 +124,7 @@ export class ReplayPlayer {
 export function isBattleReplay(value: unknown): value is BattleReplay {
   if (!value || typeof value !== "object") return false;
   const replay = value as Partial<BattleReplay>;
-  return replay.version === 1
+  return (replay.version === 1 || replay.version === 2)
     && (replay.mode === undefined || replay.mode === "solo" || replay.mode === "online")
     && (replay.players === undefined || (typeof replay.players === "object" && replay.players !== null && typeof replay.players.blue === "string" && typeof replay.players.red === "string"))
     && typeof replay.id === "string"

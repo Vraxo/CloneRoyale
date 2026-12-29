@@ -1,4 +1,4 @@
-import { STARTER_DECK } from "./cards";
+import { dealOpeningHand, STARTER_DECK } from "./cards";
 import { chooseBotAction } from "./bot";
 import { updateUnits } from "./combat";
 import { updateTowers } from "./towerCombat";
@@ -14,6 +14,7 @@ import {
   LANE_X,
   MAX_ELIXIR,
   PRINCESS_TOWER_Y,
+  SIMULATION_STEP,
   nextRandom
 } from "./state";
 import type { GameState, Side, SideState, Tower } from "./types";
@@ -21,8 +22,7 @@ import type { GameState, Side, SideState, Tower } from "./types";
 function makeSideState(): SideState {
   return {
     elixir: 5,
-    hand: STARTER_DECK.slice(0, 4),
-    drawPile: STARTER_DECK.slice(4),
+    ...dealOpeningHand(STARTER_DECK),
     thinkIn: 0.55,
     cardsPlayed: 0
   };
@@ -297,4 +297,4 @@ export function stepGame(
   checkGameEnd(state);
 }
 
-export const SIMULATION_STEP = 1 / 30;
+export { SIMULATION_STEP } from "./state";

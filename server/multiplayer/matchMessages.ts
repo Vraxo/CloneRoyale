@@ -1,4 +1,4 @@
-import { canPlaceCard, snapToArenaTile, playCard } from "../simulation.js";
+import { canPlaceCard, snapToArenaTile, playCard, laneForPoint } from "../simulation.js";
 import type { CardId } from "../../src/game/types/index.js";
 import type { ClientMessage, MessageHandlerOptions, ServerClient } from "../core/types.js";
 
@@ -33,7 +33,7 @@ export function createMatchMessageHandlers(options: MessageHandlerOptions): Reco
         send(client, { type: "action-error", message: "That card cannot be deployed there." });
         return;
       }
-      const lane = point.x < 360 ? "left" : "right";
+      const lane = laneForPoint(point.x);
       if (!playCard(state, side, cardId as CardId, lane, point.x, point.y, point)) {
         send(client, { type: "action-error", message: "That card is no longer available." });
         return;

@@ -1,6 +1,7 @@
 import type { GameState } from "./types";
 import { addProjectile } from "./projectiles";
 import { findTowerTarget } from "./targeting";
+import { distanceBetween, targetRadius } from "./targets";
 
 export function updateTowers(state: GameState, dt: number): void {
   for (const tower of state.towers) {
@@ -28,8 +29,7 @@ export function updateTowers(state: GameState, dt: number): void {
     const target = findTowerTarget(tower, state.units);
     if (!target) continue;
 
-    const nearestDistance = Math.hypot(target.transform.x - tower.x, target.transform.y - tower.y)
-      - target.collision.radius;
+    const nearestDistance = distanceBetween(target.transform, tower) - targetRadius(target);
 
     tower.attackCooldown = tower.attackInterval;
     state.simulationEvents.push({ type: "tower-attacked", towerId: tower.id, towerKind: tower.kind, side: tower.side });
