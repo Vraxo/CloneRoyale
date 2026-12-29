@@ -7,6 +7,7 @@ import { updateUnitDeployment } from "./unitDeployment";
 import { updateUnitMovementEvents } from "./unitMovementEvents";
 import { spawnEffect } from "./effects";
 import { findEnemyUnit, findEnemyTower } from "./targeting";
+import { distanceBetween, targetRadius } from "./targets";
 
 import { attackUnit, type PendingMeleeAttack } from "./unitAttacks";
 
@@ -37,8 +38,8 @@ export function updateUnits(state: GameState, dt: number): void {
     const enemy = findEnemyUnit(state, unit, detectionRange, unit.targeting.targetsBuildingsOnly);
 
     if (enemy) {
-      const distance = Math.hypot(enemy.transform.x - unit.transform.x, enemy.transform.y - unit.transform.y);
-      if (distance <= unit.combat.range + enemy.collision.radius) {
+      const distance = distanceBetween(enemy.transform, unit.transform);
+      if (distance <= unit.combat.range + targetRadius(enemy)) {
         if (unit.combat.attackCooldown <= 0) attackUnit(state, unit, enemy, pendingMeleeAttacks);
       } else {
         if (moveUnitTowardTarget(state, unit, enemy.transform.x, enemy.transform.y, dt, enemy.id)) {
@@ -51,8 +52,8 @@ export function updateUnits(state: GameState, dt: number): void {
     const tower = findEnemyTower(state, unit);
     if (!tower) continue;
 
-    const towerDistance = Math.hypot(tower.x - unit.transform.x, tower.y - unit.transform.y);
-    if (towerDistance <= unit.combat.range + tower.radius) {
+    const towerDistance = distanceBetween(tower, unit.transform);
+    if (towerDistance <= unit.combat.range + targetRadius(tower)) {
       if (unit.combat.attackCooldown <= 0) attackUnit(state, unit, tower, pendingMeleeAttacks);
     } else {
       if (moveUnitTowardTarget(state, unit, tower.x, tower.y, dt, tower.id)) {

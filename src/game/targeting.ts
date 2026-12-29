@@ -1,5 +1,6 @@
 import type { GameState, Tower, Unit } from "./types";
 import { otherSide } from "./state";
+import { distanceBetween, hasAppeared, isLiveUnit, targetRadius } from "./targets";
 
 type UnitTargetingState = Pick<GameState, "units">;
 type TowerTargetingState = Pick<GameState, "towers">;
@@ -18,13 +19,13 @@ export function findEnemyUnit(
   let nearestDistance = detectionRange;
 
   for (const candidate of state.units) {
-    if (candidate.side === unit.side || candidate.health.hp <= 0) continue;
-    if ((candidate.deployment.appearanceDelay) > 0) continue;
+    if (candidate.side === unit.side || !isLiveUnit(candidate)) continue;
+    if (!hasAppeared(candidate)) continue;
     if (buildingsOnly && candidate.kind !== "building") continue;
     if (!unit.targeting.canTargetAir && candidate.kind === "troop" && candidate.movement.isAir) continue;
 
-    const distance = Math.hypot(candidate.transform.x - unit.transform.x, candidate.transform.y - unit.transform.y);
-    const effectiveDistance = distance - (includeTargetRadius ? candidate.collision.radius : 0);
+    const distance = distanceBetween(candidate.transform, unit.transform);
+    const effectiveDistance = distance - (includeTargetRadius ? targetRadius(candidate) : 0);
     if (effectiveDistance < nearestDistance) {
       nearest = candidate;
       nearestDistance = effectiveDistance;
@@ -46,8 +47,8 @@ export function findEnemyTower(state: TowerTargetingState, unit: LaneUnit): Towe
   if (!king) return princess ?? null;
   if (!princess) return king;
 
-  const princessDistance = Math.hypot(princess.x - unit.transform.x, princess.y - unit.transform.y);
-  const kingDistance = Math.hypot(king.x - unit.transform.x, king.y - unit.transform.y);
+  const princessDistance = distanceBetween(princess, unit.transform);
+  const kingDistance = distanceBetween(king, unit.transform);
 
   return kingDistance < princessDistance ? king : princess;
 }
@@ -62,11 +63,10 @@ export function findTowerTarget(
   let nearestDistance = tower.range;
 
   for (const unit of units) {
-    if (unit.side === tower.side || unit.health.hp <= 0) continue;
-    if (unit.deployment.appearanceDelay > 0) continue;
+    if (unit.side === tower.side || !isLiveUnit(unit)) continue;
+    if (!hasAppeared(unit)) continue;
 
-    const distance = Math.hypot(unit.transform.x - tower.x, unit.transform.y - tower.y)
-      - unit.collision.radius;
+    const distance = distanceBetween(unit.transform, tower) - targetRadius(unit);
     if (distance < nearestDistance) {
       nearestDistance = distance;
       nearest = unit;

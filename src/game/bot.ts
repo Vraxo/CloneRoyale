@@ -1,6 +1,7 @@
 import { cardById } from "./cards";
 import type { CardId, GameState, Lane, Side, Unit } from "./types";
 import { FIELD_WIDTH, LANE_X } from "./state";
+import { distanceBetween } from "./targets";
 
 export interface BotDecision {
   cardId: CardId;
@@ -25,7 +26,7 @@ function bestEnemyCluster(enemies: Unit[], radius: number): { x: number; y: numb
   let best: { x: number; y: number; count: number; units: Unit[] } | null = null;
 
   for (const candidate of enemies) {
-    const nearby = enemies.filter((unit) => Math.hypot(unit.transform.x - candidate.transform.x, unit.transform.y - candidate.transform.y) <= radius);
+    const nearby = enemies.filter((unit) => distanceBetween(unit.transform, candidate.transform) <= radius);
     if (!best || nearby.length > best.count) {
       const x = nearby.reduce((sum, unit) => sum + unit.transform.x, 0) / nearby.length;
       const y = nearby.reduce((sum, unit) => sum + unit.transform.y, 0) / nearby.length;
