@@ -1,6 +1,6 @@
-import { randomBytes } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { writeFileAtomic } from "../core/fileStore.js";
 
 export interface AccountRecord {
   id: string;
@@ -93,9 +93,7 @@ export function createAccountDatabase(filePath: string) {
 
   async function save(database: AccountDatabase): Promise<void> {
     await mkdir(dirname(path), { recursive: true });
-    const temporary = path + "." + randomBytes(8).toString("hex") + ".tmp";
-    await writeFile(temporary, JSON.stringify(database), { encoding: "utf8", flag: "wx", mode: 0o600 });
-    await rename(temporary, path);
+    await writeFileAtomic(path, JSON.stringify(database), { mode: 0o600 });
   }
 
   function update<T>(operation: (database: AccountDatabase) => Promise<T> | T): Promise<T> {

@@ -1,8 +1,9 @@
-import { readFile, mkdir, readdir, writeFile, rename } from "node:fs/promises";
+import { readFile, mkdir, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { isBattleReplay } from "../simulation.js";
 import { ticksToSeconds } from "../../src/game/state.js";
+import { writeFileAtomic } from "../core/fileStore.js";
 import type { BattleReplay } from "../../src/game/replay.js";
 
 const MAX_PUBLIC_REPLAYS = 100;
@@ -54,9 +55,7 @@ export function createReplayArchive(directory: string) {
       visibility: "public",
       shareTokenHash: createHash("sha256").update(shareToken).digest("hex")
     };
-    const temporary = path + "." + randomBytes(6).toString("hex") + ".tmp";
-    await writeFile(temporary, JSON.stringify(record), { flag: "wx" });
-    await rename(temporary, path);
+    await writeFileAtomic(path, JSON.stringify(record));
   }
 
   async function listPublicReplays() {
@@ -87,9 +86,7 @@ export function createReplayArchive(directory: string) {
     record.visibility = "public";
     const path = replayFile(id);
     if (!path) throw new Error("Invalid replay identifier.");
-    const temporary = path + "." + randomBytes(6).toString("hex") + ".tmp";
-    await writeFile(temporary, JSON.stringify(record), { flag: "wx" });
-    await rename(temporary, path);
+    await writeFileAtomic(path, JSON.stringify(record));
     return replaySummary(record);
   }
 
