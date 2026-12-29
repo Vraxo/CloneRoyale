@@ -1,5 +1,5 @@
 import { playCard } from "./deployment";
-import { CARDS } from "./cards";
+import { CARDS, dealOpeningHand } from "./cards";
 import { createGame, SIMULATION_STEP, stepGame } from "./simulation";
 import type { CardId, GameState, Lane, Side } from "./types";
 
@@ -104,8 +104,9 @@ export class ReplayPlayer {
 
   private createInitialState(): GameState {
     const state = createGame(this.replay.seed);
-    state.sides.blue.hand = this.replay.deck.slice(0, 4);
-    state.sides.blue.drawPile = this.replay.deck.slice(4);
+    const { hand, drawPile } = dealOpeningHand(this.replay.deck);
+    state.sides.blue.hand = hand;
+    state.sides.blue.drawPile = drawPile;
     return state;
   }
 }

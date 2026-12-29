@@ -1,4 +1,4 @@
-import { STARTER_DECK } from "./cards";
+import { dealOpeningHand, STARTER_DECK } from "./cards";
 import { chooseBotAction } from "./bot";
 import { updateUnits } from "./combat";
 import { updateTowers } from "./towerCombat";
@@ -22,8 +22,7 @@ import type { GameState, Side, SideState, Tower } from "./types";
 function makeSideState(): SideState {
   return {
     elixir: 5,
-    hand: STARTER_DECK.slice(0, 4),
-    drawPile: STARTER_DECK.slice(4),
+    ...dealOpeningHand(STARTER_DECK),
     thinkIn: 0.55,
     cardsPlayed: 0
   };
