@@ -1,10 +1,9 @@
 import * as THREE from "three";
-import { FIELD_HEIGHT, FIELD_WIDTH, RIVER_BOTTOM, RIVER_TOP } from "../../game/state";
+import { ARENA_TILE_SIZE, FIELD_HEIGHT, FIELD_WIDTH, RIVER_BOTTOM, RIVER_TOP } from "../../game/state";
 import type { BattleArenaMaterials } from "./battleArenaMaterials";
 
 const HALF_WIDTH = FIELD_WIDTH / 2;
 const HALF_HEIGHT = FIELD_HEIGHT / 2;
-const TILE_SIZE = 30;
 
 export class BattleArenaGround {
   private readonly grassTileMaterial = new THREE.MeshStandardMaterial({
@@ -131,8 +130,8 @@ export class BattleArenaGround {
     const positions: number[] = [];
     const colors: number[] = [];
 
-    for (let row = 0; row < FIELD_HEIGHT / TILE_SIZE; row += 1) {
-      for (let column = 0; column < FIELD_WIDTH / TILE_SIZE; column += 1) {
+    for (let row = 0; row < FIELD_HEIGHT / ARENA_TILE_SIZE; row += 1) {
+      for (let column = 0; column < FIELD_WIDTH / ARENA_TILE_SIZE; column += 1) {
         const checker = (row + column) % 2;
         const variation = ((row * 17 + column * 29) % 7 - 3) * 0.012;
         const color = palette[checker * 2 + ((row * 7 + column * 3) % 2)]
@@ -141,10 +140,10 @@ export class BattleArenaGround {
         this.addTile(
           positions,
           colors,
-          -HALF_WIDTH + column * TILE_SIZE + 0.35,
-          -HALF_HEIGHT + row * TILE_SIZE + 0.35,
-          TILE_SIZE - 0.7,
-          TILE_SIZE - 0.7,
+          -HALF_WIDTH + column * ARENA_TILE_SIZE + 0.35,
+          -HALF_HEIGHT + row * ARENA_TILE_SIZE + 0.35,
+          ARENA_TILE_SIZE - 0.7,
+          ARENA_TILE_SIZE - 0.7,
           8.45,
           color
         );
@@ -167,7 +166,7 @@ export class BattleArenaGround {
         const positions: number[] = [];
         const colors: number[] = [];
         const startZ = side < 0 ? -HALF_HEIGHT : RIVER_BOTTOM - HALF_HEIGHT;
-        const rows = Math.floor((HALF_HEIGHT - (RIVER_BOTTOM - RIVER_TOP) / 2) / TILE_SIZE);
+        const rows = Math.floor((HALF_HEIGHT - (RIVER_BOTTOM - RIVER_TOP) / 2) / ARENA_TILE_SIZE);
 
         for (let row = 0; row < rows; row += 1) {
           for (let column = 0; column < 2; column += 1) {
@@ -178,10 +177,10 @@ export class BattleArenaGround {
             this.addTile(
               positions,
               colors,
-              laneX - TILE_SIZE + column * TILE_SIZE + 0.5,
-              startZ + row * TILE_SIZE + 0.5,
-              TILE_SIZE - 1,
-              TILE_SIZE - 1,
+              laneX - ARENA_TILE_SIZE + column * ARENA_TILE_SIZE + 0.5,
+              startZ + row * ARENA_TILE_SIZE + 0.5,
+              ARENA_TILE_SIZE - 1,
+              ARENA_TILE_SIZE - 1,
               9.05,
               color
             );

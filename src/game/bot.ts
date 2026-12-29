@@ -1,6 +1,6 @@
 import { cardById } from "./cards";
 import type { CardId, GameState, Lane, Side, Unit } from "./types";
-import { FIELD_WIDTH, LANE_X } from "./state";
+import { FIELD_WIDTH, LANE_X, otherSide } from "./state";
 import { distanceBetween } from "./targets";
 
 export interface BotDecision {
@@ -8,10 +8,6 @@ export interface BotDecision {
   lane: Lane;
   targetX?: number;
   targetY?: number;
-}
-
-function otherSide(side: Side): Side {
-  return side === "blue" ? "red" : "blue";
 }
 
 function isOnOwnHalf(unit: Unit, side: Side): boolean {

@@ -1,5 +1,6 @@
 import type { BattleReplay } from "../game/replay";
 import { ticksToSeconds } from "../game/state";
+import { formatClock } from "../formatClock";
 import type { PublicReplaySummary } from "./replayLibraryApi";
 
 export type ReplayAction = { label: string; run: () => void | Promise<void> };
@@ -42,11 +43,6 @@ export function createReplayEmptyState(message: string): HTMLElement {
   return empty;
 }
 
-export function formatReplayDuration(seconds: number): string {
-  const safe = Math.max(0, Math.floor(seconds));
-  return String(Math.floor(safe / 60)).padStart(2, "0") + ":" + String(safe % 60).padStart(2, "0");
-}
-
 export function replayResultLabel(winner: BattleReplay["winner"]): string {
   if (winner === "draw") return "DRAW";
   if (winner === "blue") return "BLUE VICTORY";
@@ -58,10 +54,10 @@ export function describeLocalReplay(replay: BattleReplay): string {
   const players = replay.players ? replay.players.blue + " vs " + replay.players.red
     : replay.mode === "online" ? "Multiplayer match" : "Solo match";
   return players + " · " + replayResultLabel(replay.winner) + " · "
-    + formatReplayDuration(ticksToSeconds(replay.durationTicks)) + " · " + new Date(replay.createdAt).toLocaleString();
+    + formatClock(ticksToSeconds(replay.durationTicks)) + " · " + new Date(replay.createdAt).toLocaleString();
 }
 
 export function describePublicReplay(replay: PublicReplaySummary): string {
   return replay.players.blue + " vs " + replay.players.red + " · " + replayResultLabel(replay.winner)
-    + " · " + formatReplayDuration(replay.durationSeconds) + " · " + new Date(replay.createdAt).toLocaleString();
+    + " · " + formatClock(replay.durationSeconds) + " · " + new Date(replay.createdAt).toLocaleString();
 }
