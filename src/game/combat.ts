@@ -6,6 +6,7 @@ import { updateUnitLifetime } from "./lifetime";
 import { updateUnitDeployment } from "./unitDeployment";
 import { updateUnitMovementEvents } from "./unitMovementEvents";
 import { spawnEffect } from "./effects";
+import { applyAreaDamage } from "./areaDamage";
 import { findEnemyUnit, findEnemyTower } from "./targeting";
 import { distanceBetween, targetRadius } from "./targets";
 
@@ -72,23 +73,15 @@ export function updateUnits(state: GameState, dt: number): void {
       continue;
     }
 
-    for (const target of state.units) {
-      if (target.side === attack.side || target.health.hp <= 0) continue;
-      if (target.deployment.appearanceDelay > 0) continue;
-      if (target.kind === "troop" && target.movement.isAir) continue;
-      const distance = Math.hypot(target.transform.x - attack.x, target.transform.y - attack.y);
-      if (distance <= attack.splashRadius + target.collision.radius) {
-        damageTarget(state, target.id, attack.damage);
-      }
-    }
-
-    for (const tower of state.towers) {
-      if (tower.side === attack.side || tower.hp <= 0) continue;
-      const distance = Math.hypot(tower.x - attack.x, tower.y - attack.y);
-      if (distance <= attack.splashRadius + tower.radius) {
-        damageTarget(state, tower.id, attack.damage);
-      }
-    }
+    applyAreaDamage(state, {
+      side: attack.side,
+      x: attack.x,
+      y: attack.y,
+      radius: attack.splashRadius,
+      unitDamage: attack.damage,
+      towerDamage: attack.damage,
+      skipAirTroops: true
+    });
   }
 
   for (const unit of state.units) {

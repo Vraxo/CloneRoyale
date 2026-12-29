@@ -2,6 +2,7 @@ import type { GameState, Projectile, ProjectileSource, Side } from "./types";
 import { damageTarget } from "./health";
 import { scheduleGameEvent } from "./scheduledGameEvents";
 import { spawnEffect } from "./effects";
+import { applyAreaDamage } from "./areaDamage";
 
 const ARROW_VOLLEY_DELAYS = [0, 0.18, 0.36] as const;
 
@@ -38,23 +39,6 @@ export function addProjectile(
     splashRadius,
     towerDamageMultiplier
   });
-}
-
-function applySplash(state: GameState, projectile: Projectile, x: number, y: number): void {
-  for (const unit of state.units) {
-    if (unit.side === projectile.side || unit.health.hp <= 0) continue;
-    if (unit.deployment.appearanceDelay > 0) continue;
-    if (Math.hypot(unit.transform.x - x, unit.transform.y - y) <= projectile.splashRadius + unit.collision.radius) {
-      damageTarget(state, unit.id, projectile.damage);
-    }
-  }
-
-  for (const tower of state.towers) {
-    if (tower.side === projectile.side || tower.hp <= 0) continue;
-    if (Math.hypot(tower.x - x, tower.y - y) <= projectile.splashRadius + tower.radius) {
-      damageTarget(state, tower.id, Math.round(projectile.damage * projectile.towerDamageMultiplier));
-    }
-  }
 }
 
 function addSplashEffect(state: GameState, projectile: Projectile): void {
@@ -108,7 +92,14 @@ export function updateProjectiles(state: GameState, dt: number): void {
 
     if (projectile.splashRadius > 0) {
       emitImpactEvents(state, projectile);
-      applySplash(state, projectile, projectile.targetX, projectile.targetY);
+      applyAreaDamage(state, {
+        side: projectile.side,
+        x: projectile.targetX,
+        y: projectile.targetY,
+        radius: projectile.splashRadius,
+        unitDamage: projectile.damage,
+        towerDamage: Math.round(projectile.damage * projectile.towerDamageMultiplier)
+      });
       addSplashEffect(state, projectile);
     } else if (projectile.targetId !== null) {
       addDirectImpactEffect(state, projectile);
