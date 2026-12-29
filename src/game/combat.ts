@@ -5,6 +5,7 @@ import { resolveUnitCollisions } from "./collision";
 import { updateUnitLifetime } from "./lifetime";
 import { updateUnitDeployment } from "./unitDeployment";
 import { updateUnitMovementEvents } from "./unitMovementEvents";
+import { spawnEffect } from "./effects";
 import { findEnemyUnit, findEnemyTower } from "./targeting";
 
 import { attackUnit, type PendingMeleeAttack } from "./unitAttacks";
@@ -61,8 +62,8 @@ export function updateUnits(state: GameState, dt: number): void {
   }
 
   for (const attack of pendingMeleeAttacks) {
-    state.effects.push({
-      id: state.nextId++, x: attack.x, y: attack.y, age: 0, lifetime: 0.28,
+    spawnEffect(state, {
+      x: attack.x, y: attack.y, lifetime: 0.28,
       radius: 25, style: attack.effectStyle, side: attack.side
     });
     if (attack.splashRadius <= 0) {

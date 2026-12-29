@@ -1,6 +1,7 @@
 import type { GameState, Projectile, ProjectileSource, Side } from "./types";
 import { damageTarget } from "./health";
 import { scheduleGameEvent } from "./scheduledGameEvents";
+import { spawnEffect } from "./effects";
 
 const ARROW_VOLLEY_DELAYS = [0, 0.18, 0.36] as const;
 
@@ -59,11 +60,9 @@ function applySplash(state: GameState, projectile: Projectile, x: number, y: num
 function addSplashEffect(state: GameState, projectile: Projectile): void {
   const fireball = isSpellFrom(projectile.source, "fireball");
   const arrows = isSpellFrom(projectile.source, "arrows");
-  state.effects.push({
-    id: state.nextId++,
+  spawnEffect(state, {
     x: projectile.targetX,
     y: projectile.targetY,
-    age: 0,
     lifetime: fireball ? 0.82 : arrows ? 0.94 : 0.48,
     radius: projectile.splashRadius,
     side: projectile.side,
@@ -73,11 +72,9 @@ function addSplashEffect(state: GameState, projectile: Projectile): void {
 
 function addDirectImpactEffect(state: GameState, projectile: Projectile): void {
   const cannon = projectile.source.kind === "unit" && projectile.source.unitType === "cannon";
-  state.effects.push({
-    id: state.nextId++,
+  spawnEffect(state, {
     x: projectile.targetX,
     y: projectile.targetY,
-    age: 0,
     lifetime: cannon ? 0.34 : 0.26,
     radius: cannon ? 20 : 13,
     side: projectile.side,

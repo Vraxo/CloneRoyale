@@ -1,5 +1,6 @@
 import type { GameState, Side } from "./types";
 import { damageTarget } from "./health";
+import { spawnEffect } from "./effects";
 
 export function resolveZap(
   state: GameState,
@@ -32,11 +33,9 @@ export function resolveZap(
   }
 
   state.simulationEvents.push({ type: "spell-resolved", spell: "zap", side });
-  state.effects.push({
-    id: state.nextId++,
+  spawnEffect(state, {
     x,
     y,
-    age: 0,
     lifetime: 0.42,
     radius,
     side,
